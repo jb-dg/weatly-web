@@ -4,6 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { routeFromPath, routeToPath } from "@/web/constants";
 import type { Route } from "@/web/types";
+import { consumeAuthRedirect } from "@/web/utils/auth";
 import { fetchProfileAvatar } from "@/web/utils/profile";
 import { TopNav } from "@/web/components/TopNav";
 import { LoadingScreen } from "@/web/components/LoadingScreen";
@@ -22,14 +23,16 @@ function App() {
   const [avatarUrl, setAvatarUrl] = useState("");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setInitializing(false);
-    });
-
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       setInitializing(false);
+    });
+
+    consumeAuthRedirect().finally(() => {
+      supabase.auth.getSession().then(({ data: sessionData }) => {
+        setSession(sessionData.session);
+        setInitializing(false);
+      });
     });
 
     const onPopState = () => setRoute(routeFromPath(location.pathname));

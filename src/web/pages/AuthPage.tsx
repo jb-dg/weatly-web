@@ -3,6 +3,9 @@ import { FiLock } from "react-icons/fi";
 
 import bookIcon from "@/assets/images/book-icon.png";
 import { supabase } from "@/lib/supabase";
+import { formatAuthError } from "@/web/utils/auth";
+
+type OAuthProvider = "google" | "apple";
 
 export function AuthPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -10,6 +13,9 @@ export function AuthPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [socialSubmitting, setSocialSubmitting] = useState<OAuthProvider | null>(null);
+
+  const busy = submitting || !!socialSubmitting;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -22,12 +28,29 @@ export function AuthPage() {
         : await supabase.auth.signUp({ email, password });
 
     if (result.error) {
-      setMessage(result.error.message);
+      setMessage(formatAuthError(result.error));
     } else if (mode === "signup") {
-      setMessage("Compte créé. Confirme ton email si Supabase le demande.");
+      setMessage("Vérifie ta boîte mail pour confirmer ton compte.");
     }
 
     setSubmitting(false);
+  };
+
+  const signInWithProvider = async (provider: OAuthProvider) => {
+    if (busy) return;
+    setSocialSubmitting(provider);
+    setMessage("");
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/` },
+    });
+
+    if (error) {
+      setMessage(formatAuthError(error));
+      setSocialSubmitting(null);
+    }
+    // On success the browser navigates away to the provider, so no further state update is needed.
   };
 
   return (
@@ -51,14 +74,11 @@ export function AuthPage() {
 
         <section className="auth-hero">
           <div className="auth-copy">
-            <p className="handwritten auth-note">Installe-toi.</p>
+            <p className="handwritten auth-note">Installe-toi confortablement.</p>
             <h1>
               Le prochain grand repas de ta famille commence ici.
             </h1>
-            <p>
-              Planifie la semaine, rassemble les recettes et prépare les courses
-              dans une interface web simple, chaude et lisible.
-            </p>
+            <p>Synchronise ta cuisine sur tous tes appareils.</p>
           </div>
           <div className="household-strip" aria-label="Foyer partagé">
             <div className="avatar-stack">
@@ -71,28 +91,27 @@ export function AuthPage() {
         </section>
 
         <section className="auth-card">
-          <div className="paper-tag handwritten">
-            {mode === "signin" ? "Bon retour !" : "Nouveau départ !"}
-          </div>
+          <div className="paper-tag handwritten">Bienvenue !</div>
           <div className="auth-card-heading">
             <div>
               <h2>{mode === "signin" ? "Connexion" : "Créer un compte"}</h2>
               <p>
                 {mode === "signin"
-                  ? "Reprends là où tu t'étais arrêté."
-                  : "Prépare ton espace cuisine familial."}
+                  ? "Gère tes menus, recettes et courses au même endroit."
+                  : "Crée ton espace cuisine et invite ta famille."}
               </p>
             </div>
           </div>
           <form className="form-stack" onSubmit={submit}>
             <label>
-              Adresse email
+              Adresse e-mail
               <input
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
                 placeholder="chef@weatly.app"
+                disabled={busy}
                 required
               />
             </label>
@@ -105,44 +124,58 @@ export function AuthPage() {
                 autoComplete={mode === "signin" ? "current-password" : "new-password"}
                 minLength={6}
                 placeholder="••••••••"
+                disabled={busy}
                 required
               />
             </label>
             {message ? <p className="form-message">{message}</p> : null}
-            <button className="primary-button" type="submit" disabled={submitting}>
+            <button className="primary-button" type="submit" disabled={busy}>
               {submitting
-                ? "Préparation..."
+                ? mode === "signin"
+                  ? "Connexion..."
+                  : "Création..."
                 : mode === "signin"
-                  ? "Entrer en cuisine"
-                  : "Créer ma table"}
+                  ? "Se connecter"
+                  : "Créer mon compte"}
             </button>
           </form>
 
           <div className="auth-divider">
-            <span>Ou synchroniser</span>
+            <span>Ou continuer avec</span>
           </div>
 
           <div className="social-grid">
-            <button className="social-btn" type="button" disabled>
-              Google
+            <button
+              className="social-btn"
+              type="button"
+              onClick={() => void signInWithProvider("google")}
+              disabled={busy}
+            >
+              {socialSubmitting === "google" ? "Connexion..." : "Google"}
             </button>
-            <button className="social-btn" type="button" disabled>
-              Apple
+            <button
+              className="social-btn"
+              type="button"
+              onClick={() => void signInWithProvider("apple")}
+              disabled={busy}
+            >
+              {socialSubmitting === "apple" ? "Connexion..." : "Apple"}
             </button>
           </div>
 
           <p className="auth-switch">
-            {mode === "signin" ? "Nouveau ici ?" : "Déjà inscrit ?"}
+            {mode === "signin" ? "Nouveau ici ?" : "Déjà un compte ?"}
             <button
               type="button"
               onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+              disabled={busy}
             >
               {mode === "signin" ? "Créer un compte" : "Se connecter"}
             </button>
           </p>
           <div className="security-note">
             <FiLock />
-            <span>Connexion protégée pour ton foyer</span>
+            <span>Sécurisé comme une recette de famille</span>
           </div>
         </section>
       </main>

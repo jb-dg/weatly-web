@@ -677,6 +677,34 @@ h2 {
   gap: 22px;
 }
 
+.page-stack {
+  margin-top: 24px;
+}
+
+.today-menu {
+  display: grid;
+  gap: 16px;
+}
+
+.recipe-slider-section {
+  display: grid;
+  gap: 16px;
+}
+
+.recipe-slider {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
+}
+
+.recipe-slider-item {
+  flex: 0 0 200px;
+  scroll-snap-align: start;
+  text-align: left;
+}
+
 .page-stack.narrow {
   max-width: 760px;
 }
@@ -718,9 +746,39 @@ h2 {
   padding: 20px;
 }
 
+.home-stats-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.5fr) minmax(0, 2fr) minmax(120px, 0.5fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.date-card {
+  display: grid;
+  align-content: center;
+  align-self: stretch;
+  gap: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.68);
+  padding: 12px 14px;
+  box-shadow: 0 12px 26px rgba(107, 112, 92, 0.1);
+}
+
+.date-card strong {
+  font-size: 22px;
+}
+
+.date-card span:last-child {
+  color: var(--hearth-sage);
+  font-weight: 850;
+  font-size: 12px;
+}
+
 .progress-panel {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: start;
   gap: 16px;
   align-items: center;
 }
@@ -744,29 +802,31 @@ h2 {
   background: var(--hearth-accent);
 }
 
-.stat-row {
+.stat-card {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  align-self: stretch;
+  align-content: center;
+  gap: 10px;
 }
 
-.stat-row article {
+.stat-card div {
   display: grid;
-  gap: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.68);
-  padding: 20px;
-  box-shadow: 0 12px 26px rgba(107, 112, 92, 0.1);
+  gap: 3px;
 }
 
-.stat-row strong {
-  font-size: 34px;
+.stat-card div + div {
+  padding-top: 10px;
+  border-top: 1px solid rgba(165, 165, 141, 0.18);
 }
 
-.stat-row span {
+.stat-card strong {
+  font-size: 22px;
+}
+
+.stat-card span {
   color: var(--hearth-sage);
   font-weight: 850;
+  font-size: 12px;
 }
 
 .section-header,
@@ -2234,7 +2294,16 @@ h2 {
     backdrop-filter: blur(16px);
   }
 
+  .brand {
+    order: 1;
+  }
+
+  .kitchen-chip {
+    order: 2;
+  }
+
   .nav-pills {
+    order: 3;
     width: 100%;
     justify-content: space-between;
     gap: 12px;
@@ -2324,7 +2393,7 @@ h2 {
     flex-direction: column;
   }
 
-  .stat-row,
+  .home-stats-row,
   .add-bar {
     grid-template-columns: 1fr;
   }

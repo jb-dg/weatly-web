@@ -2,17 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { addDays, format, getISOWeek, startOfWeek } from "date-fns";
 import { fr } from "date-fns/locale";
-import {
-  FiCalendar,
-  FiCheck,
-  FiEdit2,
-  FiPlus,
-  FiPrinter,
-  FiShoppingBag,
-} from "react-icons/fi";
+import { FiCalendar, FiCheck, FiPrinter, FiShoppingBag } from "react-icons/fi";
 
 import { defaultDays, loadWeek, saveWeek } from "@/web/utils/planner";
 import type { DayPlan, MealKey } from "@/web/types";
+import { MealSlot } from "@/web/components/MealSlot";
 
 export function PlannerPage({ session }: { session: Session }) {
   const [days, setDays] = useState<DayPlan[]>(defaultDays);
@@ -117,31 +111,5 @@ export function PlannerPage({ session }: { session: Session }) {
         </div>
       </footer>
     </section>
-  );
-}
-
-function MealSlot({
-  label,
-  tone,
-  value,
-  onChange,
-}: {
-  label: string;
-  tone: "light" | "warm";
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label className={`meal-slot ${value.trim() ? "is-filled" : ""} ${tone}`}>
-      <span className="meal-slot-label">
-        <span>{label}</span>
-        {value.trim() ? <FiEdit2 /> : <FiPlus />}
-      </span>
-      <input
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={`Ajouter ${label.toLowerCase()}`}
-      />
-    </label>
   );
 }
