@@ -16,13 +16,11 @@ export const routeToPath: Record<Route, string> = {
   profile: "/profile",
 };
 
-export const SYSTEM_BOOK_ID = "household-book";
-
 export const RECIPE_SELECT =
-  "id,title,duration,difficulty,servings,description,ingredients,steps,source_url,cover_image_url";
+  "id,title,duration,difficulty,servings,description,ingredients,steps,source_url,image_urls,cover_image_url";
 
 export const SHOPPING_ITEMS_SELECT =
   "id,name,quantity,unit,is_checked,source,recipe_id,created_at";
 
 export const SHOPPING_RECIPE_SELECT =
-  "id,title,duration,difficulty,servings,description,ingredients,steps,source_url,cover_image_url";
+  "id,title,duration,difficulty,servings,description,ingredients,steps,source_url,image_urls,cover_image_url";

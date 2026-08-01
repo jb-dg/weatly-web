@@ -1221,6 +1221,37 @@ h2 {
   line-height: 1.5;
 }
 
+.confirm-modal {
+  display: grid;
+  width: min(400px, 100%);
+  gap: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 30px 70px -24px rgba(45, 45, 42, 0.42);
+  padding: 24px;
+}
+
+.confirm-modal header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.confirm-modal-message {
+  color: var(--hearth-sage);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -1439,6 +1470,301 @@ h2 {
 
 .recipe-reader-grid p {
   color: var(--hearth-sage);
+}
+
+.wizard-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wizard-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(165, 165, 141, 0.28);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.wizard-dot.is-active {
+  background: var(--hearth-accent);
+  transform: scale(1.2);
+}
+
+.wizard-dot.is-complete {
+  background: var(--hearth-soft);
+}
+
+.choice-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice-chip {
+  border: 2px solid rgba(165, 165, 141, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--hearth-sage);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 850;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.choice-chip.is-active {
+  border-color: var(--hearth-accent);
+  background: var(--hearth-accent);
+  color: #fff;
+}
+
+.choice-chip.compact {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.source-card {
+  display: grid;
+  gap: 6px;
+  border: 2px solid rgba(165, 165, 141, 0.2);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--hearth-warm-black);
+  padding: 16px;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.source-card svg {
+  color: var(--hearth-accent);
+  font-size: 18px;
+}
+
+.source-card strong {
+  font-size: 14px;
+}
+
+.source-card span {
+  color: var(--hearth-sage);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.source-card.is-active {
+  border-color: var(--hearth-accent);
+  background: rgba(188, 108, 37, 0.08);
+}
+
+.source-card.is-active svg {
+  color: var(--hearth-accent);
+}
+
+.source-card:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.inline-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--hearth-sage);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.inline-hint svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--hearth-accent);
+}
+
+.missing-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.missing-badge {
+  border: 1px solid #c75252;
+  border-radius: 999px;
+  background: rgba(199, 82, 82, 0.1);
+  color: #c75252;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.book-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.book-chip {
+  border: 2px solid rgba(165, 165, 141, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--hearth-sage);
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.book-chip.is-active {
+  border-color: var(--hearth-accent);
+  background: var(--hearth-accent);
+  color: #fff;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.photo-tile {
+  display: grid;
+  gap: 6px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 8px;
+}
+
+.photo-tile img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.photo-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.photo-action {
+  flex: 1;
+  border: 1px solid rgba(165, 165, 141, 0.24);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--hearth-sage);
+  padding: 5px 6px;
+  font-size: 10px;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.photo-action.is-active {
+  border-color: var(--hearth-accent);
+  background: var(--hearth-accent);
+  color: #fff;
+}
+
+.photo-empty {
+  color: var(--hearth-sage);
+  font-size: 13px;
+}
+
+.item-card {
+  display: grid;
+  gap: 12px;
+  border: 1px solid rgba(228, 217, 200, 0.82);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 16px;
+}
+
+.item-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-card-header strong {
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--hearth-clay);
+}
+
+.item-remove-link {
+  border: 0;
+  background: transparent;
+  color: #c75252;
+  font-size: 12px;
+  font-weight: 850;
+  padding: 0;
+}
+
+.add-item-button {
+  border: 2px dashed rgba(165, 165, 141, 0.3);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--hearth-accent);
+  min-height: var(--control-height);
+  font-weight: 900;
+}
+
+.preview-card {
+  display: grid;
+  gap: 12px;
+}
+
+.preview-cover {
+  overflow: hidden;
+  border-radius: 22px;
+  aspect-ratio: 16 / 9;
+}
+
+.preview-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-card h2 {
+  font-size: 24px;
+}
+
+.preview-label {
+  margin-top: 4px;
+  color: var(--hearth-clay);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.preview-body {
+  color: var(--hearth-sage);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.loader-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hearth-sage);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .empty-recipes {

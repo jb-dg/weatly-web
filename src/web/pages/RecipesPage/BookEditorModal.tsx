@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
 import { FiTrash2 } from "react-icons/fi";
 
-import type { RecipeBook } from "@/web/types";
+import type { RecipeBook } from "@/features/recipes/books";
 
 export function BookEditorModal({
   book,

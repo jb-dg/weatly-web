@@ -4,15 +4,26 @@ import { FiBookOpen, FiEdit2, FiPlus } from "react-icons/fi";
 
 import { fetchHouseholdScope, type HouseholdScope } from "@/lib/households";
 import { supabase } from "@/lib/supabase";
-import { SYSTEM_BOOK_ID, RECIPE_SELECT } from "@/web/constants";
-import type { CustomBook, Recipe, RecipeBook, RecipeDraft } from "@/web/types";
-import { buildBooksStorageKey, parseStoredBooks } from "@/web/utils/books";
-import { emptyDraft, mapRecipe, parseIngredients, parseSteps } from "@/web/utils/recipes";
+import {
+  buildBooksStorageKey,
+  buildRecipeBooks,
+  parseStoredBooks,
+  SYSTEM_BOOK_ID,
+  type CustomBook,
+  type RecipeBook,
+} from "@/features/recipes/books";
+import { mapRecipe, recipeToFormState, type Recipe, type RecipeInput } from "@/features/recipes/types";
+import { RECIPE_SELECT } from "@/web/constants";
+import { ConfirmModal } from "@/web/components/ConfirmModal";
 import { LoadingCard } from "@/web/components/LoadingCard";
+import { AddRecipeFlow } from "./AddRecipeFlow";
 import { BookCreatorModal } from "./BookCreatorModal";
 import { BookEditorModal } from "./BookEditorModal";
 import { RecipeEditorPage } from "./RecipeEditorPage";
 import { RecipeReader } from "./RecipeReader";
+
+const buildDraftStorageKey = (userId: string, householdId: string | null) =>
+  `recipe-add-flow:${householdId ?? `user-${userId}`}`;
 
 export function RecipesPage({ session }: { session: Session }) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -23,14 +34,15 @@ export function RecipesPage({ session }: { session: Session }) {
   const [editing, setEditing] = useState<Recipe | null>(null);
   const [isCreatingRecipe, setIsCreatingRecipe] = useState(false);
   const [openedRecipe, setOpenedRecipe] = useState<Recipe | null>(null);
-  const [draft, setDraft] = useState<RecipeDraft>(emptyDraft);
   const [selectedBookId, setSelectedBookId] = useState(SYSTEM_BOOK_ID);
   const [bookName, setBookName] = useState("");
   const [bookError, setBookError] = useState("");
   const [bookCreatorOpen, setBookCreatorOpen] = useState(false);
   const [bookEditorOpen, setBookEditorOpen] = useState(false);
   const [bookEditorName, setBookEditorName] = useState("");
+  const [bookPendingDeletion, setBookPendingDeletion] = useState<RecipeBook | null>(null);
   const [bookEditorError, setBookEditorError] = useState("");
+  const [recipePendingDeletion, setRecipePendingDeletion] = useState<Recipe | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -60,6 +72,11 @@ export function RecipesPage({ session }: { session: Session }) {
     [scope, session.user.id],
   );
 
+  const draftStorageKey = useMemo(
+    () => (scope ? buildDraftStorageKey(session.user.id, scope.householdId) : null),
+    [scope, session.user.id],
+  );
+
   useEffect(() => {
     if (!booksStorageKey) {
       setCustomBooks([]);
@@ -77,22 +94,10 @@ export function RecipesPage({ session }: { session: Session }) {
     localStorage.setItem(booksStorageKey, JSON.stringify(customBooks));
   }, [booksStorageKey, booksLoading, customBooks]);
 
-  const books = useMemo<RecipeBook[]>(() => {
-    const recipeIds = new Set(recipes.map((recipe) => recipe.id));
-    const systemBook: RecipeBook = {
-      id: SYSTEM_BOOK_ID,
-      name: scope?.householdId ? "Recettes du foyer" : "Toutes les recettes",
-      recipeIds: recipes.map((recipe) => recipe.id),
-      isSystem: true,
-    };
-    const sanitizedBooks = customBooks.map((book) => ({
-      ...book,
-      recipeIds: book.recipeIds.filter((recipeId) => recipeIds.has(recipeId)),
-      isSystem: false,
-    }));
-
-    return [systemBook, ...sanitizedBooks];
-  }, [customBooks, recipes, scope?.householdId]);
+  const books = useMemo<RecipeBook[]>(
+    () => buildRecipeBooks({ recipes, customBooks, householdId: scope?.householdId ?? null }),
+    [customBooks, recipes, scope?.householdId],
+  );
 
   useEffect(() => {
     if (!books.length) return;
@@ -143,12 +148,19 @@ export function RecipesPage({ session }: { session: Session }) {
     setBookCreatorOpen(true);
   };
 
-  const deleteBook = (book: RecipeBook) => {
+  const requestDeleteBook = (book: RecipeBook) => {
     if (book.isSystem) return;
+    setBookPendingDeletion(book);
+  };
+
+  const confirmDeleteBook = () => {
+    const book = bookPendingDeletion;
+    if (!book) return;
     setCustomBooks((current) => current.filter((item) => item.id !== book.id));
     if (selectedBookId === book.id) {
       setSelectedBookId(SYSTEM_BOOK_ID);
     }
+    setBookPendingDeletion(null);
     setBookEditorOpen(false);
     setBookEditorName("");
     setBookEditorError("");
@@ -186,78 +198,103 @@ export function RecipesPage({ session }: { session: Session }) {
     setBookEditorError("");
   };
 
-  const startEdit = (recipe?: Recipe) => {
-    if (!recipe) {
-      setEditing(null);
-      setOpenedRecipe(null);
-      setIsCreatingRecipe(true);
-      setDraft(emptyDraft);
-      return;
-    }
+  const startEdit = (recipe: Recipe) => {
     setEditing(recipe);
     setOpenedRecipe(null);
     setIsCreatingRecipe(false);
-    setDraft({
-      title: recipe.title,
-      duration: recipe.duration,
-      difficulty: recipe.difficulty,
-      servings: String(recipe.servings),
-      description: recipe.description,
-      ingredientsText: recipe.ingredients
-        .map((item) => `${item.quantity || ""}${item.quantity ? " - " : ""}${item.name}`)
-        .join("\n"),
-      stepsText: recipe.steps.map((step) => step.text).join("\n"),
-      sourceUrl: recipe.source_url ?? "",
-    });
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const scope = await fetchHouseholdScope(session.user.id);
-    const payload = {
-      user_id: session.user.id,
-      household_id: scope.householdId,
-      title: draft.title.trim(),
-      duration: draft.duration.trim(),
-      difficulty: draft.difficulty,
-      servings: Number(draft.servings) || 4,
-      description: draft.description.trim(),
-      ingredients: parseIngredients(draft.ingredientsText),
-      steps: parseSteps(draft.stepsText),
-      source_url: draft.sourceUrl.trim() || null,
-    };
-
-    if (editing) {
-      await supabase.from("recipes").update(payload).eq("id", editing.id);
-    } else {
-      const { data, error } = await supabase
-        .from("recipes")
-        .insert(payload)
-        .select(RECIPE_SELECT)
-        .single();
-      if (error) throw error;
-      const createdRecipe = mapRecipe(data);
-      if (selectedBook && !selectedBook.isSystem) {
-        setCustomBooks((current) =>
-          current.map((book) =>
-            book.id === selectedBook.id
-              ? { ...book, recipeIds: [createdRecipe.id, ...book.recipeIds] }
-              : book,
-          ),
-        );
-      }
-    }
-
-    setDraft(emptyDraft);
+  const startCreate = () => {
     setEditing(null);
-    setIsCreatingRecipe(false);
-    await load();
+    setOpenedRecipe(null);
+    setIsCreatingRecipe(true);
   };
 
   const closeEditor = () => {
     setEditing(null);
     setIsCreatingRecipe(false);
-    setDraft(emptyDraft);
+  };
+
+  const submitEdit = async (values: RecipeInput) => {
+    if (!editing) return;
+    await supabase
+      .from("recipes")
+      .update({
+        title: values.title,
+        duration: values.duration,
+        difficulty: values.difficulty,
+        servings: values.servings,
+        description: values.description,
+        ingredients: values.ingredients,
+        steps: values.steps,
+        source_url: values.source_url,
+        image_urls: values.image_urls,
+        cover_image_url: values.cover_image_url,
+      })
+      .eq("id", editing.id);
+
+    closeEditor();
+    await load();
+  };
+
+  const requestDeleteRecipe = (recipe: Recipe) => {
+    setRecipePendingDeletion(recipe);
+  };
+
+  const confirmDeleteRecipe = async () => {
+    const recipe = recipePendingDeletion;
+    if (!recipe) return;
+    const { error } = await supabase.from("recipes").delete().eq("id", recipe.id);
+    if (error) {
+      console.error("delete recipe", error);
+      return;
+    }
+
+    setCustomBooks((current) =>
+      current.map((book) => ({
+        ...book,
+        recipeIds: book.recipeIds.filter((recipeId) => recipeId !== recipe.id),
+      })),
+    );
+    setRecipePendingDeletion(null);
+    closeEditor();
+    await load();
+  };
+
+  const submitCreate = async (input: RecipeInput, bookId: string) => {
+    const activeScope = scope ?? (await fetchHouseholdScope(session.user.id));
+    const { data, error } = await supabase
+      .from("recipes")
+      .insert({
+        user_id: session.user.id,
+        household_id: activeScope.householdId,
+        title: input.title,
+        duration: input.duration,
+        difficulty: input.difficulty,
+        servings: input.servings,
+        description: input.description,
+        ingredients: input.ingredients,
+        steps: input.steps,
+        source_url: input.source_url,
+        image_urls: input.image_urls,
+        cover_image_url: input.cover_image_url,
+      })
+      .select(RECIPE_SELECT)
+      .single();
+    if (error) throw error;
+
+    const createdRecipe = mapRecipe(data);
+    if (bookId !== SYSTEM_BOOK_ID) {
+      setCustomBooks((current) =>
+        current.map((book) =>
+          book.id === bookId ? { ...book, recipeIds: [createdRecipe.id, ...book.recipeIds] } : book,
+        ),
+      );
+    }
+
+    setSelectedBookId(bookId);
+    setIsCreatingRecipe(false);
+    await load();
   };
 
   if (openedRecipe) {
@@ -271,16 +308,41 @@ export function RecipesPage({ session }: { session: Session }) {
     );
   }
 
-  if (isCreatingRecipe || editing) {
+  if (isCreatingRecipe) {
     return (
-      <RecipeEditorPage
-        mode={editing ? "edit" : "create"}
-        bookName={selectedBook?.name ?? "ce livre"}
-        draft={draft}
-        setDraft={setDraft}
-        onSubmit={submit}
-        onBack={closeEditor}
+      <AddRecipeFlow
+        session={session}
+        books={books}
+        initialBookId={selectedBook?.id ?? SYSTEM_BOOK_ID}
+        draftStorageKey={draftStorageKey}
+        onCancel={closeEditor}
+        onSubmit={submitCreate}
       />
+    );
+  }
+
+  if (editing) {
+    return (
+      <>
+        <RecipeEditorPage
+          bookName={selectedBook?.name ?? "ce livre"}
+          initialValues={recipeToFormState(editing)}
+          uploadPathPrefix={`recipes/${session.user.id}`}
+          onSubmit={submitEdit}
+          onBack={closeEditor}
+          onRequestDelete={() => requestDeleteRecipe(editing)}
+        />
+        {recipePendingDeletion ? (
+          <ConfirmModal
+            title={`Supprimer "${recipePendingDeletion.title}" ?`}
+            message="Cette recette sera définitivement supprimée, y compris de tous les livres qui la contiennent."
+            confirmLabel="Supprimer"
+            danger
+            onConfirm={() => void confirmDeleteRecipe()}
+            onCancel={() => setRecipePendingDeletion(null)}
+          />
+        ) : null}
+      </>
     );
   }
 
@@ -342,7 +404,7 @@ export function RecipesPage({ session }: { session: Session }) {
                 <FiEdit2 /> Modifier le livre
               </button>
             ) : null}
-            <button className="primary-button compact" type="button" onClick={() => startEdit()}>
+            <button className="primary-button compact" type="button" onClick={startCreate}>
               <FiPlus /> Nouvelle recette
             </button>
           </div>
@@ -376,7 +438,7 @@ export function RecipesPage({ session }: { session: Session }) {
               }}
             >
               <div className="recipe-cover">
-                {recipe.cover_image_url ? <img src={recipe.cover_image_url} alt="" /> : <FiBookOpen />}
+                {recipe.coverImageUrl ? <img src={recipe.coverImageUrl} alt="" /> : <FiBookOpen />}
               </div>
               <div>
                 <span className="eyebrow">{recipe.difficulty}</span>
@@ -402,7 +464,17 @@ export function RecipesPage({ session }: { session: Session }) {
           }}
           onClose={() => setBookEditorOpen(false)}
           onSubmit={saveBookEditor}
-          onDelete={() => deleteBook(selectedBook)}
+          onDelete={() => requestDeleteBook(selectedBook)}
+        />
+      ) : null}
+      {bookPendingDeletion ? (
+        <ConfirmModal
+          title={`Supprimer "${bookPendingDeletion.name}" ?`}
+          message="Les recettes seront retirées de ce livre. Elles resteront disponibles dans le livre du foyer."
+          confirmLabel="Supprimer"
+          danger
+          onConfirm={confirmDeleteBook}
+          onCancel={() => setBookPendingDeletion(null)}
         />
       ) : null}
       {bookCreatorOpen ? (

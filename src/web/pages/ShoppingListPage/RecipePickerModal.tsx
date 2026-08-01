@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import type { Recipe } from "@/web/types";
+import type { Recipe } from "@/features/recipes/types";
 import { LoadingCard } from "@/web/components/LoadingCard";
 
 export function RecipePickerModal({

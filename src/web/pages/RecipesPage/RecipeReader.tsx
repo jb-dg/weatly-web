@@ -1,6 +1,6 @@
 import { FiArrowLeft, FiEdit2 } from "react-icons/fi";
 
-import type { Recipe } from "@/web/types";
+import type { Recipe } from "@/features/recipes/types";
 
 export function RecipeReader({
   recipe,
@@ -32,9 +32,20 @@ export function RecipeReader({
           <FiEdit2 /> Modifier
         </button>
       </header>
-      {recipe.cover_image_url ? (
+      {recipe.coverImageUrl ? (
         <div className="recipe-reader-cover">
-          <img src={recipe.cover_image_url} alt="" />
+          <img src={recipe.coverImageUrl} alt="" />
+        </div>
+      ) : null}
+      {recipe.imageUrls.length > 1 ? (
+        <div className="photo-grid">
+          {recipe.imageUrls
+            .filter((url) => url !== recipe.coverImageUrl)
+            .map((url) => (
+              <div className="photo-tile" key={url}>
+                <img src={url} alt="" />
+              </div>
+            ))}
         </div>
       ) : null}
       <section className="soft-panel recipe-reader">

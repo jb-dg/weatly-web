@@ -10,11 +10,13 @@ import {
   planIngredientMerge,
   type MergeResult,
 } from "@/features/shoppingList/mergeIngredients";
+import { mapRecipe, type Recipe } from "@/features/recipes/types";
 import { SHOPPING_ITEMS_SELECT, SHOPPING_RECIPE_SELECT } from "@/web/constants";
-import type { MealKey, Recipe, ShoppingItem } from "@/web/types";
+import type { MealKey, ShoppingItem } from "@/web/types";
 import { normalizeDays } from "@/web/utils/planner";
-import { ingredientsFromRecipe, mapRecipe } from "@/web/utils/recipes";
+import { ingredientsFromRecipe } from "@/web/utils/recipes";
 import { mapShoppingItem } from "@/web/utils/shopping";
+import { ConfirmModal } from "@/web/components/ConfirmModal";
 import { LoadingCard } from "@/web/components/LoadingCard";
 import { RecipePickerModal } from "./RecipePickerModal";
 
@@ -31,6 +33,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [recipePickerOpen, setRecipePickerOpen] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
@@ -193,10 +196,14 @@ export function ShoppingListPage({ session }: { session: Session }) {
     }
   };
 
-  const clearChecked = async () => {
+  const requestClearChecked = () => {
     if (!scope || !checkedCount) return;
-    const confirmed = window.confirm("Vider les articles cochés ?");
-    if (!confirmed) return;
+    setConfirmClearOpen(true);
+  };
+
+  const clearChecked = async () => {
+    setConfirmClearOpen(false);
+    if (!scope || !checkedCount) return;
     const previous = items;
     setItems((current) => current.filter((item) => !item.isChecked));
     const { error: deleteError } = await supabase
@@ -374,7 +381,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
         ))}
       </div>
       {checkedCount > 0 ? (
-        <button className="secondary-button clear-checked-button" type="button" onClick={clearChecked}>
+        <button className="secondary-button clear-checked-button" type="button" onClick={requestClearChecked}>
           Vider les articles cochés
         </button>
       ) : null}
@@ -384,6 +391,16 @@ export function ShoppingListPage({ session }: { session: Session }) {
           loading={recipesLoading}
           onClose={() => setRecipePickerOpen(false)}
           onSelectRecipe={addIngredientsFromRecipe}
+        />
+      ) : null}
+      {confirmClearOpen ? (
+        <ConfirmModal
+          title="Vider les articles cochés ?"
+          message="Les articles cochés seront définitivement supprimés de la liste."
+          confirmLabel="Vider"
+          danger
+          onConfirm={clearChecked}
+          onCancel={() => setConfirmClearOpen(false)}
         />
       ) : null}
     </section>

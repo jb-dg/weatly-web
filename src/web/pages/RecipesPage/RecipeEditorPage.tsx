@@ -1,23 +1,22 @@
-import type { FormEvent } from "react";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiTrash2 } from "react-icons/fi";
 
-import type { RecipeDraft } from "@/web/types";
-import { RecipeForm } from "./RecipeForm";
+import type { RecipeFormState, RecipeInput } from "@/features/recipes/types";
+import { RecipeEditForm } from "./RecipeEditForm";
 
 export function RecipeEditorPage({
-  mode,
   bookName,
-  draft,
-  setDraft,
+  initialValues,
+  uploadPathPrefix,
   onSubmit,
   onBack,
+  onRequestDelete,
 }: {
-  mode: "create" | "edit";
   bookName: string;
-  draft: RecipeDraft;
-  setDraft: (draft: RecipeDraft) => void;
-  onSubmit: (event: FormEvent) => void;
+  initialValues: RecipeFormState;
+  uploadPathPrefix: string;
+  onSubmit: (values: RecipeInput) => Promise<void>;
   onBack: () => void;
+  onRequestDelete: () => void;
 }) {
   return (
     <section className="recipe-reader-page recipe-editor-page">
@@ -26,12 +25,20 @@ export function RecipeEditorPage({
       </button>
       <header className="recipe-reader-hero">
         <div className="recipe-reader-title">
-          <p className="kicker">{mode === "edit" ? "Modification" : "Nouvelle recette"}</p>
-          <h1>{mode === "edit" ? "Modifier la recette" : "Ajouter une recette"}</h1>
+          <p className="kicker">Modification</p>
+          <h1>Modifier la recette</h1>
         </div>
+        <button className="danger-button" type="button" onClick={onRequestDelete}>
+          <FiTrash2 /> Supprimer la recette
+        </button>
       </header>
       <section className="editor-panel recipe-editor-panel full-page-editor">
-        <RecipeForm draft={draft} setDraft={setDraft} onSubmit={onSubmit} />
+        <RecipeEditForm
+          initialValues={initialValues}
+          submitLabel="Enregistrer"
+          uploadPathPrefix={uploadPathPrefix}
+          onSubmit={onSubmit}
+        />
       </section>
     </section>
   );
