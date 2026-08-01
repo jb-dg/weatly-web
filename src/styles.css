@@ -1460,8 +1460,14 @@ h2 {
 
 .add-bar {
   display: grid;
-  grid-template-columns: 1fr 160px auto;
+  grid-template-columns: 1fr 130px 110px auto;
   gap: 10px;
+}
+
+.shopping-subtitle {
+  margin-top: 6px;
+  color: var(--hearth-sage);
+  font-weight: 750;
 }
 
 .shopping-list {
@@ -1493,6 +1499,58 @@ h2 {
 .shopping-row span {
   color: var(--hearth-sage);
   font-size: 14px;
+}
+
+.clear-checked-button {
+  justify-self: start;
+}
+
+.recipe-picker-modal {
+  max-height: min(760px, calc(100vh - 48px));
+  overflow: hidden;
+}
+
+.recipe-picker-list {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.recipe-picker-option {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  border: 1px solid rgba(228, 217, 200, 0.82);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--hearth-warm-black);
+  padding: 14px;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.recipe-picker-option:hover {
+  border-color: rgba(188, 108, 37, 0.32);
+  background: rgba(253, 248, 241, 0.7);
+}
+
+.recipe-picker-option span,
+.recipe-picker-empty {
+  color: var(--hearth-sage);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.recipe-picker-empty {
+  border: 1px dashed var(--hearth-border);
+  border-radius: 18px;
+  background: rgba(253, 248, 241, 0.72);
+  padding: 16px;
+  text-align: center;
 }
 
 .check-button,

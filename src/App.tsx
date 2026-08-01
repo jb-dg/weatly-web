@@ -41,6 +41,11 @@ import { fetchHouseholdScope, type HouseholdScope } from "./lib/households";
 import { ensureProfileRecord } from "./lib/profile";
 import { supabase } from "./lib/supabase";
 import { validateEmail } from "./lib/validation/auth";
+import {
+  planIngredientMerge,
+  type MergeableIngredient,
+  type MergeResult,
+} from "./features/shoppingList/mergeIngredients";
 
 type Route = "home" | "planner" | "recipes" | "shopping-list" | "profile";
 type MealKey = "lunch" | "dinner";
@@ -77,7 +82,10 @@ type ShoppingItem = {
   name: string;
   quantity: string | null;
   unit: string | null;
-  is_checked: boolean;
+  isChecked: boolean;
+  source: "manual" | "recipe" | "planner";
+  recipeId: string | null;
+  createdAt: string;
 };
 type RecipeDraft = {
   title: string;
@@ -115,6 +123,10 @@ const routeToPath: Record<Route, string> = {
 };
 const SYSTEM_BOOK_ID = "household-book";
 const RECIPE_SELECT =
+  "id,title,duration,difficulty,servings,description,ingredients,steps,source_url,cover_image_url";
+const SHOPPING_ITEMS_SELECT =
+  "id,name,quantity,unit,is_checked,source,recipe_id,created_at";
+const SHOPPING_RECIPE_SELECT =
   "id,title,duration,difficulty,servings,description,ingredients,steps,source_url,cover_image_url";
 
 const buildBooksStorageKey = (userId: string, householdId: string | null) =>
@@ -239,6 +251,26 @@ const mapRecipe = (row: Record<string, any>): Recipe => ({
   source_url: row.source_url ?? null,
   cover_image_url: row.cover_image_url ?? null,
 });
+
+const mapShoppingItem = (row: Record<string, any>): ShoppingItem => ({
+  id: String(row.id),
+  name: row.name ?? "",
+  quantity: row.quantity ?? null,
+  unit: row.unit ?? null,
+  isChecked: Boolean(row.is_checked),
+  source: row.source ?? "manual",
+  recipeId: row.recipe_id ?? null,
+  createdAt: row.created_at ?? "",
+});
+
+const ingredientsFromRecipe = (recipe: Pick<Recipe, "ingredients">): MergeableIngredient[] =>
+  recipe.ingredients
+    .map((ingredient) => ({
+      name: ingredient.name.trim(),
+      quantity: ingredient.quantity?.trim() || null,
+      unit: ingredient.unit?.trim() || null,
+    }))
+    .filter((ingredient) => ingredient.name);
 
 async function fetchProfileAvatar(userId: string) {
   const { data, error } = await supabase
@@ -1421,50 +1453,300 @@ function RecipeForm({
 
 function ShoppingListPage({ session }: { session: Session }) {
   const [items, setItems] = useState<ShoppingItem[]>([]);
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [scope, setScope] = useState<HouseholdScope | null>(null);
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [unit, setUnit] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [recipesLoading, setRecipesLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [recipePickerOpen, setRecipePickerOpen] = useState(false);
 
   const load = useCallback(async () => {
-    const scope = await fetchHouseholdScope(session.user.id);
-    const { data, error } = await supabase
-      .from("shopping_list_items")
-      .select("id,name,quantity,unit,is_checked")
-      .eq(scope.filterColumn, scope.filterValue)
-      .order("created_at", { ascending: false });
-    if (!error) setItems(data ?? []);
+    setError("");
+    try {
+      const nextScope = await fetchHouseholdScope(session.user.id);
+      setScope(nextScope);
+      const { data, error: fetchError } = await supabase
+        .from("shopping_list_items")
+        .select(SHOPPING_ITEMS_SELECT)
+        .eq(nextScope.filterColumn, nextScope.filterValue)
+        .order("is_checked", { ascending: true })
+        .order("created_at", { ascending: true });
+      if (fetchError) throw fetchError;
+      setItems((data ?? []).map(mapShoppingItem));
+    } catch (loadError) {
+      console.error("fetch shopping list items", loadError);
+      setError("Impossible de charger la liste de courses.");
+    }
+  }, [session.user.id]);
+
+  const loadRecipes = useCallback(async () => {
+    try {
+      const nextScope = await fetchHouseholdScope(session.user.id);
+      const { data, error: fetchError } = await supabase
+        .from("recipes")
+        .select(SHOPPING_RECIPE_SELECT)
+        .eq(nextScope.filterColumn, nextScope.filterValue)
+        .order("title", { ascending: true });
+      if (fetchError) throw fetchError;
+      setRecipes((data ?? []).map(mapRecipe));
+    } catch (loadError) {
+      console.error("fetch recipes for shopping list", loadError);
+    }
   }, [session.user.id]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    setLoading(true);
+    setRecipesLoading(true);
+    Promise.all([load(), loadRecipes()]).finally(() => {
+      if (!cancelled) {
+        setLoading(false);
+        setRecipesLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [load, loadRecipes]);
+
+  useEffect(() => {
+    if (!scope) return;
+    const channelName = `shopping_list_web_${scope.filterColumn}_${scope.filterValue}`;
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "shopping_list_items" },
+        (payload) => {
+          const record = (payload.new ?? payload.old) as Record<string, any> | null;
+          if (!record) return;
+          if (scope.householdId) {
+            if (record.household_id !== scope.householdId) return;
+          } else if (record.user_id !== scope.filterValue) {
+            return;
+          }
+
+          if (payload.eventType === "DELETE") {
+            setItems((current) => current.filter((item) => item.id !== record.id));
+            return;
+          }
+
+          const mapped = mapShoppingItem(record);
+          setItems((current) =>
+            current.some((item) => item.id === mapped.id)
+              ? current.map((item) => (item.id === mapped.id ? mapped : item))
+              : [...current, mapped],
+          );
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [scope]);
+
+  const sortedItems = useMemo(
+    () =>
+      [...items].sort((a, b) => {
+        if (a.isChecked !== b.isChecked) return a.isChecked ? 1 : -1;
+        return a.createdAt.localeCompare(b.createdAt);
+      }),
+    [items],
+  );
+  const checkedCount = items.filter((item) => item.isChecked).length;
 
   const addItem = async (event: FormEvent) => {
     event.preventDefault();
-    if (!name.trim()) return;
-    const scope = await fetchHouseholdScope(session.user.id);
-    await supabase.from("shopping_list_items").insert({
-      user_id: session.user.id,
-      household_id: scope.householdId,
-      name: name.trim(),
-      quantity: quantity.trim() || null,
-      source: "manual",
-    });
-    setName("");
-    setQuantity("");
-    await load();
+    if (!name.trim() || !scope) return;
+    setMessage("");
+    setError("");
+    try {
+      const { data, error: insertError } = await supabase
+        .from("shopping_list_items")
+        .insert({
+          user_id: session.user.id,
+          household_id: scope.householdId,
+          name: name.trim(),
+          quantity: quantity.trim() || null,
+          unit: unit.trim() || null,
+          source: "manual",
+        })
+        .select(SHOPPING_ITEMS_SELECT)
+        .single();
+      if (insertError) throw insertError;
+      setItems((current) => [...current, mapShoppingItem(data)]);
+      setName("");
+      setQuantity("");
+      setUnit("");
+    } catch (addError) {
+      console.error("add manual shopping list item", addError);
+      setError("Impossible d'ajouter cet article.");
+    }
   };
 
   const toggle = async (item: ShoppingItem) => {
-    await supabase
+    const nextChecked = !item.isChecked;
+    setItems((current) =>
+      current.map((currentItem) =>
+        currentItem.id === item.id ? { ...currentItem, isChecked: nextChecked } : currentItem,
+      ),
+    );
+    const { error: updateError } = await supabase
       .from("shopping_list_items")
-      .update({ is_checked: !item.is_checked })
+      .update({ is_checked: nextChecked })
       .eq("id", item.id);
-    await load();
+    if (updateError) {
+      console.error("toggle shopping list item", updateError);
+      setItems((current) =>
+        current.map((currentItem) =>
+          currentItem.id === item.id ? { ...currentItem, isChecked: item.isChecked } : currentItem,
+        ),
+      );
+      setError("Impossible de mettre à jour cet article.");
+    }
   };
 
   const remove = async (id: string) => {
-    await supabase.from("shopping_list_items").delete().eq("id", id);
+    const previous = items;
+    setItems((current) => current.filter((item) => item.id !== id));
+    const { error: deleteError } = await supabase
+      .from("shopping_list_items")
+      .delete()
+      .eq("id", id);
+    if (deleteError) {
+      console.error("delete shopping list item", deleteError);
+      setItems(previous);
+      setError("Impossible de supprimer cet article.");
+    }
+  };
+
+  const clearChecked = async () => {
+    if (!scope || !checkedCount) return;
+    const confirmed = window.confirm("Vider les articles cochés ?");
+    if (!confirmed) return;
+    const previous = items;
+    setItems((current) => current.filter((item) => !item.isChecked));
+    const { error: deleteError } = await supabase
+      .from("shopping_list_items")
+      .delete()
+      .eq(scope.filterColumn, scope.filterValue)
+      .eq("is_checked", true);
+    if (deleteError) {
+      console.error("clear checked shopping list items", deleteError);
+      setItems(previous);
+      setError("Impossible de vider les articles cochés.");
+    }
+  };
+
+  const applyMergePlan = async (
+    plan: MergeResult<ShoppingItem>,
+    source: "recipe" | "planner",
+    recipeId: string | null,
+  ) => {
+    if (!scope) return 0;
+    for (const update of plan.updates) {
+      const { error: updateError } = await supabase
+        .from("shopping_list_items")
+        .update({ quantity: update.nextQuantity })
+        .eq("id", update.existing.id);
+      if (updateError) throw updateError;
+    }
+    if (plan.inserts.length) {
+      const { error: insertError } = await supabase.from("shopping_list_items").insert(
+        plan.inserts.map((ingredient) => ({
+          household_id: scope.householdId,
+          user_id: session.user.id,
+          name: ingredient.name,
+          quantity: ingredient.quantity,
+          unit: ingredient.unit,
+          source,
+          recipe_id: recipeId,
+        })),
+      );
+      if (insertError) throw insertError;
+    }
     await load();
+    return plan.updates.length + plan.inserts.length;
+  };
+
+  const addIngredientsFromRecipe = async (recipe: Recipe) => {
+    const incoming = ingredientsFromRecipe(recipe);
+    if (!incoming.length) {
+      setMessage("Cette recette n'a pas d'ingrédients à ajouter.");
+      setRecipePickerOpen(false);
+      return;
+    }
+    try {
+      const count = await applyMergePlan(planIngredientMerge(items, incoming), "recipe", recipe.id);
+      setRecipePickerOpen(false);
+      setMessage(
+        count
+          ? `Ingrédients de "${recipe.title}" ajoutés.`
+          : "La liste contient déjà tous ces ingrédients.",
+      );
+    } catch (mergeError) {
+      console.error("add ingredients from recipe", mergeError);
+      setError("Impossible d'ajouter les ingrédients.");
+    }
+  };
+
+  const generateFromWeek = async () => {
+    if (!scope || generating) return;
+    setGenerating(true);
+    setMessage("");
+    setError("");
+    try {
+      const referenceDate = new Date();
+      const weekNumber = getISOWeek(referenceDate);
+      const month = format(referenceDate, "MMMM", { locale: fr });
+      const year = getYear(referenceDate);
+      const { data, error: weekError } = await supabase
+        .from("weekly_menus")
+        .select("days")
+        .eq(scope.filterColumn, scope.filterValue)
+        .eq("year", year)
+        .eq("week_number", weekNumber)
+        .eq("month", month)
+        .limit(1)
+        .maybeSingle();
+      if (weekError) throw weekError;
+
+      const days = normalizeDays(data?.days);
+      const recipesByTitle = new Map<string, Recipe>();
+      recipes.forEach((recipe) => {
+        const key = recipe.title.trim().toLowerCase();
+        if (key && !recipesByTitle.has(key)) recipesByTitle.set(key, recipe);
+      });
+      const matchedRecipes = days.flatMap((day) =>
+        (["lunch", "dinner"] as MealKey[])
+          .map((meal) => recipesByTitle.get(day[meal].recipe.trim().toLowerCase()))
+          .filter((recipe): recipe is Recipe => !!recipe),
+      );
+
+      if (!matchedRecipes.length) {
+        setMessage("Aucune recette du planning ne correspond à tes recettes.");
+        return;
+      }
+
+      const incoming = matchedRecipes.flatMap(ingredientsFromRecipe);
+      const count = await applyMergePlan(planIngredientMerge(items, incoming), "planner", null);
+      setMessage(
+        count
+          ? `${count} ingrédient${count > 1 ? "s" : ""} ajoutés depuis cette semaine.`
+          : "La liste contient déjà tous ces ingrédients.",
+      );
+    } catch (generateError) {
+      console.error("generate shopping list from week", generateError);
+      setError("Impossible de générer la liste depuis le planning.");
+    } finally {
+      setGenerating(false);
+    }
   };
 
   return (
@@ -1473,23 +1755,46 @@ function ShoppingListPage({ session }: { session: Session }) {
         <div>
           <p className="kicker">Marché</p>
           <h1>Courses</h1>
+          <p className="shopping-subtitle">
+            {items.length
+              ? `${items.length} article${items.length > 1 ? "s" : ""} · ${checkedCount} coché${checkedCount > 1 ? "s" : ""}`
+              : "Ta liste est vide pour le moment."}
+          </p>
         </div>
-        <button className="secondary-button" type="button" onClick={load}>
-          <FiRefreshCw /> Actualiser
-        </button>
+        <div className="section-actions">
+          <button className="secondary-button" type="button" onClick={generateFromWeek} disabled={generating}>
+            <FiRefreshCw /> {generating ? "Génération..." : "Depuis la semaine"}
+          </button>
+          <button className="secondary-button" type="button" onClick={() => setRecipePickerOpen(true)}>
+            <FiBookOpen /> Depuis une recette
+          </button>
+        </div>
       </header>
       <form className="add-bar" onSubmit={addItem}>
         <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Article" />
         <input value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="Quantité" />
+        <input value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Unité" />
         <button className="primary-button compact" type="submit">
           <FiPlus /> Ajouter
         </button>
       </form>
+      {error ? <p className="form-message">{error}</p> : null}
+      {message ? <p className="status-line">{message}</p> : null}
+      {loading ? <LoadingCard /> : null}
       <div className="shopping-list">
-        {items.map((item) => (
-          <article className={`shopping-row ${item.is_checked ? "is-checked" : ""}`} key={item.id}>
+        {!loading && !sortedItems.length ? (
+          <article className="soft-panel empty-recipes">
+            <FiShoppingCart />
+            <div>
+              <h2>Aucun article pour l'instant</h2>
+              <p>Ajoute un article, importe une recette ou génère depuis le planning.</p>
+            </div>
+          </article>
+        ) : null}
+        {sortedItems.map((item) => (
+          <article className={`shopping-row ${item.isChecked ? "is-checked" : ""}`} key={item.id}>
             <button type="button" className="check-button" onClick={() => toggle(item)}>
-              {item.is_checked ? <FiCheck /> : null}
+              {item.isChecked ? <FiCheck /> : null}
             </button>
             <div>
               <strong>{item.name}</strong>
@@ -1501,7 +1806,86 @@ function ShoppingListPage({ session }: { session: Session }) {
           </article>
         ))}
       </div>
+      {checkedCount > 0 ? (
+        <button className="secondary-button clear-checked-button" type="button" onClick={clearChecked}>
+          Vider les articles cochés
+        </button>
+      ) : null}
+      {recipePickerOpen ? (
+        <RecipePickerModal
+          recipes={recipes}
+          loading={recipesLoading}
+          onClose={() => setRecipePickerOpen(false)}
+          onSelectRecipe={addIngredientsFromRecipe}
+        />
+      ) : null}
     </section>
+  );
+}
+
+function RecipePickerModal({
+  recipes,
+  loading,
+  onClose,
+  onSelectRecipe,
+}: {
+  recipes: Recipe[];
+  loading: boolean;
+  onClose: () => void;
+  onSelectRecipe: (recipe: Recipe) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const filteredRecipes = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    if (!trimmed) return recipes;
+    return recipes.filter((recipe) => recipe.title.toLowerCase().includes(trimmed));
+  }, [query, recipes]);
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+      <section
+        className="book-editor-modal recipe-picker-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="recipe-picker-title"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <header>
+          <div>
+            <p className="kicker">Courses</p>
+            <h2 id="recipe-picker-title">Ajouter depuis une recette</h2>
+          </div>
+          <button className="icon-button modal-close-button" type="button" onClick={onClose}>
+            ×
+          </button>
+        </header>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Rechercher une recette"
+          autoFocus
+        />
+        {loading ? <LoadingCard /> : null}
+        {!loading && !filteredRecipes.length ? (
+          <article className="recipe-picker-empty">Aucune recette trouvée.</article>
+        ) : null}
+        <div className="recipe-picker-list">
+          {filteredRecipes.map((recipe) => (
+            <button
+              className="recipe-picker-option"
+              key={recipe.id}
+              type="button"
+              onClick={() => onSelectRecipe(recipe)}
+            >
+              <strong>{recipe.title}</strong>
+              <span>
+                {recipe.ingredients.length} ingrédient{recipe.ingredients.length > 1 ? "s" : ""}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 
