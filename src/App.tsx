@@ -38,7 +38,9 @@ import {
 
 import bookIcon from "./assets/images/book-icon.png";
 import { fetchHouseholdScope, type HouseholdScope } from "./lib/households";
+import { ensureProfileRecord } from "./lib/profile";
 import { supabase } from "./lib/supabase";
+import { validateEmail } from "./lib/validation/auth";
 
 type Route = "home" | "planner" | "recipes" | "shopping-list" | "profile";
 type MealKey = "lunch" | "dinner";
@@ -1528,24 +1530,51 @@ function ProfilePage({ session }: { session: Session }) {
   const [householdName, setHouseholdName] = useState("");
   const [householdMessage, setHouseholdMessage] = useState("");
   const [householdError, setHouseholdError] = useState("");
+  const [creatingHousehold, setCreatingHousehold] = useState(false);
   const [joinPseudo, setJoinPseudo] = useState("");
+  const [joiningHousehold, setJoiningHousehold] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
+  const [invitingMember, setInvitingMember] = useState(false);
 
   const displayName = pseudo || session.user.email?.split("@")[0] || "Chef";
   const badgeLetter = (displayName[0] ?? "W").toUpperCase();
   const isOwner = household?.owner_id === session.user.id;
 
   const loadProfile = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("pseudo")
-      .eq("user_id", session.user.id)
-      .maybeSingle();
-    if (!error) {
-      setPseudo(data?.pseudo ?? "");
+    try {
+      const syncedPseudo = await ensureProfileRecord(session.user);
+      setPseudo(syncedPseudo);
+      setAvatarUrl(await fetchProfileAvatar(session.user.id));
+    } catch (error) {
+      console.error("load web profile", error);
     }
-    setAvatarUrl(await fetchProfileAvatar(session.user.id));
-  }, [session.user.id]);
+  }, [session.user]);
+
+  const migrateOwnerDataToHousehold = useCallback(
+    async (householdId: string) => {
+      const updates = [
+        supabase
+          .from("recipes")
+          .update({ household_id: householdId })
+          .eq("user_id", session.user.id)
+          .is("household_id", null),
+        supabase
+          .from("weekly_menus")
+          .update({ household_id: householdId })
+          .eq("user_id", session.user.id)
+          .is("household_id", null),
+      ];
+
+      try {
+        const [recipesResult, menusResult] = await Promise.all(updates);
+        if (recipesResult.error) throw recipesResult.error;
+        if (menusResult.error) throw menusResult.error;
+      } catch (error) {
+        console.warn("migrate owner data to household failed", error);
+      }
+    },
+    [session.user.id],
+  );
 
   const loadHousehold = useCallback(async () => {
     setLoadingHousehold(true);
@@ -1572,6 +1601,10 @@ function ProfilePage({ session }: { session: Session }) {
       if (householdFetchError) throw householdFetchError;
       setHousehold(householdData);
 
+      if (householdData.owner_id === session.user.id) {
+        await migrateOwnerDataToHousehold(membership.household_id);
+      }
+
       const { data: memberRows, error: memberError } = await supabase
         .from("household_members")
         .select("user_id")
@@ -1584,11 +1617,28 @@ function ProfilePage({ session }: { session: Session }) {
         return;
       }
 
-      const { data: profiles, error: profilesError } = await supabase
-        .from("profiles")
-        .select("user_id,pseudo,email")
-        .in("user_id", memberIds);
-      if (profilesError) throw profilesError;
+      type MemberProfileRow = {
+        user_id: string;
+        pseudo: string | null;
+        email: string | null;
+      };
+
+      let profiles: MemberProfileRow[] = [];
+      const { data: rpcProfiles, error: rpcError } = await supabase.rpc(
+        "fetch_household_member_profiles",
+        { p_household_id: membership.household_id },
+      );
+
+      if (!rpcError && Array.isArray(rpcProfiles)) {
+        profiles = rpcProfiles as MemberProfileRow[];
+      } else {
+        const { data: fallbackProfiles, error: profilesError } = await supabase
+          .from("profiles")
+          .select("user_id,pseudo,email")
+          .in("user_id", memberIds);
+        if (profilesError) throw profilesError;
+        profiles = fallbackProfiles ?? [];
+      }
 
       const profileByUserId = new Map(
         (profiles ?? []).map((profile) => [profile.user_id, profile]),
@@ -1612,7 +1662,7 @@ function ProfilePage({ session }: { session: Session }) {
     } finally {
       setLoadingHousehold(false);
     }
-  }, [session.user.id]);
+  }, [migrateOwnerDataToHousehold, session.user.id]);
 
   useEffect(() => {
     loadProfile();
@@ -1660,6 +1710,7 @@ function ProfilePage({ session }: { session: Session }) {
     }
     setHouseholdError("");
     setHouseholdMessage("");
+    setCreatingHousehold(true);
     try {
       const { data: created, error: createError } = await supabase
         .from("households")
@@ -1680,6 +1731,8 @@ function ProfilePage({ session }: { session: Session }) {
     } catch (error) {
       console.error("create household", error);
       setHouseholdError("Impossible de créer le foyer.");
+    } finally {
+      setCreatingHousehold(false);
     }
   };
 
@@ -1696,6 +1749,7 @@ function ProfilePage({ session }: { session: Session }) {
     }
     setHouseholdError("");
     setHouseholdMessage("");
+    setJoiningHousehold(true);
     try {
       const { data: ownerProfile, error: ownerError } = await supabase
         .from("profiles")
@@ -1719,6 +1773,17 @@ function ProfilePage({ session }: { session: Session }) {
         return;
       }
 
+      const { data: alreadyMember, error: alreadyMemberError } = await supabase
+        .from("household_members")
+        .select("household_id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      if (alreadyMemberError) throw alreadyMemberError;
+      if (alreadyMember) {
+        setHouseholdError("Tu appartiens déjà à un foyer.");
+        return;
+      }
+
       const { error: joinError } = await supabase
         .from("household_members")
         .insert({ household_id: ownerHousehold.id, user_id: session.user.id });
@@ -1731,6 +1796,8 @@ function ProfilePage({ session }: { session: Session }) {
     } catch (error) {
       console.error("join household", error);
       setHouseholdError("Impossible de rejoindre le foyer.");
+    } finally {
+      setJoiningHousehold(false);
     }
   };
 
@@ -1738,28 +1805,76 @@ function ProfilePage({ session }: { session: Session }) {
     event.preventDefault();
     if (!household || !isOwner) return;
     const normalizedEmail = inviteEmail.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setHouseholdError("Email invalide.");
+    const emailError = validateEmail(normalizedEmail);
+    if (emailError) {
+      setHouseholdError(emailError);
+      setHouseholdMessage("");
+      return;
+    }
+    if (normalizedEmail === session.user.email?.trim().toLowerCase()) {
+      setHouseholdError("Tu es déjà dans ce foyer.");
       return;
     }
     setHouseholdError("");
     setHouseholdMessage("");
+    setInvitingMember(true);
     try {
-      const { data: targetProfile, error: targetError } = await supabase
-        .from("profiles")
-        .select("user_id")
-        .ilike("email", normalizedEmail)
-        .maybeSingle();
-      if (targetError) throw targetError;
-      if (!targetProfile) {
-        setHouseholdError("Email introuvable.");
+      let targetUserId: string | null = null;
+      const { data: resolvedUserId, error: resolveError } = await supabase.rpc(
+        "resolve_household_member_by_email",
+        {
+          p_household_id: household.id,
+          p_email: normalizedEmail,
+        },
+      );
+
+      if (!resolveError && typeof resolvedUserId === "string") {
+        targetUserId = resolvedUserId;
+      } else {
+        const { data: targetProfile, error: targetError } = await supabase
+          .from("profiles")
+          .select("user_id")
+          .ilike("email", normalizedEmail)
+          .maybeSingle();
+        if (targetError) throw targetError;
+        targetUserId = targetProfile?.user_id ?? null;
+      }
+
+      if (!targetUserId) {
+        setHouseholdError("Email introuvable. Vérifie l'adresse.");
+        return;
+      }
+
+      const { data: existingMembership, error: membershipLookupError } =
+        await supabase
+          .from("household_members")
+          .select("household_id")
+          .eq("user_id", targetUserId)
+          .maybeSingle();
+      if (membershipLookupError) throw membershipLookupError;
+      if (existingMembership) {
+        setHouseholdError("Cet utilisateur appartient déjà à un foyer.");
         return;
       }
 
       const { error: inviteError } = await supabase
         .from("household_members")
-        .insert({ household_id: household.id, user_id: targetProfile.user_id });
-      if (inviteError) throw inviteError;
+        .insert({ household_id: household.id, user_id: targetUserId });
+      if (inviteError) {
+        if (inviteError.code === "23505") {
+          setHouseholdError("Ce membre est déjà ajouté.");
+          return;
+        }
+        throw inviteError;
+      }
+
+      await supabase.from("profiles").upsert(
+        {
+          user_id: targetUserId,
+          email: normalizedEmail,
+        },
+        { onConflict: "user_id", ignoreDuplicates: true },
+      );
 
       setInviteEmail("");
       setHouseholdMessage("Membre ajouté au foyer.");
@@ -1767,6 +1882,8 @@ function ProfilePage({ session }: { session: Session }) {
     } catch (error) {
       console.error("invite member", error);
       setHouseholdError("Impossible d'ajouter ce membre.");
+    } finally {
+      setInvitingMember(false);
     }
   };
 
@@ -1879,8 +1996,8 @@ function ProfilePage({ session }: { session: Session }) {
               </label>
               {householdError ? <p className="form-message">{householdError}</p> : null}
               {householdMessage ? <p className="status-line">{householdMessage}</p> : null}
-              <button className="primary-button compact" type="submit">
-                Créer
+              <button className="primary-button compact" type="submit" disabled={creatingHousehold}>
+                {creatingHousehold ? "Création..." : "Créer"}
               </button>
             </form>
           </article>
@@ -1899,8 +2016,8 @@ function ProfilePage({ session }: { session: Session }) {
               </label>
               {householdError ? <p className="form-message">{householdError}</p> : null}
               {householdMessage ? <p className="status-line">{householdMessage}</p> : null}
-              <button className="primary-button compact" type="submit">
-                Rejoindre
+              <button className="primary-button compact" type="submit" disabled={joiningHousehold}>
+                {joiningHousehold ? "Connexion..." : "Rejoindre"}
               </button>
             </form>
           </article>
@@ -1920,6 +2037,9 @@ function ProfilePage({ session }: { session: Session }) {
               inviteEmail={inviteEmail}
               setInviteEmail={setInviteEmail}
               onInvite={inviteMember}
+              inviting={invitingMember}
+              onOpenCreate={() => setActivePanel("create-household")}
+              onOpenJoin={() => setActivePanel("join-household")}
             />
             {householdError ? <p className="form-message">{householdError}</p> : null}
             {householdMessage ? <p className="status-line">{householdMessage}</p> : null}
@@ -1938,6 +2058,9 @@ function HouseholdPanel({
   inviteEmail,
   setInviteEmail,
   onInvite,
+  inviting,
+  onOpenCreate,
+  onOpenJoin,
 }: {
   loading: boolean;
   household: ProfileHousehold | null;
@@ -1946,6 +2069,9 @@ function HouseholdPanel({
   inviteEmail: string;
   setInviteEmail: (value: string) => void;
   onInvite: (event: FormEvent) => void;
+  inviting: boolean;
+  onOpenCreate: () => void;
+  onOpenJoin: () => void;
 }) {
   if (loading) return <LoadingCard />;
   if (!household) {
@@ -1953,6 +2079,14 @@ function HouseholdPanel({
       <div className="household-empty">
         <h2>Aucun foyer relié</h2>
         <p>Crée ou rejoins un foyer pour partager planning, recettes et courses.</p>
+        <div className="household-empty-actions">
+          <button className="secondary-button" type="button" onClick={onOpenCreate}>
+            Créer un foyer
+          </button>
+          <button className="secondary-button" type="button" onClick={onOpenJoin}>
+            Rejoindre
+          </button>
+        </div>
       </div>
     );
   }
@@ -1969,6 +2103,16 @@ function HouseholdPanel({
           <span>{members.length} membre{members.length > 1 ? "s" : ""}</span>
         </div>
       </div>
+      <div className="household-meta-row">
+        <div>
+          <span className="eyebrow">Planning</span>
+          <strong>Synchronisé</strong>
+        </div>
+        <div>
+          <span className="eyebrow">Partage</span>
+          <strong>En temps réel</strong>
+        </div>
+      </div>
       <div className="member-list">
         {members.map((member) => (
           <div className="member-pill" key={member.user_id}>
@@ -1983,8 +2127,8 @@ function HouseholdPanel({
             Ajouter un membre par email
             <input value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="chef@weatly.app" />
           </label>
-          <button className="secondary-button" type="submit">
-            Inviter
+          <button className="secondary-button" type="submit" disabled={inviting}>
+            {inviting ? "Ajout..." : "Inviter"}
           </button>
         </form>
       ) : (

@@ -1662,6 +1662,25 @@ h2 {
   padding: 18px;
 }
 
+.household-meta-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.household-meta-row div {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--hearth-border);
+  border-radius: 18px;
+  background: #fff;
+  padding: 14px;
+}
+
+.household-meta-row strong {
+  color: var(--hearth-warm-black);
+}
+
 .member-list {
   display: flex;
   flex-wrap: wrap;
@@ -1697,6 +1716,25 @@ h2 {
 .muted-line {
   color: var(--hearth-sage);
   line-height: 1.55;
+}
+
+.household-empty {
+  display: grid;
+  gap: 14px;
+  border: 1px dashed var(--hearth-border);
+  border-radius: 24px;
+  background: rgba(253, 248, 241, 0.72);
+  padding: 20px;
+}
+
+.household-empty h2 {
+  color: var(--hearth-warm-black);
+}
+
+.household-empty-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .footer {
