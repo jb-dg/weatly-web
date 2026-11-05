@@ -1,6 +1,8 @@
+import { useT } from "@/lib/i18n/useT";
 import { FiArrowLeft, FiEdit2 } from "react-icons/fi";
 
 import type { Recipe } from "@/features/recipes/types";
+import { difficultyLabel, unitLabel } from "@/lib/i18n/labels";
 
 export function RecipeReader({
   recipe,
@@ -13,23 +15,24 @@ export function RecipeReader({
   onBack: () => void;
   onEdit: () => void;
 }) {
+  const { t } = useT();
   return (
     <section className="recipe-reader-page">
       <button className="reader-back-button" type="button" onClick={onBack}>
-        <FiArrowLeft /> Retour à {bookName}
+        <FiArrowLeft aria-hidden="true" /> {t("web:recipes.backTo", { book: bookName })}
       </button>
       <header className="recipe-reader-hero">
         <div className="recipe-reader-title">
-          <p className="kicker">Recette ouverte</p>
+          <p className="kicker">{t("recipes:view.kicker")}</p>
           <h1>{recipe.title}</h1>
           <div className="recipe-reader-meta">
-            <span>{recipe.difficulty}</span>
-            <span>{recipe.servings} pers.</span>
+            <span>{difficultyLabel(t, recipe.difficulty)}</span>
+            <span>{t("recipes:card.servings", { count: recipe.servings })}</span>
             {recipe.duration ? <span>{recipe.duration}</span> : null}
           </div>
         </div>
         <button className="secondary-button" type="button" onClick={onEdit}>
-          <FiEdit2 /> Modifier
+          <FiEdit2 aria-hidden="true" /> {t("recipes:view.edit")}
         </button>
       </header>
       {recipe.coverImageUrl ? (
@@ -51,30 +54,30 @@ export function RecipeReader({
       <section className="soft-panel recipe-reader">
         <header className="recipe-reader-header">
           <div>
-            <p className="kicker">Préparation</p>
-            <h2>Détails de la recette</h2>
+            <p className="kicker">{t("web:recipes.preparationKicker")}</p>
+            <h2>{t("web:recipes.detailsTitle")}</h2>
           </div>
         </header>
         {recipe.description ? <p className="recipe-reader-note">{recipe.description}</p> : null}
         <div className="recipe-reader-grid">
           <div>
-            <h3>Ingrédients</h3>
+            <h3>{t("recipes:display.ingredients")}</h3>
             {recipe.ingredients.length ? (
               <ul>
                 {recipe.ingredients.map((ingredient) => (
                   <li key={ingredient.id}>
-                    {[ingredient.quantity, ingredient.unit, ingredient.name]
+                    {[ingredient.quantity, ingredient.unit ? unitLabel(t, ingredient.unit) : "", ingredient.name]
                       .filter(Boolean)
                       .join(" ")}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p>Aucun ingrédient renseigné.</p>
+              <p>{t("recipes:display.noIngredients")}</p>
             )}
           </div>
           <div>
-            <h3>Étapes</h3>
+            <h3>{t("recipes:display.steps")}</h3>
             {recipe.steps.length ? (
               <ol>
                 {recipe.steps.map((step) => (
@@ -82,7 +85,7 @@ export function RecipeReader({
                 ))}
               </ol>
             ) : (
-              <p>Aucune étape renseignée.</p>
+              <p>{t("recipes:display.noSteps")}</p>
             )}
           </div>
         </div>

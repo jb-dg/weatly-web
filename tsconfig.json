@@ -3,7 +3,7 @@
     "target": "ES2022",
     "useDefineForClassFields": true,
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "allowJs": true,
+    "types": ["node", "vite/client"],
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
@@ -18,22 +18,17 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "react-native": ["src/shims/react-native.tsx"],
-      "expo-router": ["src/shims/expo-router.tsx"],
-      "expo-blur": ["src/shims/expo-blur.tsx"],
-      "expo-linear-gradient": ["src/shims/expo-linear-gradient.tsx"],
-      "expo-linking": ["src/shims/expo-linking.ts"],
-      "expo-crypto": ["src/shims/expo-crypto.ts"],
-      "expo-web-browser": ["src/shims/expo-web-browser.ts"],
-      "expo-apple-authentication": ["src/shims/expo-apple-authentication.ts"],
-      "expo-image-picker": ["src/shims/expo-image-picker.ts"],
-      "expo-image-manipulator": ["src/shims/expo-image-manipulator.ts"],
-      "@expo/vector-icons": ["src/shims/vector-icons.tsx"],
-      "@react-native-async-storage/async-storage": ["src/shims/async-storage.ts"],
-      "react-native-safe-area-context": ["src/shims/safe-area-context.tsx"]
+      "@/*": ["src/*"]
     }
   },
-  "include": ["src"],
+  "include": [
+    "src",
+    "tests",
+    "e2e",
+    "react-router.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ],
   "references": []
 }

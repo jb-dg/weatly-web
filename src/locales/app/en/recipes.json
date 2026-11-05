@@ -1,0 +1,283 @@
+{
+  "screenTitles": {
+    "create": "Add a recipe",
+    "detail": "Recipe",
+    "book": "Cookbook"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "expert": "Expert"
+  },
+  "units": {
+    "piece": "piece",
+    "unit": "unit",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "L",
+    "tbsp": "tbsp",
+    "tsp": "tsp",
+    "pinch": "pinch"
+  },
+  "books": {
+    "systemHousehold": "Household recipes",
+    "systemAll": "All recipes",
+    "errors": {
+      "nameRequired": "Give your cookbook a name.",
+      "nameTaken": "That cookbook name already exists.",
+      "createFailed": "Couldn't create the cookbook. Try again later."
+    },
+    "move": {
+      "title": "Move \"{{title}}\"",
+      "subtitle": "Currently in \"{{book}}\"",
+      "emptyTitle": "No other cookbook yet",
+      "emptySubtitle": "Create one from the cookbooks screen to move this recipe into it."
+    },
+    "addRecipes": {
+      "title": "Add recipes",
+      "subtitle": "To \"{{book}}\"",
+      "searchPlaceholder": "Search recipes…",
+      "move": "Move",
+      "add": "Add",
+      "noMatch": "No recipes found with this filter.",
+      "allInBook": "All your recipes are already in this cookbook."
+    },
+    "create": {
+      "title": "New cookbook",
+      "namePlaceholder": "Cookbook name",
+      "private": "Private",
+      "shared": "Shared with household",
+      "noHouseholdHint": "This cookbook will stay private until you have a household. Create or join one in the Profile tab to share your cookbooks.",
+      "submit": "Create cookbook"
+    },
+    "picker": {
+      "fieldLabel": "Cookbook: {{book}}",
+      "title": "Choose a cookbook",
+      "searchPlaceholder": "Search cookbooks…",
+      "noMatch": "No cookbook matches \"{{query}}\".",
+      "newBook": "New cookbook"
+    }
+  },
+  "form": {
+    "missing": {
+      "title": "a title",
+      "servings": "the number of servings",
+      "ingredient": "an ingredient with its quantity",
+      "step": "a step"
+    }
+  },
+  "view": {
+    "kicker": "Recipe",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "edit": "Edit",
+    "addToPlanner": "Add to planner"
+  },
+  "duration": {
+    "label": "Time: {{duration}}",
+    "add": "Add a time",
+    "remove": "Remove time",
+    "sheetTitle": "Prep time"
+  },
+  "addToPlanner": {
+    "title": "Add to planner",
+    "subtitle": "{{title}} · Week of {{range}}",
+    "loadFailed": "Couldn't load this week's planner. Try again later.",
+    "saveFailed": "Couldn't add the recipe to the planner. Try again later.",
+    "replaceTitle": "Replace this meal?",
+    "replaceMessage": "\"{{occupant}}\" is already planned for {{meal}} · {{day}}. Replace it with \"{{title}}\"?",
+    "free": "Free"
+  },
+  "count_one": "{{count}} recipe",
+  "count_other": "{{count}} recipes",
+  "list": {
+    "newRecipe": "New recipe",
+    "searchPlaceholder": "Search recipes…",
+    "favorites": "Favorites",
+    "newBook": "New cookbook",
+    "emptyTitle": "No recipes",
+    "emptyFirst": "Add your first recipe with the + button at the top of the screen.",
+    "emptySearch": "No recipes match your search.",
+    "filters": {
+      "all": "All",
+      "quick": "Quick < 20 min"
+    }
+  },
+  "card": {
+    "moveToBook": "Move to another cookbook",
+    "removeFromBook": "Remove from cookbook",
+    "options": "Recipe options",
+    "servings": "Serves {{count}}"
+  },
+  "display": {
+    "noIngredients": "No ingredients listed.",
+    "noSteps": "No steps listed.",
+    "ingredients": "Ingredients",
+    "note": "Note",
+    "steps": "Steps",
+    "source": "Source"
+  },
+  "editor": {
+    "sections": {
+      "infos": "Info",
+      "ingredients": "Ingredients",
+      "steps": "Steps"
+    },
+    "title": "Title",
+    "titlePlaceholder": "E.g. Potato gratin",
+    "duration": "Time",
+    "servings": "Servings",
+    "difficulty": "Difficulty",
+    "photos": "Photos",
+    "addPhoto": "+ Add",
+    "cover": "Cover",
+    "setCover": "Set",
+    "removePhoto": "Remove",
+    "noPhoto": "No photos added.",
+    "note": "Note",
+    "notePlaceholder": "Intro, tip, variation… (optional)",
+    "sourceLink": "Source link",
+    "sourcePlaceholder": "https://… (optional)",
+    "ingredients": "Ingredients",
+    "remove": "Delete",
+    "ingredientName": "Name",
+    "ingredientPlaceholder": "E.g. Carrots",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "addIngredient": "+ Add an ingredient",
+    "steps": "Steps",
+    "stepDescription": "Description",
+    "stepPlaceholder": "Describe this step",
+    "addStep": "+ Add a step",
+    "photoUnavailableTitle": "Photo not available right now",
+    "photoUnavailable": "Couldn't upload this photo right now. Try again later.",
+    "photoFailed": "Couldn't add this photo. Check permissions and try again.",
+    "ingredientNumber": "Ingredient {{number}}",
+    "stepNumber": "Step {{number}}"
+  },
+  "detail": {
+    "modeView": "View",
+    "modeEdit": "Edit",
+    "notFound": "Recipe not found.",
+    "loadFailed": "Couldn't load this recipe.",
+    "discardTitle": "Leave without saving?",
+    "discardMessage": "Your changes aren't saved.",
+    "keepEditing": "Keep editing",
+    "discard": "Leave",
+    "updateFailed": "Couldn't update the recipe. Try again later.",
+    "moveFailed": "Couldn't move the recipe. Try again later.",
+    "deleteTitle": "Delete this recipe?",
+    "deleteMessage": "This can't be undone.",
+    "deleteFailed": "Couldn't delete the recipe. Try again later.",
+    "editTitle": "Edit recipe",
+    "book": "Cookbook",
+    "destinationBook": "Destination cookbook",
+    "dangerZone": "Danger zone",
+    "deleting": "Deleting…",
+    "delete": "Delete recipe",
+    "saveHint": "To save, add {{fields}}."
+  },
+  "create": {
+    "messages": {
+      "ingredientsFromPage": "Ingredients and quantities pulled from the page.",
+      "fromPageAdjust": "Recipe pulled from the page: check it and adjust if needed.",
+      "partialRecipe": "We only got part of the recipe: fill in what's missing.",
+      "emptyText": "The text is empty: fill in the fields by hand.",
+      "prefilled": "Recipe prefilled: check the ingredients and steps.",
+      "notAllFound": "We didn't find everything: fill in the missing fields.",
+      "pagePartlyRead": "We couldn't read the whole page: fill in the missing fields.",
+      "linkTooThin": "This link doesn't give enough info: fill in the recipe by hand.",
+      "fromPageCheck": "Recipe pulled from the page: check the quantities and steps.",
+      "manualEnabled": "Manual entry on."
+    },
+    "sources": {
+      "url": "Web link",
+      "urlDescription": "Paste a recipe URL",
+      "paste": "Paste text",
+      "pasteDescription": "Paste the raw recipe",
+      "manual": "Manual",
+      "manualDescription": "Guided, step by step"
+    },
+    "missingLabels": {
+      "title": "Title",
+      "ingredients": "Ingredients",
+      "steps": "Steps"
+    },
+    "missingHints": {
+      "title": "a title",
+      "ingredients": "an ingredient",
+      "steps": "a step"
+    },
+    "steps": {
+      "source": "Step 1 of 3 · Source",
+      "review": "Step 2 of 3 · Review",
+      "preview": "Step 3 of 3 · Preview"
+    },
+    "manualMessage": "Manual entry: fill in the fields, then continue.",
+    "extractionFailed": "Couldn't read this source right now. You can fill in the recipe by hand.",
+    "sourceIncompleteTitle": "Source incomplete",
+    "sourceIncompleteMessage": "Add a link or some text before continuing.",
+    "missingFieldsTitle": "Missing fields",
+    "missingFieldsMessage": "Fill in: {{fields}}.",
+    "saveFailed": "Couldn't save the recipe. Try again later.",
+    "saveInBook": "Save in this cookbook",
+    "saveRecipe": "Save recipe",
+    "signInRequired": "Log in to add a recipe.",
+    "loadingDraft": "Loading draft…",
+    "sourceHint": "Add a link or some text to continue.",
+    "reviewHint": "To continue, add {{fields}}.",
+    "title": "Add a recipe",
+    "chooseSource": "Choose a source",
+    "urlPlaceholder": "https://example.com/recipe",
+    "pastePlaceholder": "Paste the raw recipe here (title, ingredients, steps).",
+    "manualHint": "The next step gives you a full guided form.",
+    "reading": "Reading the recipe…",
+    "destinationBook": "Destination cookbook",
+    "finalPreview": "Final preview",
+    "untitled": "Untitled recipe",
+    "book": "Cookbook",
+    "noBook": "None",
+    "noIngredient": "No ingredients",
+    "noStep": "No steps",
+    "source": "Source",
+    "draftSavedAt": "Draft saved automatically at {{time}}.",
+    "draftSaved": "Draft saved automatically.",
+    "stepsLabel": "Steps",
+    "ingredientsLabel": "Ingredients"
+  },
+  "bookScreen": {
+    "loadFailed": "Couldn't load your recipes. Try again later.",
+    "addFromMyRecipes": "Add from my recipes",
+    "newRecipe": "New recipe",
+    "renameFailed": "Couldn't rename the cookbook. Try again later.",
+    "sharingFailed": "Couldn't change how this cookbook is shared. Try again later.",
+    "deleteTitle": "Delete cookbook",
+    "deleteMessage": "Delete \"{{name}}\"? The recipes themselves won't be deleted.",
+    "deleteFailed": "Couldn't delete the cookbook. Try again later.",
+    "allBooks": "All cookbooks",
+    "fallbackName": "Cookbook",
+    "countInBook_one": "{{count}} recipe in this cookbook",
+    "countInBook_other": "{{count}} recipes in this cookbook",
+    "notFound": "Cookbook not found",
+    "deleteBook": "Delete cookbook",
+    "saveName": "Save cookbook name",
+    "editName": "Edit cookbook name",
+    "searchPlaceholder": "Search this cookbook…",
+    "emptyTitle": "This cookbook is empty",
+    "emptySubtitle": "Add existing recipes or create a new one.",
+    "notFoundSubtitle": "Go back to the list of cookbooks and open an existing one.",
+    "addRecipes": "Add recipes",
+    "booksCount_one": "{{count}} cookbook",
+    "booksCount_other": "{{count}} cookbooks"
+  },
+  "splitView": {
+    "menuHeading": "Cookbooks",
+    "createBook": "Create a cookbook",
+    "totalCount_one": "{{count}} recipe in total",
+    "totalCount_other": "{{count}} recipes in total",
+    "addRecipesToBook": "Add recipes to the cookbook",
+    "noBookSelected": "No cookbook selected",
+    "chooseBook": "Choose a cookbook from the menu on the left."
+  }
+}

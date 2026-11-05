@@ -26,6 +26,7 @@ export type Recipe = {
   sourceUrl: string;
   imageUrls: string[];
   coverImageUrl: string;
+  bookId: string | null;
 };
 
 export type RecipeFormState = {
@@ -151,8 +152,10 @@ export const mapRecipe = (row: {
   imageUrls?: string[] | null;
   cover_image_url?: string | null;
   coverImageUrl?: string | null;
+  book_id?: string | null;
 }): Recipe => ({
   id: String(row.id),
+  bookId: row.book_id ?? null,
   title: row.title,
   duration: row.duration ?? "",
   difficulty: (row.difficulty as Difficulty) ?? "Facile",

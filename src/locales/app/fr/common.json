@@ -1,0 +1,48 @@
+{
+  "actions": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "continue": "Continuer",
+    "back": "Retour",
+    "close": "Fermer",
+    "done": "Terminé",
+    "retry": "Réessayer",
+    "ok": "OK",
+    "copy": "Copier",
+    "copied": "Copié",
+    "share": "Partager",
+    "later": "Plus tard",
+    "clear": "Effacer",
+    "replace": "Remplacer"
+  },
+  "tabs": {
+    "home": "Accueil",
+    "planner": "Planning",
+    "recipes": "Recettes",
+    "shopping": "Courses",
+    "profile": "Profil"
+  },
+  "languageNames": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "loading": "Chargement…",
+  "sending": "Envoi…",
+  "saving": "Enregistrement…",
+  "or": "ou",
+  "meals": {
+    "lunch": "Déjeuner",
+    "dinner": "Dîner",
+    "note": "Note"
+  },
+  "today": "Aujourd'hui",
+  "dateFormats": {
+    "weekdayDayMonth": "EEEE d MMMM",
+    "weekdayDayShortMonth": "EEEE d MMM",
+    "shortWeekdayDayShortMonth": "EEE d MMM",
+    "dayShortMonth": "d MMM",
+    "monthYear": "MMMM yyyy"
+  },
+  "error": "Erreur"
+}

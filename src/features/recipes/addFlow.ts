@@ -12,7 +12,7 @@ import {
 } from "./types";
 import { supabase } from "../../lib/supabase";
 
-export type RecipeSourceType = "photo" | "url" | "paste" | "manual";
+export type RecipeSourceType = "url" | "paste" | "manual";
 export type ExtractionStatus = "idle" | "loading" | "done" | "error";
 export type DraftMissingField = "title" | "ingredients" | "steps";
 
@@ -988,7 +988,6 @@ export const parseStoredAddRecipeDraft = (
     const parsed = JSON.parse(rawValue) as Partial<AddRecipeDraft>;
 
     const sourceType =
-      parsed.sourceType === "photo" ||
       parsed.sourceType === "url" ||
       parsed.sourceType === "paste" ||
       parsed.sourceType === "manual"
@@ -1066,7 +1065,7 @@ export const getMissingFields = (draft: AddRecipeDraft): DraftMissingField[] => 
 };
 
 export const canContinueFromSource = (draft: AddRecipeDraft): boolean => {
-  if (draft.sourceType === "manual" || draft.sourceType === "photo") {
+  if (draft.sourceType === "manual") {
     return true;
   }
 
@@ -1086,14 +1085,6 @@ export const getExtractionFromSource = async (
 
   if (sourceType === "paste") {
     return parseTextRecipe(sourceValue);
-  }
-
-  if (sourceType === "photo") {
-    const baseForm = createEmptyFormState();
-    return {
-      ...baseForm,
-      message: "Analyse photo bientôt disponible. Continue en saisie manuelle.",
-    };
   }
 
   const baseForm = createEmptyFormState();

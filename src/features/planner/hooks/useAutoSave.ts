@@ -1,239 +1,179 @@
-import { useCallback, useRef, useState } from "react";
-import { format, getISOWeek, getYear } from "date-fns";
-import { fr } from "date-fns/locale";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "../../../lib/supabase";
-import { fetchHouseholdScope, HouseholdScope } from "../../../lib/households";
-import { DayPlan } from "../utils/types";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { getISOWeek, getYear } from "date-fns";
 
-type SaveStatus = "idle" | "saving" | "saved" | "error";
+import { saveWeekDays } from "@/features/planner/api";
+import {
+  enqueueSave,
+  expectEcho,
+  getWeekKey,
+  isAlreadySynced,
+  takeNextSave,
+  type ExpectedEchoes,
+  type SaveEntry,
+  type SyncedWeeks,
+} from "@/features/planner/sync";
+import type { SaveStatus } from "@/components/ui";
+import type { DayPlan } from "@/web/types";
 
-// Field-by-field comparison to avoid JSON.stringify on React Proxy objects
-const daysEqual = (a: DayPlan[], b: DayPlan[]): boolean => {
-  if (a.length !== b.length) return false;
-  return a.every((day, i) => {
-    const other = b[i];
-    return (
-      day.lunch?.recipe === other.lunch?.recipe &&
-      day.dinner?.recipe === other.dinner?.recipe &&
-      (day.notes ?? "") === (other.notes ?? "")
-    );
-  });
+export type PlannerSync = {
+  // Dernier état serveur connu par semaine (partagé avec usePlannerData / temps réel).
+  syncedRef: MutableRefObject<SyncedWeeks>;
+  // Posé par usePlannerRealtime quand un événement distant arrive pendant un enregistrement.
+  missedRemoteRef: MutableRefObject<boolean>;
+  expectedEchoesRef: MutableRefObject<ExpectedEchoes>;
+  refresh: (canApply: () => boolean) => Promise<void>;
 };
 
+const SAVED_VISIBLE_MS = 2000;
+
+/**
+ * Enregistrement automatique (port de useAutoSave.ts de l'app) : file à une
+ * entrée par semaine, boucle qui reprend les données arrivées pendant
+ * l'enregistrement, rechargement des événements distants manqués.
+ *
+ * Écarts voulus avec l'app, pour ne rien perdre sur le web :
+ * - après un échec, les modifications restent « non enregistrées » (le temps
+ *   réel ne les écrase pas) et `retry()` les renvoie ; l'état d'erreur reste
+ *   affiché jusqu'à ce réessai ;
+ * - `beforeunload` est géré par le composant qui affiche la page.
+ */
 export const useAutoSave = (
-  days: DayPlan[],
   session: Session | null,
   referenceDate: Date,
+  sync: PlannerSync,
 ) => {
+  const { syncedRef, missedRemoteRef, expectedEchoesRef, refresh } = sync;
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const lastSavedDaysRef = useRef<DayPlan[]>([]);
   const isSavingRef = useRef(false);
-  // Queued data: if a save arrives while one is in progress, we keep the latest here
-  const pendingDaysRef = useRef<DayPlan[] | null>(null);
-  // Exposed to usePlannerRealtime so it can skip applying remote updates during local edits
+  // Enregistrements en attente (un par semaine) : celui qui arrive pendant un
+  // enregistrement en cours attend ici, étiqueté de sa propre semaine.
+  const pendingSavesRef = useRef<SaveEntry[]>([]);
+  // Lu par usePlannerRealtime pour ne pas appliquer un événement distant sur des modifications locales.
   const hasLocalChangesRef = useRef(false);
-  // Cache household scope per week to avoid fetching on every save
-  const cachedScopeRef = useRef<{ scope: HouseholdScope; weekKey: string } | null>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const doSave = useCallback(async (initialData: DayPlan[]) => {
-    if (!session) return;
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
 
-    let dataToSave = initialData;
+  useEffect(
+    () => () => {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    },
+    [],
+  );
 
-    // Loop: after each save, process any pending data that arrived while saving
-    while (true) {
-      isSavingRef.current = true;
-      hasLocalChangesRef.current = true;
-      setSaveStatus("saving");
+  const userId = session?.user.id ?? null;
 
-      try {
-        const weekNumber = getISOWeek(referenceDate);
-        const month = format(referenceDate, "MMMM", { locale: fr });
-        const year = getYear(referenceDate);
-        const weekKey = `${year}-${weekNumber}-${month}`;
+  const doSave = useCallback(
+    async (initialEntry: SaveEntry) => {
+      if (!userId) return;
+      let entry = initialEntry;
 
-        // Cache household scope per week
-        let scope: HouseholdScope;
-        if (cachedScopeRef.current?.weekKey === weekKey) {
-          scope = cachedScopeRef.current.scope;
-        } else {
-          scope = await fetchHouseholdScope(session.user.id);
-          cachedScopeRef.current = { scope, weekKey };
+      // Après chaque enregistrement, reprend les données arrivées pendant l'envoi.
+      while (true) {
+        isSavingRef.current = true;
+        hasLocalChangesRef.current = true;
+        if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+        setSaveStatus("saving");
+
+        try {
+          // Chaque entrée est enregistrée pour sa propre semaine, pas pour celle affichée.
+          // L'écho temps réel peut arriver avant la réponse : on l'attend dès l'envoi.
+          expectEcho(expectedEchoesRef.current, entry.weekKey, entry.days);
+          await saveWeekDays(userId, entry.referenceDate, entry.days);
+          syncedRef.current.set(entry.weekKey, entry.days);
+          setSaveStatus("saved");
+          idleTimerRef.current = setTimeout(() => setSaveStatus("idle"), SAVED_VISIBLE_MS);
+        } catch (err) {
+          console.error("Save error:", err);
+          setSaveStatus("error");
+          isSavingRef.current = false;
+          // Les données qui n'ont pas pu partir restent en attente (celles de
+          // la même semaine arrivées depuis sont plus récentes : elles gagnent).
+          const newer = pendingSavesRef.current.some((item) => item.weekKey === entry.weekKey);
+          pendingSavesRef.current = newer
+            ? pendingSavesRef.current
+            : enqueueSave(pendingSavesRef.current, entry);
+          // hasLocalChangesRef reste vrai : un événement distant ne les écrase pas.
+          return;
         }
 
-        const sanitizedDays = dataToSave.map((day) => {
-          const sanitize = (value?: { recipe?: string }) => ({
-            recipe: value?.recipe?.trim() ?? "",
-          });
-          return {
-            ...day,
-            lunch: sanitize(day.lunch),
-            dinner: sanitize(day.dinner),
-          };
-        });
-
-        const payload = {
-          user_id: session.user.id,
-          household_id: scope.householdId,
-          week_number: weekNumber,
-          month,
-          year,
-          days: sanitizedDays,
-        };
-
-        const { data: existing, error: fetchError } = await supabase
-          .from("weekly_menus")
-          .select("id")
-          .eq(scope.filterColumn, scope.filterValue)
-          .eq("year", year)
-          .eq("week_number", weekNumber)
-          .limit(1)
-          .maybeSingle();
-
-        if (fetchError && fetchError.code !== "PGRST116") throw fetchError;
-        let existingId = existing?.id ?? null;
-
-        // Legacy compatibility: row may already exist for this user/week
-        // but with another scope (e.g. household_id was null before migration).
-        if (!existingId) {
-          const { data: userWeekExisting, error: userWeekError } = await supabase
-            .from("weekly_menus")
-            .select("id")
-            .eq("user_id", session.user.id)
-            .eq("year", year)
-            .eq("week_number", weekNumber)
-            .limit(1)
-            .maybeSingle();
-
-          if (userWeekError && userWeekError.code !== "PGRST116") {
-            throw userWeekError;
-          }
-
-          existingId = userWeekExisting?.id ?? null;
-        }
-
-        let { error: saveError } = existingId
-          ? await supabase.from("weekly_menus").update(payload).eq("id", existingId)
-          : await supabase.from("weekly_menus").insert(payload);
-
-        // Race/constraint safety: if insert collided with unique week key,
-        // fetch that row (even if the stored month differs) and update it instead.
-        if (saveError?.code === "23505") {
-          const fetchDuplicateByScope = async (
-            column: "household_id" | "user_id",
-            value: string,
-            withMonth: boolean,
-          ) => {
-            let query = supabase
-              .from("weekly_menus")
-              .select("id")
-              .eq(column, value)
-              .eq("year", year)
-              .eq("week_number", weekNumber);
-
-            if (withMonth) {
-              query = query.eq("month", month);
-            }
-
-            return query.limit(1).maybeSingle();
-          };
-
-          const findDuplicateId = async (
-            column: "household_id" | "user_id",
-            value: string,
-          ) => {
-            for (const withMonth of [true, false]) {
-              const { data, error } = await fetchDuplicateByScope(
-                column,
-                value,
-                withMonth,
-              );
-              if (error && error.code !== "PGRST116") throw error;
-              if (data?.id) return data.id;
-            }
-            return null;
-          };
-
-          let duplicateId = await findDuplicateId(
-            scope.filterColumn,
-            scope.filterValue,
-          );
-
-          if (!duplicateId && scope.filterColumn === "user_id") {
-            duplicateId = await findDuplicateId("user_id", session.user.id);
-          }
-
-          if (duplicateId) {
-            const { error: updateAfterDuplicateError } = await supabase
-              .from("weekly_menus")
-              .update(payload)
-              .eq("id", duplicateId);
-            saveError = updateAfterDuplicateError ?? null;
-          }
-        }
-
-        if (saveError) throw saveError;
-
-        lastSavedDaysRef.current = dataToSave;
-        setSaveStatus("saved");
-        setLastSaved(new Date());
-        setError(null);
-        setTimeout(() => setSaveStatus("idle"), 2000);
-      } catch (err) {
-        console.error("Save error:", err);
-        setSaveStatus("error");
-        setError("Erreur lors de la sauvegarde");
-        setTimeout(() => setSaveStatus("idle"), 3000);
         isSavingRef.current = false;
-        hasLocalChangesRef.current = false;
-        pendingDaysRef.current = null;
+
+        const { next, rest } = takeNextSave(pendingSavesRef.current, syncedRef.current);
+        pendingSavesRef.current = rest;
+        if (next) {
+          entry = next;
+        } else {
+          hasLocalChangesRef.current = false;
+          break;
+        }
+      }
+
+      // Un événement distant a été ignoré pendant l'enregistrement : on rattrape.
+      if (missedRemoteRef.current) {
+        missedRemoteRef.current = false;
+        refreshRef.current(() => !hasLocalChangesRef.current);
+      }
+    },
+    [userId, syncedRef, missedRemoteRef, expectedEchoesRef],
+  );
+
+  /** Enregistre `nextDays` pour la semaine affichée (à appeler avec la semaine déjà calculée). */
+  const save = useCallback(
+    (nextDays: DayPlan[]) => {
+      if (!userId) return;
+      if (!Array.isArray(nextDays) || nextDays.length === 0) return;
+
+      const weekKey = getWeekKey(getYear(referenceDate), getISOWeek(referenceDate));
+      const entry: SaveEntry = { weekKey, referenceDate, days: nextDays };
+
+      if (isSavingRef.current) {
+        // La boucle en cours reprendra cette entrée à la fin de l'envoi.
+        hasLocalChangesRef.current = true;
+        pendingSavesRef.current = enqueueSave(pendingSavesRef.current, entry);
         return;
       }
 
-      isSavingRef.current = false;
+      // Une nouvelle modification remplace une entrée en échec de la même semaine.
+      pendingSavesRef.current = pendingSavesRef.current.filter((item) => item.weekKey !== weekKey);
 
-      // Check if a new save was queued while we were saving
-      const queued = pendingDaysRef.current;
-      pendingDaysRef.current = null;
-      if (queued && !daysEqual(queued, lastSavedDaysRef.current)) {
-        dataToSave = queued;
-        // continue loop → save the queued data
-      } else {
-        hasLocalChangesRef.current = false;
-        break;
+      if (isAlreadySynced(syncedRef.current, weekKey, nextDays)) {
+        // Revenu à l'état du serveur : plus rien à envoyer pour cette semaine.
+        if (pendingSavesRef.current.length === 0) {
+          hasLocalChangesRef.current = false;
+          setSaveStatus((current) => (current === "error" ? "idle" : current));
+        }
+        return;
       }
+
+      hasLocalChangesRef.current = true;
+      void doSave(entry);
+    },
+    [userId, referenceDate, doSave, syncedRef],
+  );
+
+  /** Renvoie ce qui n'a pas pu partir (bouton « Réessayer »). */
+  const retry = useCallback(() => {
+    if (isSavingRef.current) return;
+    const { next, rest } = takeNextSave(pendingSavesRef.current, syncedRef.current);
+    pendingSavesRef.current = rest;
+    if (next) void doSave(next);
+    else {
+      hasLocalChangesRef.current = false;
+      setSaveStatus("idle");
     }
-  }, [session, referenceDate]);
-
-  const save = useCallback((explicitDays?: DayPlan[]) => {
-    if (!session) return;
-
-    const dataToSave = explicitDays ?? days;
-    if (!Array.isArray(dataToSave) || dataToSave.length === 0) return;
-    if (daysEqual(dataToSave, lastSavedDaysRef.current)) return;
-
-    hasLocalChangesRef.current = true;
-
-    if (isSavingRef.current) {
-      // Queue it — the save loop will pick it up after the current save finishes
-      pendingDaysRef.current = dataToSave;
-      return;
-    }
-
-    doSave(dataToSave);
-  }, [days, session, doSave]);
+  }, [doSave, syncedRef]);
 
   return {
     save,
+    retry,
     saveStatus,
-    lastSaved,
-    error,
     isSaving: saveStatus === "saving",
-    isSaved: saveStatus === "saved",
     hasError: saveStatus === "error",
     hasLocalChangesRef,
   };

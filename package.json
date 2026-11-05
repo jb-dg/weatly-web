@@ -4,23 +4,43 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc -b"
+    "dev": "react-router dev --host 0.0.0.0",
+    "build": "npm run check:native && npm run check:locales && npm run check:legal && npm run typecheck && react-router build",
+    "check": "npm run check:native && npm run check:locales && npm run typecheck && npm test",
+    "check:native": "node scripts/check-no-native.mjs",
+    "check:locales": "node scripts/sync-locales.mjs --check",
+    "check:legal": "vitest run tests/legalContent.test.ts",
+    "sync:locales": "node scripts/sync-locales.mjs",
+    "preview": "node scripts/serve-dist.mjs",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.81.0",
     "date-fns": "^4.1.0",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "react-icons": "^5.5.0"
+    "i18next": "26.5.11",
+    "isbot": "5.2.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "17.1.9",
+    "react-icons": "^5.5.0",
+    "react-router": "8.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@react-router/dev": "8.5.0",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.4",
     "@types/node": "^24.0.0",
-    "@types/react": "~19.1.0",
-    "@types/react-dom": "~19.1.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.13.0",
+    "jsdom": "29.1.1",
     "typescript": "~5.9.2",
-    "vite": "6.3.5"
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
   }
 }

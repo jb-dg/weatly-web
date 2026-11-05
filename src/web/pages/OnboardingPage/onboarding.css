@@ -1,0 +1,520 @@
+/* Onboarding : carte centrée sur fond Hearth, tokens uniquement (tokens.css). */
+.onb-shell {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-2xl) var(--space-screen);
+  color: var(--hearth-sage);
+}
+
+.onb-card {
+  width: min(560px, 100%);
+  display: grid;
+  gap: var(--space-2xl);
+  padding: var(--space-3xl);
+  border: 1px solid color-mix(in srgb, var(--color-surface) 86%, transparent);
+  border-radius: var(--radius-xl);
+  background: var(--hearth-paper);
+  box-shadow: var(--shadow-xl);
+  backdrop-filter: blur(16px);
+  animation: fade-in-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.onb-header {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.onb-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.onb-back,
+.onb-back-spacer {
+  width: 36px;
+  height: 36px;
+}
+
+.onb-back {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--hearth-warm-black);
+  font-size: var(--text-h3);
+}
+
+.onb-back:hover {
+  border-color: var(--hearth-accent);
+}
+
+.onb-step-label {
+  color: var(--hearth-sage);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.onb-progress {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.onb-progress-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-divider-on-warm);
+}
+
+.onb-progress-bar.is-done {
+  background: var(--hearth-soft);
+}
+
+.onb-progress-bar.is-current {
+  background: var(--hearth-accent);
+}
+
+.onb-step {
+  display: grid;
+  gap: var(--space-2xl);
+}
+
+.onb-body {
+  display: grid;
+  gap: var(--space-2xl);
+  align-content: start;
+}
+
+.onb-intro {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+
+.onb-intro h1 {
+  color: var(--hearth-warm-black);
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+  outline: none;
+}
+
+.onb-intro-text {
+  color: var(--hearth-sage);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.onb-fields {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  min-width: 0;
+}
+
+.onb-actions {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: stretch;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--tint-divider-on-warm);
+}
+
+.onb-actions .primary-button {
+  width: 100%;
+}
+
+.onb-later {
+  justify-content: center;
+  justify-self: center;
+  color: var(--hearth-sage);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.onb-later:hover {
+  color: var(--hearth-accent);
+}
+
+.onb-hint,
+.onb-helper {
+  color: var(--hearth-sage);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+}
+
+.onb-hint {
+  text-align: center;
+}
+
+/* ---- Étape 1 : pseudo ---- */
+.onb-field {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.onb-field > label {
+  color: var(--hearth-clay);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.onb-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.onb-input-wrap .spinner {
+  position: absolute;
+  right: var(--space-md);
+  margin: 0;
+}
+
+.onb-available {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  min-height: var(--leading-label);
+  color: var(--hearth-sage);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Étape 2 : photo ---- */
+.onb-photo {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+}
+
+.onb-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  padding: 0;
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--hearth-sage);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-display-sm);
+  font-weight: var(--weight-extrabold);
+}
+
+.onb-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.onb-avatar-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.onb-camera-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--hearth-accent);
+  color: var(--color-surface);
+}
+
+.onb-photo-name {
+  color: var(--hearth-warm-black);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-bold);
+}
+
+.onb-photo-button {
+  width: 100%;
+}
+
+/* ---- Étape 3 : foyer ---- */
+.onb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onb-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xxs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--tint-badge-cream);
+  color: var(--hearth-warm-black);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+}
+
+.onb-chips svg {
+  color: var(--hearth-accent);
+}
+
+.onb-choices {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.onb-card-choice {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-card);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--tint-surface-cream);
+  transition: border-color 0.2s ease;
+}
+
+.onb-card-choice.is-selected,
+.onb-card-choice:focus-within {
+  border-color: var(--hearth-accent);
+}
+
+.onb-choice-header,
+.onb-invite-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+}
+
+.onb-choice-icon,
+.onb-inviter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-badge-cream);
+  color: var(--hearth-accent);
+  font-weight: var(--weight-extrabold);
+}
+
+.is-selected .onb-choice-icon {
+  background: var(--hearth-soft);
+  color: var(--color-surface);
+}
+
+.onb-choice-text {
+  flex: 1;
+  display: grid;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+.onb-choice-text strong {
+  color: var(--hearth-warm-black);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+}
+
+.onb-choice-text em {
+  color: var(--hearth-sage);
+  font-size: var(--text-label);
+  font-style: normal;
+  line-height: var(--leading-label);
+}
+
+.onb-radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--hearth-clay);
+  border-radius: var(--radius-pill);
+}
+
+.is-selected .onb-radio {
+  border: 6px solid var(--hearth-accent);
+}
+
+.onb-choice-body {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.onb-code-input {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.onb-invite-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+.onb-or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--hearth-clay);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.onb-or span {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.onb-or em {
+  font-style: normal;
+}
+
+/* ---- Étape 4 : inviter ---- */
+.onb-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--hearth-warm-black);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+}
+
+.onb-card-title svg {
+  color: var(--hearth-accent);
+}
+
+.onb-code {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px dashed var(--tint-border-dashed);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--hearth-warm-black);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 3px;
+  text-align: center;
+  user-select: all;
+}
+
+.onb-sent {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onb-sent li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--hearth-warm-black);
+  font-size: var(--text-body-sm);
+}
+
+.onb-sent li svg {
+  flex: none;
+  color: var(--hearth-accent);
+}
+
+.onb-sent li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.onb-sent li em {
+  color: var(--hearth-sage);
+  font-size: var(--text-caption);
+  font-style: normal;
+}
+
+/* ---- Grand écran : introduction à gauche, formulaire à droite ---- */
+@media (min-width: 900px) {
+  .onb-card {
+    width: min(960px, 100%);
+    padding: var(--space-4xl) var(--space-5xl);
+  }
+
+  .onb-body {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-5xl);
+  }
+
+  .onb-intro {
+    position: sticky;
+    top: var(--space-2xl);
+  }
+
+  .onb-intro h1 {
+    font-size: var(--text-display-sm);
+    line-height: 1.1;
+  }
+
+  .onb-actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-2xl);
+  }
+
+  .onb-actions .primary-button {
+    width: auto;
+    min-width: 220px;
+    order: 2;
+  }
+
+  .onb-actions .onb-hint {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: left;
+  }
+
+  .onb-actions .onb-later {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .onb-actions .primary-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .onb-shell {
+    padding: var(--space-md);
+    align-items: start;
+  }
+
+  .onb-card {
+    padding: var(--space-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-card {
+    animation: none;
+  }
+}

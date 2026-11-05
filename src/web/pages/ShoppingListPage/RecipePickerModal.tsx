@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useT } from "@/lib/i18n/useT";
 
 import type { Recipe } from "@/features/recipes/types";
 import { LoadingCard } from "@/web/components/LoadingCard";
@@ -14,6 +15,7 @@ export function RecipePickerModal({
   onClose: () => void;
   onSelectRecipe: (recipe: Recipe) => void;
 }) {
+  const { t } = useT();
   const [query, setQuery] = useState("");
   const filteredRecipes = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
@@ -32,22 +34,28 @@ export function RecipePickerModal({
       >
         <header>
           <div>
-            <p className="kicker">Courses</p>
-            <h2 id="recipe-picker-title">Ajouter depuis une recette</h2>
+            <p className="kicker">{t("common:tabs.shopping")}</p>
+            <h2 id="recipe-picker-title">{t("shopping:recipeModal.title")}</h2>
           </div>
-          <button className="icon-button modal-close-button" type="button" onClick={onClose}>
+          <button
+            className="icon-button modal-close-button"
+            type="button"
+            onClick={onClose}
+            aria-label={t("common:actions.close")}
+          >
             ×
           </button>
         </header>
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Rechercher une recette"
+          placeholder={t("shopping:recipeModal.searchPlaceholder")}
+          aria-label={t("shopping:recipeModal.searchPlaceholder")}
           autoFocus
         />
         {loading ? <LoadingCard /> : null}
         {!loading && !filteredRecipes.length ? (
-          <article className="recipe-picker-empty">Aucune recette trouvée.</article>
+          <article className="recipe-picker-empty">{t("shopping:recipeModal.empty")}</article>
         ) : null}
         <div className="recipe-picker-list">
           {filteredRecipes.map((recipe) => (
@@ -59,7 +67,7 @@ export function RecipePickerModal({
             >
               <strong>{recipe.title}</strong>
               <span>
-                {recipe.ingredients.length} ingrédient{recipe.ingredients.length > 1 ? "s" : ""}
+                {t("shopping:recipeModal.ingredientsCount", { count: recipe.ingredients.length })}
               </span>
             </button>
           ))}

@@ -1,0 +1,158 @@
+# Demandes de contenu pour l'agent marketing
+
+*Ouvert par l'agent `web-dev` (lot 0, 26 octobre 2026), mis à jour au lot 1 et à la partie 2. Chaque entrée correspond à un texte provisoire marqué `TODO(contenu)` dans le code.*
+
+## 1. Messages d'effacement et de suppression de compte : RÉSOLU (lot 1 bis)
+- `cook-planner/locales/fr/profile.json` contient maintenant `account.erase.*` (titre, message, confirmation, confirmation finale), `account.erased` et `account.delete.*` : le web les reprend tels quels dans `src/web/copy.ts` (mêmes clés), avec la double confirmation de l'app pour « Effacer toutes mes données ».
+- Reste pour le lot i18n : les versions EN (déjà dans `locales/en/profile.json`).
+- Fait (décision du 26/10) : la suppression de compte a la double confirmation de l'app (`account.delete.finalTitle` / `finalMessage` / `finalConfirm`, première étape « Supprimer » = `common:actions.delete`). Restent en dur dans le web : « Effacement… » et « Suppression... » (état d'attente des boutons), à passer en clés au lot i18n.
+
+## 2. Copie du code d'invitation : RÉSOLU sur le texte, libellé à valider
+- Le bouton copie maintenant le message complet de l'app (`profile:household.shareMessage`, avec `APP_NAME` de `src/lib/appConfig.ts`). Le web utilise les libellés existants `common:actions.copy` (« Copier ») puis `common:actions.copied` (« Copié »).
+- Demande : un libellé plus précis que « Copier » (le bouton copie le message, pas seulement le code), p. ex. « Copier l'invitation », et sa clé `locales`. Le texte « Code copié. » a été retiré.
+
+## 3. Échec de suppression d'un livre de recettes
+- Fichier : `src/web/pages/RecipesPage/index.tsx`.
+- Provisoire : « Impossible de supprimer le livre. Réessaie plus tard. ». `recipes:books.errors` n'a pas de clé de suppression (il existe `bookScreen.renameFailed` et `bookScreen.sharingFailed`).
+
+## 4. Panneau foyer : affirmations « Synchronisé » / « En temps réel »
+- Fichier : `src/web/pages/ProfilePage/HouseholdPanel.tsx`.
+- Le planning web ne se met pas à jour en direct (le temps réel arrive au lot 6). Texte à valider ou à retirer (non modifié).
+- **Mise à jour lot 6** : le planning web est maintenant en temps réel (voir §12). Les mentions « Synchronisé » / « En temps réel » du panneau foyer ont été retirées au lot 2 (remplacées par `profile:householdScreen.sharedWith`) ; marketing peut décider de les rétablir pour le planning.
+
+## 4 bis. Planning web : texte sous la pile d'avatars
+- Fichier : `src/web/pages/PlannerPage.tsx`. « Partagé avec ton foyer. » est un texte du web, absent de `locales/fr/planner.json` ; l'app n'affiche pas de pile d'avatars dans le planning. À valider ou remplacer. La pile n'apparaît plus que si l'utilisateur est dans un foyer.
+
+## 4 ter. Échec de chargement de la semaine
+- Planning : `planner:errors.weekLoadFailed` (« Impossible de récupérer cette semaine. ») ; accueil : `home:loadError` (« Impossible de charger le planning. ») ; bouton `common:actions.retry` (« Réessayer »). Textes de l'app, aucune demande, sauf si le web doit avoir un message dédié « enregistrement bloqué ».
+
+## 5. Rappel : textes du web encore écrits en dur en français : TRAITÉ (lot 2)
+- Les écrans du web passent par i18next (`useT()`), avec les locales de l'app copiées dans `src/locales/app/` (`npm run sync:locales`) et un namespace `web` (`src/locales/web/{fr,en}.ts`) pour les textes propres au site. `src/web/copy.ts` est supprimé.
+- Réponses de `marketing/site-web/reponses-demandes-contenu.md` appliquées : demande 2 (« Copier l'invitation » / « Invitation copiée », clé provisoire `web:household.copyInvite` / `inviteCopied`), demande 3 (`web:recipes.bookDeleteFailed`), demandes 4 et 4 bis (« Synchronisé » / « En temps réel » retirés du panneau foyer ; `profile:householdScreen.sharedWith` dans le panneau et sous la pile d'avatars ; `web:planner.membersAria` pour la pile). Ces clés `web:` sont à supprimer quand les clés proposées existent dans `cook-planner/locales` (la synchro les apportera).
+- Correction : la clé utilisée pour l'échec de chargement sur l'accueil est `home:week.loadError` (la clé `home:loadError` citée en 4 ter n'existe pas dans l'app).
+- Restent en dur, hors périmètre du lot 2 : les messages d'extraction de `src/features/recipes/addFlow.ts` (copie ancienne du module de l'app, remplacée au lot 7 par la version synchronisée, qui utilise déjà `i18n.t`), et le contenu des pages Confidentialité / Aide (`src/content/*.fr.ts`, lot 3).
+
+## 6. Lot 2 : textes provisoires du namespace `web` (à valider)
+Fichiers : `src/locales/web/fr.ts` et `en.ts` (mêmes clés, vérifiées par `tests/i18n.test.ts`). Chaque bloc y est marqué `VALIDÉ` (texte fourni par marketing) ou `TODO(contenu)`. Pour l'anglais, tout ce qui est `TODO(contenu)` est une traduction provisoire du web, à relire selon `glossaire-en.md`.
+
+| Clés | Écran | Origine du texte provisoire | Demande |
+|---|---|---|---|
+| `web:seo.*` (`landingTitle`, `landingDescription`, `privacyDescription`, `supportDescription`, `termsDescription`, `pageTitle`) | Balises `<title>`, `description`, Open Graph des pages publiques | Rédigé pour le lot 2 (titre de l'accueil tiré de son `h1`) | Titres et descriptions FR/EN par page (≈ 155 caractères pour les descriptions) |
+| `web:landing.*` | Page d'accueil publique `/` et `/en` | Ancien `LandingPage.tsx` (FR) ; EN traduit par le web | Valider FR et EN ; trancher les mentions « temps réel » / « synchronisé en direct » (le web n'a pas encore le temps réel, demande 4) |
+| `web:auth.*` | Écran de connexion `/login` | Ancien `AuthPage.tsx` | Valider, ou remplacer par les textes `auth:*` de l'app au lot 5 |
+| `web:settings.languageSystem`, `languageSystemCaption` | Profil > Paramètres > Langue | Équivalent web de `profile:settings.language.system` / `systemCaption` (« Téléphone » → « Navigateur ») | Libellés « Navigateur » / « Browser » et « Suit la langue de ton navigateur ({{language}}). » / « Follows your browser's language ({{language}}). » |
+| `web:nav.*`, `web:notFound.*`, `web:common.confirm` | Barre du haut (libellé ARIA, « {{name}}'s Kitchen »), page 404, bouton de confirmation par défaut | Ancien `TopNav.tsx` / rédigé pour le lot 2 (404) | Valider ; « {{name}}'s Kitchen » est en anglais dans l'interface française depuis l'origine |
+| `web:home.*` | Accueil connecté | Ancien `HomePage.tsx` | Valider (lot 6 : réduit à `notebookKicker`, voir §11) |
+| `web:planner.seasonNote`, `weekRange` | Planning | Ancien `PlannerPage.tsx` | Retirées au lot 6 (voir §11) |
+| `web:household.activeKicker`, `web:profile.*` | Profil (menu, panneaux foyer) | Ancien `ProfilePage` / `HouseholdPanel` | Valider |
+| `web:recipes.*` (sauf `bookDeleteFailed`) | Livres et recettes | Anciens écrans recettes du web | Valider |
+| `web:shopping.*` | Courses | Ancien `ShoppingListPage` | Valider (« À doser » / « To taste », « Marché ») |
+
+## 7. Décisions du 26/10/2026 : « temps réel » adouci, « Cuisine de {{name}} » (à valider par marketing)
+Le web n'a pas encore le temps réel (lot 6) : les promesses sont adoucies dans le namespace `web` (les locales synchronisées de l'app, qui disent « en temps réel » dans `onboarding` et `profile`, ne sont pas touchées). **Au lot 6, rétablir « temps réel » / « synchronisé en direct » si marketing le souhaite.**
+
+| Clé `web:` | Avant (FR) | Après (FR) |
+|---|---|---|
+| `landing.intro` | « …partagés, synchronisés en temps réel entre coloc ou en famille. » | « …partagés avec ton foyer, entre coloc ou en famille. » |
+| `landing.householdStrip` | « Synchronisé avec toute la cuisine. » | « Partagé avec tout ton foyer. » |
+| `landing.features.household.description` | « …le même menu de la semaine, en temps réel. » | « …le même menu de la semaine. » |
+| `landing.features.sync.title` | « Synchronisé en direct » | « Toujours à jour » |
+| `landing.features.sync.description` | « Un ingrédient coché par un membre du foyer apparaît aussitôt chez les autres. » | « Ta liste de courses est partagée avec ton foyer : chacun retrouve la même, à jour. » |
+| `auth.heroText` | « Synchronise ta cuisine sur tous tes appareils. » | « Retrouve ta cuisine sur tous tes appareils. » |
+
+| Clé `web:` | Avant (EN) | Après (EN) |
+|---|---|---|
+| `landing.intro` | « …shared and synced in real time with your roommates or family. » | « …shared with your household, whether roommates or family. » |
+| `landing.householdStrip` | « In sync with the whole kitchen. » | « Shared with your whole household. » |
+| `landing.features.household.description` | « …same weekly menu, in real time. » | « …same weekly menu. » |
+| `landing.features.sync.title` | « Synced live » | « Always up to date » |
+| `landing.features.sync.description` | « An item checked off by one household member shows up instantly for the others. » | « Your shopping list is shared with your household: everyone gets the same one, up to date. » |
+| `auth.heroText` | « Sync your kitchen across all your devices. » | « Find your kitchen on all your devices. » |
+
+Note : les autres textes de la landing (`features.recipes.title/description`, « Vos recettes… », « Importez… ») sont au vouvoiement : hors périmètre de cette passe, à harmoniser par marketing.
+
+**`web:nav.kitchen`** (puce de profil dans la barre du haut) : FR « {{name}}'s Kitchen » → « Cuisine de {{name}} » (formulation à valider) ; EN inchangé (« {{name}}'s Kitchen »). L'app (`cook-planner/locales/fr`) n'a aucun équivalent : son en-tête d'accueil n'affiche que le pseudo (`home:header.openProfile` / `defaultName`). **Écart app/web** : si marketing retient une autre formulation, ou préfère n'afficher que le pseudo comme l'app, l'app et le web doivent rester alignés.
+
+**Décisions techniques associées** : `hreflang="x-default"` pointe vers le français (balises et `sitemap.xml`) ; `robots.txt` garde les `Disallow` des chemins privés (`/home`, `/planner`, `/recipes`, `/shopping-list`, `/profile`, `/login`), choix recommandé (ces pages sont déjà `noindex`, le `Disallow` évite d'inutiles requêtes des robots).
+
+Pages publiques en anglais : `/en/privacy` et `/en/support` affichent le contenu français (marqué `lang="fr"`, non indexé) jusqu'à l'intégration des contenus EN validés au lot 3. **Fait au lot 3 (§8)** : les contenus EN sont en place, ces deux pages sont indexables.
+
+## 8. Lot 3 : contenus légaux et FAQ intégrés ; champs à fournir par l'utilisateur
+*Ajouté par `web-dev` (lot 3).* Les textes de `cook-planner/marketing/site-web/` (`support-faq-fr/en.md`, `privacy-ecarts.md` §3, `terms-fr/en.md`) sont repris à l'identique dans `src/content/{support,privacy,terms}.{fr,en}.ts` (marque, domaine et e-mail via `src/lib/appConfig.ts`). Chaque champ `[À COMPLÉTER : …]` / `[TO COMPLETE: …]` reste dans le texte et s'affiche en surbrillance sur la page : aucune valeur n'est inventée. **Les conditions (`/terms`, `/en/terms`) sont prêtes mais non publiées** (`TERMS_PUBLISHED = false` dans `src/lib/appConfig.ts`) : noindex, hors sitemap, sans lien dans le pied de page ni dans la politique. Passer le drapeau à `true` n'est possible qu'une fois tous les champs ci-dessous remplis (`tests/legalContent.test.ts` et `npm run build` échouent sinon), après relecture juridique.
+
+**Champs à fournir (identiques en FR et EN, à remplir dans les deux fichiers de chaque document)**
+
+| Document | Champ | Où |
+|---|---|---|
+| Conditions | Date de dernière mise à jour | en-tête |
+| Conditions | Nom ou raison sociale de l'éditeur (aussi §7 « Propriété intellectuelle ») | §7, §11 |
+| Conditions | Statut et numéro (SIRET ou équivalent) | §11 |
+| Conditions | Adresse de l'éditeur | §11 |
+| Conditions | Directeur de la publication | §11 |
+| Conditions | Numéro de voie d'O2switch (facultatif, d'après ses mentions légales) | §11 |
+| Conditions | Nom et coordonnées du médiateur de la consommation | §10 |
+| Conditions | Formulation de la limitation de responsabilité, à valider par un juriste | §8 |
+| Conditions | Droit applicable et tribunaux (y compris utilisateurs hors de France), à confirmer par un juriste | §10 |
+| Conditions et politique | Mode d'information des changements importants (email ou dans l'app) | conditions §9, politique §12 |
+| Politique | Date de dernière mise à jour | en-tête |
+| Politique | Langue qui fait foi en cas de différence FR/EN (« française ? ») | note sous le titre |
+| Politique | Éditeur : nom, statut et adresse (l'ancienne version disait « JB-DG, à titre individuel »; doit être le même que dans les conditions) | §1 |
+| Politique | Ce que Supabase Auth conserve pour Google et pour Apple (nom, photo) | §3 |
+| Politique | Durée de conservation des invitations déjà traitées | §3 |
+| Politique | Journaux de la fonction d'import : conservent-ils les adresses importées ? | §3 |
+| Politique | Informations techniques transmises à Expo pour les mises à jour de l'app | §3 |
+| Politique | Absence d'outil d'analyse ou de publicité tiers, à confirmer sur la liste des dépendances | §3 |
+| Politique | Contrats de sous-traitance (DPA) avec chaque prestataire | §5 |
+| Politique | Région Supabase (la configuration indique AWS eu-north-1, Stockholm) à confirmer dans le tableau de bord | §6 |
+| Politique | Lieu des serveurs d'O2switch | §6 |
+| Politique | Liste exacte des prestataires hors UE et garanties (clauses types, cadre UE-États-Unis), validée par un juriste | §6 |
+| Politique | Durée des sauvegardes Supabase | §7 |
+| Politique | Délai de suppression des photos de recettes sur demande (dans la limite d'un mois) | §7 |
+| Politique | Chemin exact de la zone sensible sur le site, à aligner sur l'app (lot 9) | §8 |
+| Aide | Date de dernière mise à jour (« date de publication ») | en-tête |
+
+**Textes ajoutés par le web (à valider par marketing)** : `privacy-ecarts.md` §3 ne donne pas les titres des sections 10 et 13. FR : reprise de l'ancienne page (« Utilisation par des mineurs », « Nous contacter »). EN : « Use by minors », « Contact us » (traduction du web, à relire selon `glossaire-en.md`).
+
+**Décisions ou points signalés**
+- **Décision du 2026-10-28 : les pages `/terms` et `/en/terms` ne sont pas servies du tout** (`published: false` pour `terms` dans `src/seo/publicPages.ts`) tant que la relecture juridique n'a pas eu lieu. Marche à suivre une fois les champs ci-dessus remplis et la relecture faite : `published: true` pour `terms` + `TERMS_PUBLISHED = true` dans `src/lib/appConfig.ts` (le garde-fou échoue tant qu'un `[À COMPLÉTER]` reste).
+- Les pages `/privacy` et `/support` (déjà en ligne) affichent maintenant des champs en surbrillance tant que les faits manquent (la date, au minimum) : à fournir avant la mise en production, ou à décider de ne déployer le lot 3 qu'une fois la politique complétée.
+- La FAQ (réponse « Sur quels appareils… ») dit encore que le site a « moins de fonctions que l'app » : à retirer au lot 10, via marketing.
+- Réponses sur le temps réel (Q « planning ») : la FAQ dit que les membres « voient les changements » ; le temps réel web arrive au lot 6.
+- Les contenus de suppression supposent le comportement de l'app (quitter le foyer, admin transféré, foyer supprimé seulement si seul) : couvert côté web par `eraseUserData` (`detach_me_from_household`); les parcours « suppression de compte » et la zone sensible sont alignés au lot 9.
+- Les liens de la politique vers les conditions n'apparaissent qu'avec `TERMS_PUBLISHED = true`.
+
+## 9. Lot 4 : textes d'accessibilité du kit (`src/components/ui/`)
+*Ajouté par `web-dev`.* Le kit n'invente aucun texte : les libellés par défaut viennent des locales synchronisées (`common:actions.close` / `retry`, `common:loading`, `planner:saveStatus.*`, `web:nav.mainLabel`) ; le reste est passé en props par les pages. À fournir par marketing avant l'adoption dans les lots 5 à 9 :
+- `TODO(contenu)` Texte alternatif des avatars (photo de profil, membre du foyer) : le kit met `alt=""` par défaut ; clé proposée si l'app n'en a pas.
+- `TODO(contenu)` `aria-valuetext` de l'anneau de progression de la semaine (ex. « 3 repas planifiés sur 7 »), clé avec variables.
+- `TODO(contenu)` Nom accessible des groupes `SegmentedControl` (vue jour / semaine, sources de recettes).
+- `TODO(contenu)` Alt des illustrations d'états vides (handoff du 24/10, « Images : états vides »).
+
+## 10. Lot 5 : authentification web (textes provisoires du namespace `web`)
+*Ajouté par `web-dev`.* Les écrans d'authentification reprennent les clés `auth:*` de l'app (sans modification). Trois textes manquent, car ceux de l'app parlent de « l'app » ou n'existent pas pour le web. Fichiers : `src/locales/web/{fr,en}.ts`, bloc `auth`.
+- `TODO(contenu)` `web:auth.signUpSentNote` (écran « Vérifie tes mails »). L'app dit « ton compte s'ouvrira directement dans l'app » (`auth:signUpSent.note`), faux sur le web. Provisoire FR : « Clique sur le lien dans l'email pour confirmer ton compte. » ; EN : « Click the link in the email to confirm your account. »
+- `TODO(contenu)` `web:auth.forgotSentNote` (écran « Lien envoyé »). L'app dit « Le lien ouvre l'app sur le choix de ton nouveau mot de passe ». Provisoire FR : « Le lien t'amène sur le choix de ton nouveau mot de passe. » ; EN : « The link takes you to choosing your new password. »
+- `TODO(contenu)` `web:auth.linkExpired` (lien d'email expiré ou déjà utilisé; l'app n'a pas de message dédié, `auth:errors.sessionMissing` dit « Recommence depuis le lien reçu par email »). Provisoire FR : « Ce lien a expiré ou a déjà été utilisé. Reconnecte-toi, ou demande un nouveau lien. » ; EN : « This link has expired or was already used. Log in, or ask for a new link. »
+- `TODO(contenu)` Accessibilité : état de chaque règle du mot de passe (« Règle respectée » / « Règle manquante ») pour les lecteurs d'écran ; aujourd'hui la liste est liée au champ par `aria-describedby` et l'état est seulement visuel.
+- Retirées de `web:auth` (remplacées par les clés de l'app) : `signingIn`, `creating`, `orContinueWith` (« Ou continuer avec » remplacé par `auth:social.orWithEmail`). Les autres clés `web:auth.*` (`backHome`, `heroTitle`, `heroText`, `tag`, `securityNote`) restent à valider comme au §6.
+- Modèles d'e-mails (`marketing/emails-auth.md`) : ils disent « Ouvre ce mail sur le téléphone où l'app est installée » et le lien de l'app est `cookplanner://auth/callback`. Un compte créé sur le web reçoit le même modèle : à adapter côté marketing (lien web ou app selon l'origine), voir « Décisions » du plan.
+
+## 11. Lot 6 : textes du planning et de l'accueil
+*Ajouté par `web-dev` (lot 6).* Le planning et l'accueil n'utilisent que les clés synchronisées de l'app (`planner:*`, `home:*`, `common:*`, `profile:householdScreen.sharedWith`), sans modification. Un seul texte manque :
+- `TODO(contenu)` `web:planner.viewAria` : nom accessible du choix « Jour / Semaine » (`SegmentedControl`, demande déjà ouverte au §9). Provisoire FR : « Affichage du planning » ; EN : « Planner view ». Le même besoin existe pour le sélecteur de recettes du lot 7.
+- `TODO(contenu)` (rappel du §9, toujours ouvert) : `aria-valuetext` de l'anneau de progression. Le web lit aujourd'hui « 9/14 » (deux nombres, sans texte), faute de clé du type « 9 repas planifiés sur 14 ».
+- Clés `web:` retirées : `home.percentPlanned`, `home.mealsReady`, `home.toPlan`, `home.todayMenu`, `home.todaySaved` (l'accueil du web reprend la carte de l'app : `home:week.*`, `home:shopping.*`) ; `planner.seasonNote` (« Menu de saison ») et `planner.weekRange`, absents de l'app. Si marketing tient à « Menu de saison », c'est une demande à reformuler pour l'app aussi.
+- Écarts de libellés à signaler : l'app n'affiche jamais de message quand un autre membre modifie la semaine (aucun toast « mis à jour par … ») ; le web non plus. Le message d'échec d'enregistrement est `planner:errors.saveFailed` côté app, mais l'indicateur du kit affiche `planner:saveStatus.error` (« Erreur ») avec « Réessayer » ; demande : confirmer que « Erreur » suffit sur le web, ou fournir un libellé plus précis pour l'état d'erreur.
+- Pas de texte pour : « semaine non chargée, saisie bloquée » (le web réutilise `planner:errors.weekLoadFailed` + « Réessayer »), ni pour le bouton « Aujourd'hui » de l'en-tête (réutilise `common:today`, sans équivalent dans l'app où le sélecteur de semaine suffit).
+
+## 12. Lot 6 : mentions « temps réel » rétablies, à valider par marketing
+Le planning web est maintenant en temps réel (abonnement à `weekly_menus`, rattrapage au retour sur l'onglet). Rétabli **uniquement là où c'est devenu vrai** :
+
+| Clé `web:` | Langue | Texte rétabli |
+|---|---|---|
+| `landing.features.household.description` | FR | « Famille ou colocation : chacun voit et modifie le même menu de la semaine, en temps réel. » |
+| `landing.features.household.description` | EN | « Family or roommates: everyone sees and edits the same weekly menu, in real time. » |
+
+**Laissés adoucis** (faux sur le web tant que les lots 7 et 8 ne sont pas faits : recettes et courses ne se mettent pas à jour en direct, alors que l'app le fait pour les courses via `useShoppingListRealtime`) : `landing.intro` (promesse sur recettes + planning + courses), `landing.householdStrip` (« toute la cuisine »), `landing.features.sync.*` (article coché aussitôt chez les autres : courses), `auth.heroText`. À rétablir au lot 8 si la liste de courses web passe en temps réel.
+
+**FAQ** (`src/content/support.{fr,en}.ts`) : aucune affirmation à retirer. La réponse « Planning » dit « les membres de ton foyer voient les changements » : vraie pour le web depuis ce lot. Restent à traiter hors lot 6 : « Dès qu'un membre du foyer coche un article, les autres le voient » (courses : vrai dans l'app, pas encore sur le web, lot 8) et « avec moins de fonctions que l'app » (lot 10). Contenu non modifié.

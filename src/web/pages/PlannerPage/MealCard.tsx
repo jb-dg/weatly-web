@@ -1,0 +1,361 @@
+import { useState, type ReactNode } from "react";
+import { Link } from "react-router";
+import {
+  FiBook,
+  FiBookOpen,
+  FiCheck,
+  FiEdit2,
+  FiFileText,
+  FiLink,
+  FiMoreHorizontal,
+  FiPlus,
+  FiRepeat,
+  FiTrash2,
+  FiX,
+} from "react-icons/fi";
+
+import { Button, Chip, Modal } from "@/components/ui";
+import type { Recipe } from "@/features/recipes/types";
+import { isFilled, isTentative } from "@/features/planner/meals";
+import { useT } from "@/lib/i18n/useT";
+import { difficultyLabel } from "@/lib/i18n/labels";
+import type { Meal, MealKey } from "@/web/types";
+
+type Props = {
+  mealKey: MealKey;
+  meal: Meal;
+  /** Recette liée (`meal.recipeId`), si elle existe encore. */
+  recipe: Recipe | null;
+  /** Pour une note qui nomme exactement une recette : propose « Lier à la recette ». */
+  suggestedRecipe: Recipe | null;
+  disabled: boolean;
+  onAdd: () => void;
+  onSaveNote: (text: string) => void;
+  onRemove: () => void;
+  onConfirm: () => void;
+  onUnlink: () => void;
+  onLink: (recipe: Recipe) => void;
+};
+
+const useRecipeMeta = () => {
+  const { t } = useT();
+  return (recipe: Recipe) =>
+    [recipe.duration, recipe.difficulty && difficultyLabel(t, recipe.difficulty)]
+      .filter(Boolean)
+      .join(" · ");
+};
+
+/**
+ * Un créneau de repas (port de DayMealCard.tsx de l'app). Deux sortes de repas
+ * remplis, distinguées d'un coup d'œil : une recette (vignette, « Recette · 45
+ * min · Facile », le titre ouvre la recette) et une note libre (icône, « Note
+ * libre », le titre se modifie). Le reste (changer, remplacer par une note,
+ * retirer) est derrière « ⋯ ».
+ */
+export function MealCard({
+  mealKey,
+  meal,
+  recipe,
+  suggestedRecipe,
+  disabled,
+  onAdd,
+  onSaveNote,
+  onRemove,
+  onConfirm,
+  onUnlink,
+  onLink,
+}: Props) {
+  const { t } = useT();
+  const recipeMeta = useRecipeMeta();
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [actionsOpen, setActionsOpen] = useState(false);
+
+  const filled = isFilled(meal);
+  const tentative = isTentative(meal);
+  const slotLabel = t(`common:meals.${mealKey}`);
+  const context = mealKey;
+
+  const startEditing = () => {
+    setDraft(meal.recipe ?? "");
+    setIsEditing(true);
+  };
+  const cancelEditing = () => {
+    setIsEditing(false);
+    setDraft("");
+  };
+  const saveEditing = () => {
+    const value = draft.trim();
+    // Une saisie vide annule seulement : elle ne vide jamais un créneau rempli
+    // (c'est « Retirer du planning »).
+    if (value && value !== meal.recipe) onSaveNote(value);
+    cancelEditing();
+  };
+
+  // ---- vide ----
+  if (!filled) {
+    return (
+      <button
+        type="button"
+        className="pl-meal pl-meal--empty pl-meal--button"
+        onClick={onAdd}
+        disabled={disabled}
+        aria-label={t("planner:mealCard.addLabel", { context })}
+      >
+        <span className="pl-meal__tile pl-meal__tile--empty" aria-hidden="true">
+          <FiPlus />
+        </span>
+        <span className="pl-meal__body">
+          <span className="pl-meal__slot">{slotLabel}</span>
+          <span className="pl-meal__empty-title">{t("planner:meal.add")}</span>
+          <span className="pl-meal__meta">{t("planner:mealCard.emptyHint")}</span>
+        </span>
+      </button>
+    );
+  }
+
+  // ---- modification d'une note ----
+  if (isEditing) {
+    return (
+      <form
+        className="pl-meal pl-meal--editing"
+        onSubmit={(event) => {
+          event.preventDefault();
+          saveEditing();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            cancelEditing();
+          }
+        }}
+      >
+        <label className="pl-meal__slot" htmlFor={`pl-note-${mealKey}`}>
+          {slotLabel}
+        </label>
+        <input
+          id={`pl-note-${mealKey}`}
+          className="pl-meal__input"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          autoFocus
+          disabled={disabled}
+          placeholder={t("planner:mealCard.notePlaceholder")}
+        />
+        <div className="pl-meal__edit-actions">
+          <Button type="submit" size="sm" disabled={disabled}>
+            {t("common:actions.save")}
+          </Button>
+          <Button type="button" variant="text" size="sm" onClick={cancelEditing}>
+            {t("common:actions.cancel")}
+          </Button>
+        </div>
+      </form>
+    );
+  }
+
+  // ---- rempli ----
+  const title = recipe ? (
+    <Link
+      to={`/recipes/${recipe.id}`}
+      className="pl-meal__title pl-meal__stretch"
+      aria-label={t("planner:meal.openRecipe", { title: recipe.title })}
+    >
+      {meal.recipe}
+    </Link>
+  ) : (
+    <button
+      type="button"
+      className="pl-meal__title pl-meal__stretch"
+      onClick={startEditing}
+      disabled={disabled}
+      aria-label={t("planner:mealCard.editLabel", { context })}
+    >
+      {meal.recipe}
+    </button>
+  );
+
+  return (
+    <div className={`pl-meal ${tentative ? "pl-meal--tentative" : "pl-meal--filled"}`}>
+      <span className={`pl-meal__tile ${recipe ? "" : "pl-meal__tile--note"}`} aria-hidden="true">
+        {recipe?.coverImageUrl ? (
+          <img src={recipe.coverImageUrl} alt="" loading="lazy" />
+        ) : recipe ? (
+          <FiBookOpen />
+        ) : (
+          <FiFileText />
+        )}
+      </span>
+      <div className="pl-meal__body">
+        <div className="pl-meal__label-row">
+          <span className="pl-meal__slot">{slotLabel}</span>
+          {tentative ? <Chip tone="accent">{t("planner:meal.toConfirm")}</Chip> : null}
+        </div>
+        {title}
+        {recipe ? (
+          <span className="pl-meal__meta pl-meal__meta--accent">
+            <FiBook aria-hidden="true" />
+            {[t("planner:mealCard.recipe"), recipeMeta(recipe)].filter(Boolean).join(" · ")}
+          </span>
+        ) : suggestedRecipe ? (
+          <button
+            type="button"
+            className="pl-meal__link"
+            onClick={() => onLink(suggestedRecipe)}
+            disabled={disabled}
+          >
+            <FiLink aria-hidden="true" />
+            {t("planner:mealCard.linkToRecipe")}
+          </button>
+        ) : (
+          <span className="pl-meal__meta">
+            <FiEdit2 aria-hidden="true" />
+            {t("planner:mealCard.freeNote")}
+          </span>
+        )}
+      </div>
+      {tentative ? (
+        // Suggéré mais pas encore confirmé : ✓ le garde (lien compris), ✕ libère le créneau.
+        <div className="pl-meal__side">
+          <button
+            type="button"
+            className="pl-round pl-round--confirm"
+            onClick={onConfirm}
+            disabled={disabled}
+            aria-label={t("planner:mealCard.confirmLabel", { context })}
+          >
+            <FiCheck aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="pl-round"
+            onClick={onRemove}
+            disabled={disabled}
+            aria-label={t("planner:mealCard.removeLabel", { context })}
+          >
+            <FiX aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <div className="pl-meal__side">
+          <button
+            type="button"
+            className="pl-round"
+            onClick={() => setActionsOpen(true)}
+            disabled={disabled}
+            aria-label={t("planner:mealCard.actionsLabel", { context })}
+            aria-haspopup="dialog"
+          >
+            <FiMoreHorizontal aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <Modal open={actionsOpen} onClose={() => setActionsOpen(false)} title={slotLabel} variant="sheet">
+        <p className="pl-sheet__subtitle">{meal.recipe}</p>
+        <ul className="pl-actions">
+          {recipe ? (
+            <>
+              <ActionRow
+                icon={<FiBookOpen />}
+                title={t("planner:mealCard.actions.viewRecipe")}
+                helper={t("planner:mealCard.actions.viewRecipeHelper")}
+                to={`/recipes/${recipe.id}`}
+              />
+              <ActionRow
+                icon={<FiRepeat />}
+                title={t("planner:mealCard.actions.changeRecipe")}
+                helper={t("planner:mealCard.actions.changeRecipeHelper")}
+                onPress={() => {
+                  setActionsOpen(false);
+                  onAdd();
+                }}
+              />
+              <ActionRow
+                icon={<FiFileText />}
+                title={t("planner:mealCard.actions.toNote")}
+                helper={t("planner:mealCard.actions.toNoteHelper")}
+                onPress={() => {
+                  setActionsOpen(false);
+                  onUnlink();
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <ActionRow
+                icon={<FiEdit2 />}
+                title={t("planner:mealCard.actions.editText")}
+                helper={t("planner:mealCard.actions.editTextHelper")}
+                onPress={() => {
+                  setActionsOpen(false);
+                  startEditing();
+                }}
+              />
+              <ActionRow
+                icon={<FiBook />}
+                title={t("planner:mealCard.actions.chooseRecipe")}
+                helper={t("planner:mealCard.actions.chooseRecipeHelper")}
+                onPress={() => {
+                  setActionsOpen(false);
+                  onAdd();
+                }}
+              />
+            </>
+          )}
+          <ActionRow
+            icon={<FiTrash2 />}
+            title={t("planner:mealCard.actions.remove")}
+            helper={t("planner:mealCard.actions.removeHelper")}
+            danger
+            onPress={() => {
+              setActionsOpen(false);
+              onRemove();
+            }}
+          />
+        </ul>
+      </Modal>
+    </div>
+  );
+}
+
+function ActionRow({
+  icon,
+  title,
+  helper,
+  onPress,
+  to,
+  danger = false,
+}: {
+  icon: ReactNode;
+  title: string;
+  helper: string;
+  onPress?: () => void;
+  to?: string;
+  danger?: boolean;
+}) {
+  const content = (
+    <>
+      <span className={`pl-actions__icon ${danger ? "is-danger" : ""}`} aria-hidden="true">
+        {icon}
+      </span>
+      <span className="pl-actions__text">
+        <strong>{title}</strong>
+        <span>{helper}</span>
+      </span>
+    </>
+  );
+  return (
+    <li>
+      {to ? (
+        <Link className="pl-actions__row" to={to}>
+          {content}
+        </Link>
+      ) : (
+        <button type="button" className="pl-actions__row" onClick={onPress}>
+          {content}
+        </button>
+      )}
+    </li>
+  );
+}

@@ -1,0 +1,63 @@
+{
+  "categories": {
+    "produce": "Fruits & légumes",
+    "fresh": "Frais",
+    "pantry": "Épicerie",
+    "drinks": "Boissons",
+    "frozen": "Surgelés",
+    "other": "Autres"
+  },
+  "summary": "{{items}} · {{checked}}",
+  "itemsCount_one": "{{count}} article",
+  "itemsCount_other": "{{count}} articles",
+  "checkedCount_one": "{{count}} coché",
+  "checkedCount_other": "{{count}} cochés",
+  "emptySubtitle": "Ta liste est vide pour le moment.",
+  "fromRecipeLabel": "Ajouter les ingrédients d'une recette",
+  "fromRecipe": "Depuis une recette",
+  "emptyTitle": "Aucun article pour l'instant",
+  "emptyText": "Ajoute un article, importe les ingrédients d'une recette, ou génère la liste depuis le planning de cette semaine.",
+  "clearChecked": "Vider les articles cochés",
+  "fromWeekLabel": "Générer la liste depuis cette semaine",
+  "generating": "Génération…",
+  "fromWeek": "Depuis la semaine",
+  "recipeModal": {
+    "title": "Ajouter depuis une recette",
+    "searchPlaceholder": "Rechercher une recette…",
+    "ingredientsCount_one": "{{count}} ingrédient",
+    "ingredientsCount_other": "{{count}} ingrédients",
+    "empty": "Aucune recette trouvée."
+  },
+  "addBar": {
+    "namePlaceholder": "Ajouter un article…",
+    "quantityPlaceholder": "Qté",
+    "unitPlaceholder": "Unité",
+    "add": "Ajouter l'article"
+  },
+  "row": {
+    "check": "Cocher {{name}}",
+    "delete": "Supprimer {{name}}"
+  },
+  "errors": {
+    "loadFailed": "Impossible de charger la liste de courses. Réessaie plus tard.",
+    "addFailed": "Impossible d'ajouter cet article.",
+    "updateFailed": "Impossible de mettre à jour cet article.",
+    "deleteFailed": "Impossible de supprimer cet article.",
+    "clearFailed": "Impossible de vider les articles cochés.",
+    "addIngredientsFailed": "Impossible d'ajouter les ingrédients.",
+    "generateFailed": "Impossible de générer la liste depuis le planning."
+  },
+  "clearConfirm": {
+    "title": "Vider les articles cochés\u00a0?",
+    "message": "Ils seront retirés de la liste.",
+    "confirm": "Vider"
+  },
+  "toasts": {
+    "noIngredients": "Cette recette n'a pas d'ingrédients à ajouter.",
+    "ingredientsAdded": "Ingrédients de « {{title}} » ajoutés.",
+    "noLinkedMeals": "Aucun repas de cette semaine n'est lié à une de tes recettes.",
+    "alreadyAll": "La liste contient déjà tous ces ingrédients.",
+    "addedFromWeek_one": "{{count}} ingrédient ajouté depuis cette semaine.",
+    "addedFromWeek_other": "{{count}} ingrédients ajoutés depuis cette semaine."
+  }
+}

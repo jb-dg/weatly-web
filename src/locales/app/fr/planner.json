@@ -1,0 +1,90 @@
+{
+  "header": {
+    "dayView": "Jour",
+    "dayViewLabel": "Vue jour",
+    "weekView": "Semaine",
+    "weekViewLabel": "Vue semaine",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "changeWeek": "Changer de semaine",
+    "weekNumber": "Semaine {{number}}"
+  },
+  "saveStatus": {
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "error": "Erreur",
+    "savedAgo": "Enregistré {{ago}}",
+    "justNow": "à l'instant",
+    "secondsAgo_one": "il y a {{count}} s",
+    "secondsAgo_other": "il y a {{count}} s",
+    "minutesAgo_one": "il y a {{count}} min",
+    "minutesAgo_other": "il y a {{count}} min",
+    "hoursAgo_one": "il y a {{count}} h",
+    "hoursAgo_other": "il y a {{count}} h",
+    "today": "aujourd'hui"
+  },
+  "meal": {
+    "addLabel_lunch": "Ajouter un déjeuner le {{day}}",
+    "addLabel_dinner": "Ajouter un dîner le {{day}}",
+    "add": "Ajouter un repas",
+    "openRecipe": "Ouvrir la recette {{title}}",
+    "toConfirm": "À confirmer",
+    "confirmLabel_lunch": "Confirmer le déjeuner du {{day}}",
+    "confirmLabel_dinner": "Confirmer le dîner du {{day}}"
+  },
+  "mealCard": {
+    "addLabel_lunch": "Ajouter un déjeuner",
+    "addLabel_dinner": "Ajouter un dîner",
+    "emptyHint": "Une recette ou une simple note",
+    "notePlaceholder": "Nom du plat",
+    "recipe": "Recette",
+    "linkToRecipe": "Lier à la recette",
+    "freeNote": "Note libre · touche pour modifier",
+    "editLabel_lunch": "Modifier le déjeuner",
+    "editLabel_dinner": "Modifier le dîner",
+    "confirmLabel_lunch": "Confirmer le déjeuner",
+    "confirmLabel_dinner": "Confirmer le dîner",
+    "removeLabel_lunch": "Retirer le déjeuner",
+    "removeLabel_dinner": "Retirer le dîner",
+    "actionsLabel_lunch": "Actions du déjeuner",
+    "actionsLabel_dinner": "Actions du dîner",
+    "actions": {
+      "viewRecipe": "Voir la recette",
+      "viewRecipeHelper": "Ingrédients et étapes",
+      "changeRecipe": "Changer de recette",
+      "changeRecipeHelper": "Choisir un autre plat pour ce repas",
+      "toNote": "Remplacer par une note",
+      "toNoteHelper": "Garder le nom, sans recette liée",
+      "editText": "Modifier le texte",
+      "editTextHelper": "Changer le nom du repas",
+      "chooseRecipe": "Choisir une recette",
+      "chooseRecipeHelper": "Remplacer la note par une recette",
+      "remove": "Retirer du planning",
+      "removeHelper": "Le créneau redevient libre"
+    }
+  },
+  "mealPicker": {
+    "searchPlaceholder": "Qu'est-ce qu'on mange\u00a0?",
+    "yourRecipes": "Tes recettes",
+    "chooseLabel": "Choisir {{title}}",
+    "noMatch": "Aucune recette ne correspond à « {{query}} ».",
+    "emptyNoRecipe": "Tu n'as pas encore de recette. Ajoute-en une dans l'onglet Recettes, ou tape le nom du repas.",
+    "addAsNote": "Ajouter « {{query}} » comme note",
+    "addAsNoteHelper": "Sans recette liée\u00a0: juste le nom du repas",
+    "hint": "Pas de recette pour ce repas\u00a0? Tape son nom\u00a0: tu pourras le garder comme note libre."
+  },
+  "weekPicker": {
+    "title": "Choisir une semaine",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant"
+  },
+  "toasts": {
+    "recipeAdded": "Recette ajoutée au planning.",
+    "mealAdded": "Repas ajouté au planning."
+  },
+  "errors": {
+    "saveFailed": "Impossible d'enregistrer. Réessaie dans un instant.",
+    "weekLoadFailed": "Impossible de récupérer cette semaine.",
+    "recipesLoadFailed": "Impossible de charger tes recettes."
+  }
+}

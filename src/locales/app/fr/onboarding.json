@@ -1,0 +1,60 @@
+{
+  "stepLabel": "Étape {{step}} sur {{total}}",
+  "previousStep": "Étape précédente",
+  "pseudo": {
+    "kicker": "Bienvenue sur {{appName}}",
+    "title": "Comment on t'appelle\u00a0?",
+    "text": "Ton pseudo est visible par les membres de ton foyer. Tu pourras le changer plus tard dans ton profil.",
+    "label": "Pseudo",
+    "placeholder": "Ton pseudo",
+    "available": "Disponible",
+    "taken": "Ce pseudo est déjà pris.",
+    "helper": "{{min}} à {{max}} caractères. Unique\u00a0: c'est ce qui te distingue dans le foyer."
+  },
+  "photo": {
+    "title": "Ajoute une photo",
+    "text": "Facultatif — elle aide tes proches à te reconnaître. Sans photo, on affiche ton initiale.",
+    "choose": "Choisir une photo",
+    "change": "Changer la photo",
+    "skip": "Passer cette étape"
+  },
+  "household": {
+    "invitedTitle": "Tu es attendu\u00a0!",
+    "title": "Tu cuisines à plusieurs\u00a0?",
+    "invitedText": "Un proche t'a invité à partager son foyer\u00a0: planning, recettes et courses en commun.",
+    "text": "Un foyer partage le planning, les recettes et la liste de courses en temps réel.",
+    "someone": "Un proche",
+    "invitationFrom": "Invitation de {{name}}",
+    "decline": "Refuser",
+    "join": "Rejoindre",
+    "createOwn": "Créer mon propre foyer",
+    "create": "Créer un foyer",
+    "createText": "Tu en seras l'admin et pourras inviter tes proches.",
+    "namePlaceholder": "Nom du foyer (ex\u00a0: Famille Durand)",
+    "haveOtherCode": "J'ai un autre code",
+    "haveCode": "J'ai un code",
+    "codeText": "Un proche t'a donné le code de son foyer\u00a0? Entre-le ici.",
+    "codePlaceholder": "Code d'invitation",
+    "hint": "Tu pourras créer ou rejoindre un foyer à tout moment depuis l'onglet Profil, rubrique Mon foyer.",
+    "creating": "Création…",
+    "createSubmit": "Créer le foyer",
+    "joining": "Connexion…",
+    "joinSubmit": "Rejoindre le foyer",
+    "later": "Plus tard — je cuisine seul"
+  },
+  "invite": {
+    "kicker": "Foyer créé",
+    "title": "Invite tes proches",
+    "text": "« {{name}} » est prêt. Partage-le avec les personnes avec qui tu cuisines.",
+    "shareCode": "Partager le code",
+    "byEmail": "Inviter par email",
+    "byEmailHelper": "Même sans compte\u00a0: l'invitation l'attendra à sa première connexion.",
+    "sent": "en attente",
+    "emailPlaceholder": "Email du proche",
+    "anotherEmailPlaceholder": "Email d'un autre proche",
+    "send": "Enregistrer l'invitation",
+    "hint": "Le code reste dans l'onglet Profil, rubrique Mon foyer.",
+    "finish": "Terminer",
+    "later": "Inviter plus tard"
+  }
+}

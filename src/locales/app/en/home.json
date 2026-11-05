@@ -1,0 +1,31 @@
+{
+  "header": {
+    "greeting": "Hi, <name>{{name}}</name>",
+    "openProfile": "Open profile",
+    "defaultName": "Chef"
+  },
+  "week": {
+    "label": "This week",
+    "computing": "Calculating…",
+    "missingMeals_one": "{{count}} meal missing",
+    "missingMeals_other": "{{count}} meals missing",
+    "complete": "Week complete",
+    "today": "Today",
+    "openRecipe": "Open recipe {{title}}",
+    "notPlanned": "Not planned",
+    "planNext": "Plan the next meal",
+    "seePlanner": "See planner →",
+    "loadError": "Couldn't load the planner."
+  },
+  "recentRecipes": {
+    "title": "Recent recipes",
+    "seeAll": "See all →",
+    "empty": "Add your first recipe to find it here."
+  },
+  "shopping": {
+    "remaining_one": "{{count}} item to buy",
+    "remaining_other": "{{count}} items to buy",
+    "upToDate": "Shopping list up to date",
+    "seeList": "See list →"
+  }
+}

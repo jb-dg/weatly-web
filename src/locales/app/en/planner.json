@@ -1,0 +1,90 @@
+{
+  "header": {
+    "dayView": "Day",
+    "dayViewLabel": "Day view",
+    "weekView": "Week",
+    "weekViewLabel": "Week view",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "changeWeek": "Change week",
+    "weekNumber": "Week {{number}}"
+  },
+  "saveStatus": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Error",
+    "savedAgo": "Saved {{ago}}",
+    "justNow": "just now",
+    "secondsAgo_one": "{{count}} s ago",
+    "secondsAgo_other": "{{count}} s ago",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} h ago",
+    "hoursAgo_other": "{{count}} h ago",
+    "today": "today"
+  },
+  "meal": {
+    "addLabel_lunch": "Add a lunch on {{day}}",
+    "addLabel_dinner": "Add a dinner on {{day}}",
+    "add": "Add a meal",
+    "openRecipe": "Open recipe {{title}}",
+    "toConfirm": "To confirm",
+    "confirmLabel_lunch": "Confirm lunch on {{day}}",
+    "confirmLabel_dinner": "Confirm dinner on {{day}}"
+  },
+  "mealCard": {
+    "addLabel_lunch": "Add a lunch",
+    "addLabel_dinner": "Add a dinner",
+    "emptyHint": "A recipe or just a note",
+    "notePlaceholder": "Dish name",
+    "recipe": "Recipe",
+    "linkToRecipe": "Link to a recipe",
+    "freeNote": "Free note · tap to edit",
+    "editLabel_lunch": "Edit lunch",
+    "editLabel_dinner": "Edit dinner",
+    "confirmLabel_lunch": "Confirm lunch",
+    "confirmLabel_dinner": "Confirm dinner",
+    "removeLabel_lunch": "Remove lunch",
+    "removeLabel_dinner": "Remove dinner",
+    "actionsLabel_lunch": "Lunch actions",
+    "actionsLabel_dinner": "Dinner actions",
+    "actions": {
+      "viewRecipe": "View recipe",
+      "viewRecipeHelper": "Ingredients and steps",
+      "changeRecipe": "Change recipe",
+      "changeRecipeHelper": "Pick another dish for this meal",
+      "toNote": "Replace with a note",
+      "toNoteHelper": "Keep the name, no linked recipe",
+      "editText": "Edit text",
+      "editTextHelper": "Change the meal's name",
+      "chooseRecipe": "Choose a recipe",
+      "chooseRecipeHelper": "Replace the note with a recipe",
+      "remove": "Remove from planner",
+      "removeHelper": "The slot becomes free again"
+    }
+  },
+  "mealPicker": {
+    "searchPlaceholder": "What are we eating?",
+    "yourRecipes": "Your recipes",
+    "chooseLabel": "Choose {{title}}",
+    "noMatch": "No recipe matches \"{{query}}\".",
+    "emptyNoRecipe": "You don't have any recipes yet. Add one in the Recipes tab, or type the meal's name.",
+    "addAsNote": "Add \"{{query}}\" as a note",
+    "addAsNoteHelper": "No linked recipe: just the meal's name",
+    "hint": "No recipe for this meal? Type its name and keep it as a free note."
+  },
+  "weekPicker": {
+    "title": "Choose a week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
+  "toasts": {
+    "recipeAdded": "Recipe added to the planner.",
+    "mealAdded": "Meal added to the planner."
+  },
+  "errors": {
+    "saveFailed": "Couldn't save. Try again in a moment.",
+    "weekLoadFailed": "Couldn't load this week.",
+    "recipesLoadFailed": "Couldn't load your recipes."
+  }
+}

@@ -1,0 +1,70 @@
+# weatly-web sur Apache (O2switch) — copié tel quel dans dist/client/ au build.
+# À déposer à la racine du site avec le contenu de dist/client/.
+#
+# - Pages publiques pré-rendues : /, /en, /privacy, /en/privacy, /support,
+#   /en/support (fichiers <chemin>/index.html), servies sans barre finale.
+# - Pages privées (/home, /planner, /recipes/…, /shopping-list, /profile,
+#   /login, /onboarding) et chemins inconnus : __spa-fallback.html (le routeur prend le relais,
+#   y compris la page 404).
+# - Aucune redirection selon la langue du navigateur : FR sans préfixe, EN sous /en.
+
+Options -MultiViews -Indexes
+AddDefaultCharset UTF-8
+DirectoryIndex index.html
+
+<IfModule mod_dir.c>
+  # Pas de redirection /en -> /en/ : les URLs canoniques n'ont pas de barre finale.
+  DirectorySlash Off
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. HTTPS et domaine principal (weatly.net). www.weatly.net, weatly.fr et
+  #    www.weatly.fr redirigent vers https://weatly.net (même chemin). Sans
+  #    effet sur un autre domaine (préproduction, test local).
+  RewriteCond %{HTTP_HOST} ^(www\.)?weatly\.(net|fr)$ [NC]
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^weatly\.net$ [NC]
+  RewriteRule ^ https://weatly.net%{REQUEST_URI} [R=301,L,NE]
+
+  # 2. Adresses en index.html demandées directement : /index.html -> /,
+  #    /privacy/index.html -> /privacy.
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+(.+?)/index\.html[\s?] [NC]
+  RewriteRule ^(.+)/index\.html$ /$1 [R=301,L]
+
+  # 3. Barre finale retirée : /privacy/ -> /privacy, /en/ -> /en.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # 4. Page pré-rendue : /privacy -> privacy/index.html ; / -> index.html.
+  RewriteRule ^$ index.html [L]
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+)$ $1/index.html [L]
+
+  # 5. Fichiers réels (assets, sitemap.xml, robots.txt, images) : tels quels.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # 6. Asset absent (ancien build en cache) : vraie 404, jamais du HTML.
+  RewriteRule ^assets/ - [R=404,L]
+
+  # 7. Tout le reste : repli SPA (pages privées, 404 affichée par le routeur).
+  RewriteRule ^ __spa-fallback.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Fichiers à nom haché : cache long. HTML : toujours revalidé, pour qu'un
+  # nouveau déploiement soit pris immédiatement.
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <Else>
+    Header set Cache-Control "no-cache"
+  </Else>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

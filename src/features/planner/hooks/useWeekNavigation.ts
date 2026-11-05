@@ -1,63 +1,47 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  addDays,
-  addWeeks,
-  format,
-  isSameWeek,
-  startOfMonth,
-  startOfWeek,
-} from "date-fns";
-import { fr } from "date-fns/locale";
+import { useMemo, useState } from "react";
+import { addDays, addWeeks, format, startOfMonth, startOfWeek } from "date-fns";
 
-export const useWeekNavigation = () => {
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
-  const [calendarMonth, setCalendarMonth] = useState(() =>
-    startOfMonth(new Date())
-  );
-  const [timeframe, setTimeframe] = useState<"current" | "next">("current");
+import { useDateLocale } from "@/lib/i18n/dates";
+import { useT } from "@/lib/i18n/useT";
+
+// Port de cook-planner/features/planner/hooks/useWeekNavigation.ts : jour
+// sélectionné, lundi de la semaine affichée, mois du calendrier.
+export const useWeekNavigation = (initialDate?: Date) => {
+  const [selectedDate, setSelectedDate] = useState(() => initialDate ?? new Date());
+  const [calendarMonth, setCalendarMonth] = useState(() => startOfMonth(initialDate ?? new Date()));
 
   const referenceDate = useMemo(
     () => startOfWeek(selectedDate, { weekStartsOn: 1 }),
-    [selectedDate]
+    [selectedDate],
   );
+
+  const { t } = useT();
+  const locale = useDateLocale();
+  const dayMonthFormat = t("common:dateFormats.dayShortMonth");
+  const selectedDayFormat = t("common:dateFormats.shortWeekdayDayShortMonth");
 
   const weekRangeLabel = useMemo(() => {
-    const startLabel = format(referenceDate, "d MMM", { locale: fr });
-    const endLabel = format(addDays(referenceDate, 6), "d MMM", { locale: fr });
+    const startLabel = format(referenceDate, dayMonthFormat, { locale });
+    const endLabel = format(addDays(referenceDate, 6), dayMonthFormat, { locale });
     return `${startLabel} → ${endLabel}`;
-  }, [referenceDate]);
+  }, [referenceDate, dayMonthFormat, locale]);
 
-  const selectedDayLabel = useMemo(
-    () => format(selectedDate, "EEEE d MMM", { locale: fr }),
-    [selectedDate]
-  );
+  const selectedDayLabel = useMemo(() => {
+    // Seule la première lettre passe en capitale (le mois reste en minuscules).
+    const raw = format(selectedDate, selectedDayFormat, { locale });
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }, [selectedDate, selectedDayFormat, locale]);
 
-  useEffect(() => {
+  // Le mois du calendrier suit le jour sélectionné (ajusté pendant le rendu),
+  // mais peut ensuite être déplacé seul.
+  const [prevSelectedDate, setPrevSelectedDate] = useState(selectedDate);
+  if (prevSelectedDate !== selectedDate) {
+    setPrevSelectedDate(selectedDate);
     setCalendarMonth(startOfMonth(selectedDate));
-  }, [selectedDate]);
-
-  useEffect(() => {
-    const baseWeek = startOfWeek(new Date(), { weekStartsOn: 1 });
-    if (isSameWeek(selectedDate, baseWeek, { weekStartsOn: 1 })) {
-      setTimeframe("current");
-      return;
-    }
-    if (isSameWeek(selectedDate, addWeeks(baseWeek, 1), { weekStartsOn: 1 })) {
-      setTimeframe("next");
-      return;
-    }
-    setTimeframe("current");
-  }, [selectedDate]);
+  }
 
   const handleNavigate = (direction: "prev" | "next") => {
-    setSelectedDate((current) =>
-      addWeeks(current, direction === "next" ? 1 : -1)
-    );
-  };
-
-  const handleSelectTimeframe = (frame: "current" | "next") => {
-    setTimeframe(frame);
-    setSelectedDate(addWeeks(new Date(), frame === "next" ? 1 : 0));
+    setSelectedDate((current) => addWeeks(current, direction === "next" ? 1 : -1));
   };
 
   const handleGoToToday = () => {
@@ -70,11 +54,9 @@ export const useWeekNavigation = () => {
     referenceDate,
     calendarMonth,
     setCalendarMonth,
-    timeframe,
     weekRangeLabel,
     selectedDayLabel,
     handleNavigate,
-    handleSelectTimeframe,
     handleGoToToday,
   };
 };

@@ -1,0 +1,214 @@
+{
+  "settings": {
+    "language": {
+      "label": "Language",
+      "system": "Phone",
+      "systemCaption": "Follows your phone's language ({{language}})."
+    },
+    "signOut": "Log out",
+    "help": "Help and contact",
+    "privacyPolicy": "Privacy Policy",
+    "dangerZone": {
+      "label": "Danger zone",
+      "caption": "These actions are permanent and can't be undone.",
+      "erase": "Erase all my data",
+      "erasing": "Erasing…",
+      "deleteAccount": "Delete my account",
+      "deleting": "Deleting…"
+    }
+  },
+  "household": {
+    "shareContent": {
+      "keep": "Keep for me",
+      "share": "Add to household",
+      "title": "Add your content to the household?",
+      "message": "You've already created: {{content}}. Do you want to add them to the household so its members can see them too? Otherwise they stay private and will come back to you if you leave the household.",
+      "recipes_one": "{{count}} recipe",
+      "recipes_other": "{{count}} recipes",
+      "books_one": "{{count}} cookbook",
+      "books_other": "{{count}} cookbooks",
+      "shopping_one": "{{count}} shopping item",
+      "shopping_other": "{{count}} shopping items",
+      "menus_one": "{{count}} meal plan",
+      "menus_other": "{{count}} meal plans"
+    },
+    "errors": {
+      "loadFailed": "Couldn't load the household.",
+      "nameRequired": "Enter a household name.",
+      "alreadyMemberTitle": "Already a member",
+      "alreadyMemberCreate": "You're already in a household. Leave it before creating a new one.",
+      "createFailed": "Couldn't create the household. Try again later.",
+      "alreadyInHousehold": "You already belong to a household.",
+      "joinInviteFailed": "Couldn't join this household. Try again later.",
+      "deleteFailed": "Couldn't delete the household. Try again later.",
+      "leaveFailed": "Couldn't leave the household. Try again later.",
+      "renameFailed": "Couldn't rename the household. Try again later.",
+      "alreadyInOne": "You're already in a household."
+    },
+    "invite": {
+      "adminOnlyTitle": "Admins only",
+      "adminOnly": "Only the household admin can invite members.",
+      "selfInvite": "You're already in this household.",
+      "alreadyPending": "An invite is already pending for this email.",
+      "sent": "Invite saved. It will show up for them when they log in with this address.",
+      "sendFailed": "Couldn't save this invite. Check the email and try again.",
+      "cancelFailed": "Couldn't cancel this invite.",
+      "declineFailed": "Couldn't decline this invite."
+    },
+    "migration": {
+      "menusKeptTitle": "Meal plans kept",
+      "menusKept": "The household already had a meal plan for some of your weeks: the household's plans are the ones we kept."
+    },
+    "delete": {
+      "title": "Delete household?",
+      "message": "\"{{name}}\" will be permanently deleted. Your recipes and planner will stay available to you, solo."
+    },
+    "leave": {
+      "title": "Leave household?",
+      "confirm": "Leave",
+      "message": "You'll no longer share the planner, recipes, or shopping list of \"{{name}}\"."
+    },
+    "transfer": {
+      "unavailable": "Changing the admin isn't available right now. Try again later.",
+      "failed": "Couldn't pass on the admin role. Try again later.",
+      "message": "You'll become a regular member: only the new admin will be able to invite, remove members, or rename the household.",
+      "confirm": "Make admin",
+      "title": "Make {{name}} admin?"
+    },
+    "remove": {
+      "failed": "Couldn't remove this member. Try again later.",
+      "message": "This member will no longer have access to the household's planner, recipes, or shopping list.",
+      "confirm": "Remove",
+      "title": "Remove {{name}}?"
+    },
+    "join": {
+      "codeRequired": "Enter the household's invite code.",
+      "codeUnknown": "No household matches this code.",
+      "success": "You're now sharing this household!",
+      "failed": "Couldn't join the household. Check the code you were given."
+    },
+    "shareMessage": "Join our household \"{{name}}\" on {{appName}}! Invite code: {{code}}",
+    "thisMember": "this member"
+  },
+  "pseudo": {
+    "tooShort": "At least 3 characters.",
+    "taken": "That username is already taken.",
+    "updated": "Username updated!",
+    "saveFailed": "Couldn't save your username. Try again later."
+  },
+  "photo": {
+    "updated": "Profile photo updated!"
+  },
+  "account": {
+    "signOutFailed": "Couldn't log you out. Try again later.",
+    "deleteFailed": "Couldn't delete the account.",
+    "eraseFailed": "Couldn't erase the data.",
+    "erasedTitle": "Data erased",
+    "erased": "Your recipes, meal plan, and shopping list have been deleted, and you've left your household. Your account stays active.",
+    "erase": {
+      "title": "Erase all my data?",
+      "message": "Your recipes, meal plan, and shopping list will be permanently deleted, and you'll leave your household. What you added to it stays available to the other members. Your account and login are kept.",
+      "confirm": "Erase",
+      "finalTitle": "Confirm erasing",
+      "finalMessage": "This can't be undone.",
+      "finalConfirm": "Erase everything"
+    },
+    "delete": {
+      "title": "Delete my account?",
+      "message": "This is permanent. Your recipes, meal plan, and shopping list will be deleted. If you're in a household with other members, what you added to it stays available to them.",
+      "finalTitle": "Confirm deletion",
+      "finalMessage": "Last step: your account and your personal data will be erased right away.",
+      "finalConfirm": "Delete permanently"
+    },
+    "eraseAllFailed": "Couldn't erase all your data right now. Try again later."
+  },
+  "householdScreen": {
+    "intro": "A household shares the planner, recipes, and shopping list between you, in real time.",
+    "someone": "Someone",
+    "invitedYou": "<bold>{{inviter}}</bold> invited you to join <bold>\"{{household}}\"</bold>",
+    "decline": "Decline",
+    "accept": "Accept",
+    "create": "Create a household",
+    "createHelper": "You'll be the admin and can invite the people you cook with.",
+    "namePlaceholder": "Household name (e.g. The Smiths)",
+    "creating": "Creating…",
+    "createSubmit": "Create household",
+    "haveCode": "I have a code",
+    "haveCodeHelper": "Ask the household admin for it.",
+    "codePlaceholder": "Invite code",
+    "joining": "Joining…",
+    "join": "Join",
+    "youAreAdmin": "You're the admin",
+    "member": "Member",
+    "admin": "Admin",
+    "rename": "Rename household",
+    "membersCount_one": "{{count}} member",
+    "membersCount_other": "{{count}} members",
+    "sharedWith": "Shared with household",
+    "inviteMember": "Invite a member",
+    "members": "Members",
+    "guest": "Guest",
+    "me": " (me)",
+    "pendingInvites": "Pending invites",
+    "sentByEmail": "Email invite · pending",
+    "dangerZone": "Danger zone",
+    "leaveHintAdmin": "You're the admin: when you leave the household, you choose who takes over the role.",
+    "leaveHintAlone": "You're alone in this household. Your recipes and planner will stay available to you, solo.",
+    "leaveHintMember": "You'll no longer share the household's planner, recipes, or shopping list.",
+    "deleteHousehold": "Delete household",
+    "leaveHousehold": "Leave household",
+    "inviteSheet": {
+      "title": "Invite to the household",
+      "shareCode": "Share the code",
+      "shareCodeHelper": "They enter it in the Profile tab, under My household, with \"I have a code\".",
+      "copy": "Copy invite",
+      "copied": "Invite copied",
+      "byEmail": "Invite by email",
+      "byEmailHelper": "Even without an account: the invite will be waiting at their first login.",
+      "emailPlaceholder": "Their email",
+      "send": "Save invite"
+    },
+    "renameSheet": {
+      "title": "Rename household",
+      "placeholder": "Household name"
+    },
+    "memberSheet": {
+      "title": "Household member",
+      "promote": "Make admin",
+      "promoteHelper": "You'll become a regular member.",
+      "remove": "Remove from household",
+      "removeHelper": "You'll be asked to confirm."
+    },
+    "leaveSheet": {
+      "title": "Leave household",
+      "confirm": "Pass on and leave",
+      "intro": "You're the admin. Choose who takes over the role, then you'll leave the household."
+    }
+  },
+  "householdRow": {
+    "noHousehold": "No household",
+    "helper": "{{members}} · {{role}}",
+    "emptyHelper": "Share planner, recipes, and shopping list",
+    "pendingInvites_one": "{{count}} pending invite",
+    "pendingInvites_other": "{{count}} pending invites",
+    "receivedInvites_one": "Invite received",
+    "receivedInvites_other": "{{count}} invites received",
+    "label": "My household: {{name}}"
+  },
+  "info": {
+    "email": "Email",
+    "photo": "Photo",
+    "choosePhoto": "Choose a photo",
+    "pseudo": "Username",
+    "pseudoPlaceholder": "E.g. chef_lucy",
+    "pseudoHelper": "Your username is visible to the members of your household."
+  },
+  "screen": {
+    "hello": "Hello!",
+    "myInfo": "My info",
+    "myInfoHelper": "Photo and username",
+    "settings": "Settings",
+    "settingsHelper": "Language, session, data, and account",
+    "household": "My household"
+  }
+}

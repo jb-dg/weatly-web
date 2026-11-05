@@ -1,59 +1,52 @@
 import type { ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { Link, NavLink } from "react-router";
+import { useT } from "@/lib/i18n/useT";
 import { FiBookOpen, FiCalendar, FiHome, FiShoppingCart } from "react-icons/fi";
 
 import bookIcon from "@/assets/images/book-icon.png";
-import type { Route } from "@/web/types";
+import { APP_NAME } from "@/lib/appConfig";
 
-export function TopNav({
-  route,
-  onNavigate,
-  session,
-  avatarUrl,
-}: {
-  route: Route;
-  onNavigate: (route: Route) => void;
-  session: Session;
-  avatarUrl: string;
-}) {
+export function TopNav({ session, avatarUrl }: { session: Session; avatarUrl: string }) {
+  const { t } = useT();
   const initials = (session.user.email?.[0] ?? "W").toUpperCase();
-  const links: Array<{ route: Route; label: string; icon: ReactNode }> = [
-    { route: "home", label: "Accueil", icon: <FiHome /> },
-    { route: "planner", label: "Planning", icon: <FiCalendar /> },
-    { route: "recipes", label: "Recettes", icon: <FiBookOpen /> },
-    { route: "shopping-list", label: "Courses", icon: <FiShoppingCart /> },
+  const links: Array<{ to: string; label: string; icon: ReactNode }> = [
+    { to: "/home", label: t("common:tabs.home"), icon: <FiHome /> },
+    { to: "/planner", label: t("common:tabs.planner"), icon: <FiCalendar /> },
+    { to: "/recipes", label: t("common:tabs.recipes"), icon: <FiBookOpen /> },
+    { to: "/shopping-list", label: t("common:tabs.shopping"), icon: <FiShoppingCart /> },
   ];
 
   return (
     <header className="topbar">
-      <button className="brand" type="button" onClick={() => onNavigate("home")}>
+      <Link className="brand" to="/home">
         <span className="brand-mark">
           <img src={bookIcon} alt="" />
         </span>
-        <span>Weatly</span>
-      </button>
-      <nav className="nav-pills" aria-label="Navigation principale">
+        <span>{APP_NAME}</span>
+      </Link>
+      <nav className="nav-pills" aria-label={t("web:nav.mainLabel")}>
         {links.map((link) => (
-          <button
-            key={link.route}
-            type="button"
-            className={`nav-pill ${route === link.route ? "is-active" : ""}`}
-            onClick={() => onNavigate(link.route)}
+          <NavLink
+            key={link.to}
+            to={link.to}
+            className={({ isActive }) => `nav-pill ${isActive ? "is-active" : ""}`}
           >
-            <span className="nav-icon">{link.icon}</span>
+            <span className="nav-icon" aria-hidden="true">
+              {link.icon}
+            </span>
             <span>{link.label}</span>
-          </button>
+          </NavLink>
         ))}
       </nav>
-      <button
-        className="kitchen-chip"
-        type="button"
-        aria-label="Ouvrir le profil"
-        onClick={() => onNavigate("profile")}
-      >
+      <Link className="kitchen-chip" to="/profile" aria-label={t("home:header.openProfile")}>
         <span className="avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials}</span>
-        <span>{session.user.email?.split("@")[0] ?? "Chef"}'s Kitchen</span>
-      </button>
+        <span>
+          {t("web:nav.kitchen", {
+            name: session.user.email?.split("@")[0] ?? t("home:header.defaultName"),
+          })}
+        </span>
+      </Link>
     </header>
   );
 }

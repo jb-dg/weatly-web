@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import type { Session } from "@supabase/supabase-js";
 import { format, getISOWeek, getYear } from "date-fns";
 import { fr } from "date-fns/locale";
+import { useT } from "@/lib/i18n/useT";
 import { FiBookOpen, FiCheck, FiPlus, FiRefreshCw, FiShoppingCart, FiTrash2 } from "react-icons/fi";
 
 import { fetchHouseholdScope, type HouseholdScope } from "@/lib/households";
+import { unitLabel } from "@/lib/i18n/labels";
 import { supabase } from "@/lib/supabase";
 import {
   planIngredientMerge,
@@ -21,6 +23,7 @@ import { LoadingCard } from "@/web/components/LoadingCard";
 import { RecipePickerModal } from "./RecipePickerModal";
 
 export function ShoppingListPage({ session }: { session: Session }) {
+  const { t } = useT();
   const [items, setItems] = useState<ShoppingItem[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [scope, setScope] = useState<HouseholdScope | null>(null);
@@ -50,9 +53,9 @@ export function ShoppingListPage({ session }: { session: Session }) {
       setItems((data ?? []).map(mapShoppingItem));
     } catch (loadError) {
       console.error("fetch shopping list items", loadError);
-      setError("Impossible de charger la liste de courses.");
+      setError(t("shopping:errors.loadFailed"));
     }
-  }, [session.user.id]);
+  }, [session.user.id, t]);
 
   const loadRecipes = useCallback(async () => {
     try {
@@ -156,7 +159,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
       setUnit("");
     } catch (addError) {
       console.error("add manual shopping list item", addError);
-      setError("Impossible d'ajouter cet article.");
+      setError(t("shopping:errors.addFailed"));
     }
   };
 
@@ -178,7 +181,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
           currentItem.id === item.id ? { ...currentItem, isChecked: item.isChecked } : currentItem,
         ),
       );
-      setError("Impossible de mettre à jour cet article.");
+      setError(t("shopping:errors.updateFailed"));
     }
   };
 
@@ -192,7 +195,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
     if (deleteError) {
       console.error("delete shopping list item", deleteError);
       setItems(previous);
-      setError("Impossible de supprimer cet article.");
+      setError(t("shopping:errors.deleteFailed"));
     }
   };
 
@@ -214,7 +217,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
     if (deleteError) {
       console.error("clear checked shopping list items", deleteError);
       setItems(previous);
-      setError("Impossible de vider les articles cochés.");
+      setError(t("shopping:errors.clearFailed"));
     }
   };
 
@@ -252,7 +255,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
   const addIngredientsFromRecipe = async (recipe: Recipe) => {
     const incoming = ingredientsFromRecipe(recipe);
     if (!incoming.length) {
-      setMessage("Cette recette n'a pas d'ingrédients à ajouter.");
+      setMessage(t("shopping:toasts.noIngredients"));
       setRecipePickerOpen(false);
       return;
     }
@@ -261,12 +264,12 @@ export function ShoppingListPage({ session }: { session: Session }) {
       setRecipePickerOpen(false);
       setMessage(
         count
-          ? `Ingrédients de "${recipe.title}" ajoutés.`
-          : "La liste contient déjà tous ces ingrédients.",
+          ? t("shopping:toasts.ingredientsAdded", { title: recipe.title })
+          : t("shopping:toasts.alreadyAll"),
       );
     } catch (mergeError) {
       console.error("add ingredients from recipe", mergeError);
-      setError("Impossible d'ajouter les ingrédients.");
+      setError(t("shopping:errors.addIngredientsFailed"));
     }
   };
 
@@ -304,7 +307,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
       );
 
       if (!matchedRecipes.length) {
-        setMessage("Aucune recette du planning ne correspond à tes recettes.");
+        setMessage(t("web:shopping.noMatchingRecipes"));
         return;
       }
 
@@ -312,12 +315,12 @@ export function ShoppingListPage({ session }: { session: Session }) {
       const count = await applyMergePlan(planIngredientMerge(items, incoming), "planner", null);
       setMessage(
         count
-          ? `${count} ingrédient${count > 1 ? "s" : ""} ajoutés depuis cette semaine.`
-          : "La liste contient déjà tous ces ingrédients.",
+          ? t("shopping:toasts.addedFromWeek", { count })
+          : t("shopping:toasts.alreadyAll"),
       );
     } catch (generateError) {
       console.error("generate shopping list from week", generateError);
-      setError("Impossible de générer la liste depuis le planning.");
+      setError(t("shopping:errors.generateFailed"));
     } finally {
       setGenerating(false);
     }
@@ -327,29 +330,58 @@ export function ShoppingListPage({ session }: { session: Session }) {
     <section className="page-stack narrow">
       <header className="section-header">
         <div>
-          <p className="kicker">Marché</p>
-          <h1>Courses</h1>
+          <p className="kicker">{t("web:shopping.kicker")}</p>
+          <h1>{t("common:tabs.shopping")}</h1>
           <p className="shopping-subtitle">
             {items.length
-              ? `${items.length} article${items.length > 1 ? "s" : ""} · ${checkedCount} coché${checkedCount > 1 ? "s" : ""}`
-              : "Ta liste est vide pour le moment."}
+              ? t("shopping:summary", {
+                  items: t("shopping:itemsCount", { count: items.length }),
+                  checked: t("shopping:checkedCount", { count: checkedCount }),
+                })
+              : t("shopping:emptySubtitle")}
           </p>
         </div>
         <div className="section-actions">
-          <button className="secondary-button" type="button" onClick={generateFromWeek} disabled={generating}>
-            <FiRefreshCw /> {generating ? "Génération..." : "Depuis la semaine"}
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={generateFromWeek}
+            disabled={generating}
+            title={t("shopping:fromWeekLabel")}
+          >
+            <FiRefreshCw aria-hidden="true" /> {generating ? t("shopping:generating") : t("shopping:fromWeek")}
           </button>
-          <button className="secondary-button" type="button" onClick={() => setRecipePickerOpen(true)}>
-            <FiBookOpen /> Depuis une recette
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => setRecipePickerOpen(true)}
+            title={t("shopping:fromRecipeLabel")}
+          >
+            <FiBookOpen aria-hidden="true" /> {t("shopping:fromRecipe")}
           </button>
         </div>
       </header>
       <form className="add-bar" onSubmit={addItem}>
-        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Article" />
-        <input value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="Quantité" />
-        <input value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Unité" />
+        <input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder={t("shopping:addBar.namePlaceholder")}
+          aria-label={t("shopping:addBar.namePlaceholder")}
+        />
+        <input
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+          placeholder={t("shopping:addBar.quantityPlaceholder")}
+          aria-label={t("recipes:editor.quantity")}
+        />
+        <input
+          value={unit}
+          onChange={(event) => setUnit(event.target.value)}
+          placeholder={t("shopping:addBar.unitPlaceholder")}
+          aria-label={t("shopping:addBar.unitPlaceholder")}
+        />
         <button className="primary-button compact" type="submit">
-          <FiPlus /> Ajouter
+          <FiPlus aria-hidden="true" /> {t("shopping:addBar.add")}
         </button>
       </form>
       {error ? <p className="form-message">{error}</p> : null}
@@ -360,29 +392,43 @@ export function ShoppingListPage({ session }: { session: Session }) {
           <article className="soft-panel empty-recipes">
             <FiShoppingCart />
             <div>
-              <h2>Aucun article pour l'instant</h2>
-              <p>Ajoute un article, importe une recette ou génère depuis le planning.</p>
+              <h2>{t("shopping:emptyTitle")}</h2>
+              <p>{t("shopping:emptyText")}</p>
             </div>
           </article>
         ) : null}
         {sortedItems.map((item) => (
           <article className={`shopping-row ${item.isChecked ? "is-checked" : ""}`} key={item.id}>
-            <button type="button" className="check-button" onClick={() => toggle(item)}>
+            <button
+              type="button"
+              className="check-button"
+              onClick={() => toggle(item)}
+              aria-pressed={item.isChecked}
+              aria-label={t("shopping:row.check", { name: item.name })}
+            >
               {item.isChecked ? <FiCheck /> : null}
             </button>
             <div>
               <strong>{item.name}</strong>
-              <span>{[item.quantity, item.unit].filter(Boolean).join(" ") || "À doser"}</span>
+              <span>
+                {[item.quantity, item.unit ? unitLabel(t, item.unit) : null].filter(Boolean).join(" ") ||
+                  t("web:shopping.toMeasure")}
+              </span>
             </div>
-            <button type="button" className="icon-button" onClick={() => remove(item.id)}>
-              <FiTrash2 />
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => remove(item.id)}
+              aria-label={t("shopping:row.delete", { name: item.name })}
+            >
+              <FiTrash2 aria-hidden="true" />
             </button>
           </article>
         ))}
       </div>
       {checkedCount > 0 ? (
         <button className="secondary-button clear-checked-button" type="button" onClick={requestClearChecked}>
-          Vider les articles cochés
+          {t("shopping:clearChecked")}
         </button>
       ) : null}
       {recipePickerOpen ? (
@@ -395,9 +441,9 @@ export function ShoppingListPage({ session }: { session: Session }) {
       ) : null}
       {confirmClearOpen ? (
         <ConfirmModal
-          title="Vider les articles cochés ?"
-          message="Les articles cochés seront définitivement supprimés de la liste."
-          confirmLabel="Vider"
+          title={t("shopping:clearConfirm.title")}
+          message={t("shopping:clearConfirm.message")}
+          confirmLabel={t("shopping:clearConfirm.confirm")}
           danger
           onConfirm={clearChecked}
           onCancel={() => setConfirmClearOpen(false)}

@@ -1,0 +1,214 @@
+{
+  "settings": {
+    "language": {
+      "label": "Langue",
+      "system": "Téléphone",
+      "systemCaption": "Suit la langue de ton téléphone ({{language}})."
+    },
+    "signOut": "Se déconnecter",
+    "help": "Aide et contact",
+    "privacyPolicy": "Politique de confidentialité",
+    "dangerZone": {
+      "label": "Zone sensible",
+      "caption": "Ces actions sont définitives et ne peuvent pas être annulées.",
+      "erase": "Effacer toutes mes données",
+      "erasing": "Effacement…",
+      "deleteAccount": "Supprimer mon compte",
+      "deleting": "Suppression…"
+    }
+  },
+  "household": {
+    "shareContent": {
+      "keep": "Garder pour moi",
+      "share": "Ajouter au foyer",
+      "title": "Ajouter tes contenus au foyer\u00a0?",
+      "message": "Tu as déjà créé\u00a0: {{content}}. Veux-tu les ajouter au foyer pour que ses membres les voient aussi\u00a0? Sinon, ils restent privés et réapparaîtront si tu quittes le foyer.",
+      "recipes_one": "{{count}} recette",
+      "recipes_other": "{{count}} recettes",
+      "books_one": "{{count}} livre",
+      "books_other": "{{count}} livres",
+      "shopping_one": "{{count}} article de courses",
+      "shopping_other": "{{count}} articles de courses",
+      "menus_one": "{{count}} planning",
+      "menus_other": "{{count}} plannings"
+    },
+    "errors": {
+      "loadFailed": "Impossible de charger le foyer.",
+      "nameRequired": "Renseigne un nom de foyer.",
+      "alreadyMemberTitle": "Déjà membre",
+      "alreadyMemberCreate": "Tu fais déjà partie d'un foyer. Quitte-le avant d'en créer un nouveau.",
+      "createFailed": "Impossible de créer le foyer. Réessaie plus tard.",
+      "alreadyInHousehold": "Tu appartiens déjà à un foyer.",
+      "joinInviteFailed": "Impossible de rejoindre ce foyer. Réessaie plus tard.",
+      "deleteFailed": "Impossible de supprimer le foyer. Réessaie plus tard.",
+      "leaveFailed": "Impossible de quitter le foyer. Réessaie plus tard.",
+      "renameFailed": "Impossible de renommer le foyer. Réessaie plus tard.",
+      "alreadyInOne": "Tu es déjà dans un foyer."
+    },
+    "invite": {
+      "adminOnlyTitle": "Action réservée",
+      "adminOnly": "Seul l'admin du foyer peut inviter des membres.",
+      "selfInvite": "Tu es déjà dans ce foyer.",
+      "alreadyPending": "Une invitation est déjà en attente pour cet email.",
+      "sent": "Invitation enregistrée. Elle apparaîtra chez cette personne quand elle se connectera avec cette adresse.",
+      "sendFailed": "Impossible d'enregistrer cette invitation. Vérifie l'email et réessaie.",
+      "cancelFailed": "Impossible d'annuler cette invitation.",
+      "declineFailed": "Impossible de refuser cette invitation."
+    },
+    "migration": {
+      "menusKeptTitle": "Plannings conservés",
+      "menusKept": "Le foyer avait déjà un planning pour certaines de tes semaines\u00a0: ce sont ceux du foyer qui sont gardés."
+    },
+    "delete": {
+      "title": "Supprimer le foyer\u00a0?",
+      "message": "« {{name}} » sera définitivement supprimé. Tes recettes et ton planning resteront disponibles en solo."
+    },
+    "leave": {
+      "title": "Quitter le foyer\u00a0?",
+      "confirm": "Quitter",
+      "message": "Tu ne partageras plus le planning, les recettes ni les courses de « {{name}} »."
+    },
+    "transfer": {
+      "unavailable": "Le changement d'admin n'est pas disponible pour le moment. Réessaie plus tard.",
+      "failed": "Impossible de transmettre le rôle d'admin. Réessaie plus tard.",
+      "message": "Tu deviendras simple membre du foyer\u00a0: seul le nouvel admin pourra inviter, retirer des membres ou renommer le foyer.",
+      "confirm": "Nommer admin",
+      "title": "Nommer {{name}} admin\u00a0?"
+    },
+    "remove": {
+      "failed": "Impossible de retirer ce membre. Réessaie plus tard.",
+      "message": "Ce membre n'aura plus accès au planning, aux recettes ni aux courses du foyer.",
+      "confirm": "Retirer",
+      "title": "Retirer {{name}}\u00a0?"
+    },
+    "join": {
+      "codeRequired": "Renseigne le code d'invitation du foyer.",
+      "codeUnknown": "Aucun foyer associé à ce code.",
+      "success": "Tu partages maintenant ce foyer\u00a0!",
+      "failed": "Impossible de rejoindre le foyer. Vérifie le code communiqué."
+    },
+    "shareMessage": "Rejoins notre foyer « {{name}} » sur {{appName}}\u00a0! Code d'invitation\u00a0: {{code}}",
+    "thisMember": "ce membre"
+  },
+  "pseudo": {
+    "tooShort": "Au moins 3 caractères.",
+    "taken": "Ce pseudo est déjà pris.",
+    "updated": "Pseudo mis à jour\u00a0!",
+    "saveFailed": "Impossible d'enregistrer le pseudo. Réessaie plus tard."
+  },
+  "photo": {
+    "updated": "Photo de profil mise à jour\u00a0!"
+  },
+  "account": {
+    "signOutFailed": "Impossible de te déconnecter. Réessaie plus tard.",
+    "deleteFailed": "Impossible de supprimer le compte.",
+    "eraseFailed": "Impossible d'effacer les données.",
+    "erasedTitle": "Données effacées",
+    "erased": "Tes recettes, ton planning et ta liste de courses ont été supprimés, et tu as quitté ton foyer. Ton compte reste actif.",
+    "erase": {
+      "title": "Effacer toutes mes données\u00a0?",
+      "message": "Tes recettes, ton planning et ta liste de courses seront définitivement supprimés, et tu quitteras ton foyer. Ce que tu y as ajouté reste disponible pour les autres membres. Ton compte et ton identifiant sont conservés.",
+      "confirm": "Effacer",
+      "finalTitle": "Confirmer l'effacement",
+      "finalMessage": "Cette action est irréversible.",
+      "finalConfirm": "Tout effacer"
+    },
+    "delete": {
+      "title": "Supprimer mon compte\u00a0?",
+      "message": "Cette action est définitive. Tes recettes, ton planning et ta liste de courses seront supprimés. Si tu es dans un foyer avec d'autres membres, ce que tu y as ajouté reste disponible pour eux.",
+      "finalTitle": "Confirmer la suppression",
+      "finalMessage": "Dernière étape\u00a0: ton compte et tes données personnelles seront effacés immédiatement.",
+      "finalConfirm": "Supprimer définitivement"
+    },
+    "eraseAllFailed": "Impossible d'effacer toutes les données pour le moment. Réessaie plus tard."
+  },
+  "householdScreen": {
+    "intro": "Un foyer partage le planning, les recettes et la liste de courses entre vous, en temps réel.",
+    "someone": "Quelqu'un",
+    "invitedYou": "<bold>{{inviter}}</bold> t'invite à rejoindre <bold>« {{household}} »</bold>",
+    "decline": "Refuser",
+    "accept": "Accepter",
+    "create": "Créer un foyer",
+    "createHelper": "Tu en seras l'admin et pourras inviter tes proches.",
+    "namePlaceholder": "Nom du foyer (ex\u00a0: Famille Durand)",
+    "creating": "Création…",
+    "createSubmit": "Créer le foyer",
+    "haveCode": "J'ai un code",
+    "haveCodeHelper": "Demande-le à l'admin du foyer.",
+    "codePlaceholder": "Code d'invitation",
+    "joining": "Connexion…",
+    "join": "Rejoindre",
+    "youAreAdmin": "Tu es admin",
+    "member": "Membre",
+    "admin": "Admin",
+    "rename": "Renommer le foyer",
+    "membersCount_one": "{{count}} membre",
+    "membersCount_other": "{{count}} membres",
+    "sharedWith": "Partagé avec le foyer",
+    "inviteMember": "Inviter un membre",
+    "members": "Membres",
+    "guest": "Invité",
+    "me": " (moi)",
+    "pendingInvites": "Invitations en attente",
+    "sentByEmail": "Invitation par email · en attente",
+    "dangerZone": "Zone sensible",
+    "leaveHintAdmin": "Tu es admin\u00a0: en quittant le foyer, tu choisis qui reprend le rôle.",
+    "leaveHintAlone": "Tu es seul dans ce foyer. Tes recettes et ton planning resteront disponibles en solo.",
+    "leaveHintMember": "Tu ne partageras plus le planning, les recettes ni les courses du foyer.",
+    "deleteHousehold": "Supprimer le foyer",
+    "leaveHousehold": "Quitter le foyer",
+    "inviteSheet": {
+      "title": "Inviter dans le foyer",
+      "shareCode": "Partager le code",
+      "shareCodeHelper": "La personne l'entre dans l'onglet Profil, rubrique Mon foyer, avec « J'ai un code ».",
+      "copy": "Copier l'invitation",
+      "copied": "Invitation copiée",
+      "byEmail": "Inviter par email",
+      "byEmailHelper": "Même sans compte\u00a0: l'invitation l'attendra à sa première connexion.",
+      "emailPlaceholder": "Email du proche",
+      "send": "Enregistrer l'invitation"
+    },
+    "renameSheet": {
+      "title": "Renommer le foyer",
+      "placeholder": "Nom du foyer"
+    },
+    "memberSheet": {
+      "title": "Membre du foyer",
+      "promote": "Nommer admin",
+      "promoteHelper": "Tu deviendras simple membre du foyer.",
+      "remove": "Retirer du foyer",
+      "removeHelper": "Une confirmation te sera demandée."
+    },
+    "leaveSheet": {
+      "title": "Quitter le foyer",
+      "confirm": "Transmettre et quitter",
+      "intro": "Tu es l'admin. Choisis qui reprend le rôle, puis tu quitteras le foyer."
+    }
+  },
+  "householdRow": {
+    "noHousehold": "Aucun foyer",
+    "helper": "{{members}} · {{role}}",
+    "emptyHelper": "Partage planning, recettes et courses",
+    "pendingInvites_one": "{{count}} invitation en attente",
+    "pendingInvites_other": "{{count}} invitations en attente",
+    "receivedInvites_one": "Invitation reçue",
+    "receivedInvites_other": "{{count}} invitations reçues",
+    "label": "Mon foyer\u00a0: {{name}}"
+  },
+  "info": {
+    "email": "Email",
+    "photo": "Photo",
+    "choosePhoto": "Choisir une photo",
+    "pseudo": "Pseudo",
+    "pseudoPlaceholder": "Ex\u00a0: chef_lucie",
+    "pseudoHelper": "Ton pseudo est visible par les membres de ton foyer."
+  },
+  "screen": {
+    "hello": "Bonjour\u00a0!",
+    "myInfo": "Mes informations",
+    "myInfoHelper": "Photo et pseudo",
+    "settings": "Paramètres",
+    "settingsHelper": "Langue, session, données et compte",
+    "household": "Mon foyer"
+  }
+}

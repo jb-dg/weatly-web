@@ -1,0 +1,31 @@
+{
+  "header": {
+    "greeting": "Bonjour, <name>{{name}}</name>",
+    "openProfile": "Ouvrir le profil",
+    "defaultName": "Chef"
+  },
+  "week": {
+    "label": "Semaine en cours",
+    "computing": "Calcul en cours…",
+    "missingMeals_one": "{{count}} repas manquant",
+    "missingMeals_other": "{{count}} repas manquants",
+    "complete": "Semaine complète",
+    "today": "Aujourd'hui",
+    "openRecipe": "Ouvrir la recette {{title}}",
+    "notPlanned": "Non planifié",
+    "planNext": "Planifier le prochain repas",
+    "seePlanner": "Voir le planning →",
+    "loadError": "Impossible de charger le planning."
+  },
+  "recentRecipes": {
+    "title": "Recettes récentes",
+    "seeAll": "Voir tout →",
+    "empty": "Ajoute ta première recette pour la retrouver ici."
+  },
+  "shopping": {
+    "remaining_one": "{{count}} article à acheter",
+    "remaining_other": "{{count}} articles à acheter",
+    "upToDate": "Liste de courses à jour",
+    "seeList": "Voir la liste →"
+  }
+}

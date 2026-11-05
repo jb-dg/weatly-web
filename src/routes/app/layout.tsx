@@ -1,0 +1,71 @@
+import { useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { useT } from "@/lib/i18n/useT";
+
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { useOnboardingGate } from "@/lib/auth/useOnboardingGate";
+import { onboardingPath } from "@/lib/onboarding";
+import { Footer } from "@/web/components/Footer";
+import { LoadingScreen } from "@/web/components/LoadingScreen";
+import { TopNav } from "@/web/components/TopNav";
+import { fetchProfileAvatar } from "@/web/utils/profile";
+
+// Garde des pages privées : pendant la lecture de la session, écran
+// d'attente ; sans session, page de connexion avec retour à l'URL demandée ;
+// session sans onboarding terminé, parcours d'accueil (profiles.onboarding_completed_at).
+export default function PrivateLayout() {
+  const { t } = useT();
+  const auth = useAuth();
+  const location = useLocation();
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const userId = auth.session?.user.id ?? null;
+  const gate = useOnboardingGate(userId);
+
+  useEffect(() => {
+    if (!userId) {
+      setAvatarUrl("");
+      return;
+    }
+    let cancelled = false;
+    fetchProfileAvatar(userId).then((url) => {
+      if (!cancelled) setAvatarUrl(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  if (auth.status === "unknown") {
+    return <LoadingScreen label={t("common:loading")} />;
+  }
+
+  if (auth.status === "signedOut") {
+    const redirect = `${location.pathname}${location.search}`;
+    return <Navigate to={`/login?redirect=${encodeURIComponent(redirect)}`} replace />;
+  }
+
+  // Lien de réinitialisation ouvert : choisir le nouveau mot de passe avant tout.
+  if (auth.passwordRecovery) {
+    return <Navigate to="/auth/callback" replace />;
+  }
+
+  // Compte qui n'a pas encore fait le parcours de l'app : onboarding, puis retour
+  // à la page demandée. Une vérification en échec laisse entrer (voir le hook).
+  if (gate === "checking") {
+    return <LoadingScreen label={t("common:loading")} />;
+  }
+  if (gate === "needed") {
+    return <Navigate to={onboardingPath(`${location.pathname}${location.search}`)} replace />;
+  }
+
+  return (
+    <div className="app-shell">
+      <div className="grain-overlay" />
+      <TopNav session={auth.session} avatarUrl={avatarUrl} />
+      <main className="app-main">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}

@@ -1,0 +1,252 @@
+/* Écrans d'authentification (lot 5) : tokens uniquement (src/tokens.css).
+   La coque (.auth-shell, .auth-card, .auth-hero…) vient de src/styles.css. */
+.auth-form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.auth-heading {
+  display: grid;
+  gap: var(--space-xs);
+  padding-right: var(--space-4xl);
+}
+
+.auth-heading__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--hearth-accent) 12%, transparent);
+  color: var(--color-accent-strong);
+  font-size: var(--text-h2);
+}
+
+.auth-heading__script {
+  color: var(--hearth-accent);
+  font-size: var(--text-h2);
+}
+
+.auth-heading__title {
+  color: var(--hearth-warm-black);
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+  font-weight: var(--weight-extrabold);
+}
+
+.auth-heading__title:focus {
+  outline: none;
+}
+
+.auth-heading__title:focus-visible {
+  outline: 2px solid var(--hearth-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-small);
+}
+
+.auth-heading__text {
+  color: var(--hearth-sage);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+
+/* Google / Apple, puis le séparateur « ou avec ton email ». */
+.auth-social {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.auth-social__buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-sm);
+}
+
+.auth-social__buttons .ui-button svg {
+  flex: none;
+  font-size: var(--text-h3);
+}
+
+/* Règles du mot de passe cochées au fil de la frappe. */
+.auth-rules {
+  display: grid;
+  gap: var(--space-xs);
+  margin: calc(var(--space-xs) * -1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--hearth-sage);
+  font-size: var(--text-label);
+}
+
+.auth-rule[data-met] {
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-semibold);
+}
+
+.auth-rule__mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--hearth-clay);
+  border-radius: var(--radius-pill);
+}
+
+.auth-rule[data-met] .auth-rule__mark {
+  border-color: var(--hearth-accent);
+  background: var(--hearth-accent);
+  color: var(--color-surface);
+  font-size: var(--text-caption);
+}
+
+.auth-hint,
+.auth-legal {
+  text-align: center;
+  color: var(--hearth-sage);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+}
+
+.auth-legal a {
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+}
+
+.auth-link {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: calc(var(--space-xs) * -1);
+  padding: var(--space-xs) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-strong);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.auth-link--center {
+  justify-self: center;
+  margin-top: 0;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+.auth-link:focus-visible,
+.auth-switch button:focus-visible {
+  outline: 2px solid var(--hearth-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+
+.auth-switch button {
+  cursor: pointer;
+}
+
+.auth-switch button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* « Vérifie tes mails » / « Lien envoyé ». */
+.auth-mail {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.auth-mail__hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+
+.auth-mail__bubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--hearth-accent) 12%, transparent);
+  color: var(--color-accent-strong);
+  font-size: var(--text-display-sm);
+}
+
+.auth-mail__check {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--hearth-paper);
+  border-radius: var(--radius-pill);
+  background: var(--hearth-accent);
+  color: var(--color-surface);
+  font-size: var(--text-body-sm);
+}
+
+.auth-mail__email {
+  color: var(--hearth-warm-black);
+  font-weight: var(--weight-extrabold);
+  overflow-wrap: anywhere;
+}
+
+.auth-mail__note {
+  text-align: center;
+  color: var(--hearth-sage);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+
+.auth-mail__help {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-card);
+  border: 1px solid var(--hearth-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-alt);
+}
+
+.auth-mail__help-title {
+  color: var(--hearth-warm-black);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-extrabold);
+}
+
+.auth-mail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.auth-mail__feedback {
+  min-height: var(--leading-label);
+  color: var(--hearth-sage);
+  font-size: var(--text-label);
+}
+
+.auth-mail__feedback[data-failed] {
+  color: var(--color-danger-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card {
+    animation: none;
+  }
+}

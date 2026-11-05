@@ -1,0 +1,283 @@
+{
+  "screenTitles": {
+    "create": "Ajouter une recette",
+    "detail": "Recette",
+    "book": "Livre de recettes"
+  },
+  "difficulty": {
+    "easy": "Facile",
+    "medium": "Moyen",
+    "expert": "Expert"
+  },
+  "units": {
+    "piece": "pièce",
+    "unit": "unité",
+    "g": "gr",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "l",
+    "tbsp": "càs",
+    "tsp": "càc",
+    "pinch": "pincée"
+  },
+  "books": {
+    "systemHousehold": "Recettes du foyer",
+    "systemAll": "Toutes les recettes",
+    "errors": {
+      "nameRequired": "Donne un nom au livre.",
+      "nameTaken": "Ce nom de livre existe déjà.",
+      "createFailed": "Impossible de créer le livre. Réessaie plus tard."
+    },
+    "move": {
+      "title": "Déplacer « {{title}} »",
+      "subtitle": "Actuellement dans « {{book}} »",
+      "emptyTitle": "Aucun autre livre pour l'instant",
+      "emptySubtitle": "Crée-en un depuis l'écran des livres pour pouvoir y déplacer cette recette."
+    },
+    "addRecipes": {
+      "title": "Ajouter des recettes",
+      "subtitle": "À « {{book}} »",
+      "searchPlaceholder": "Rechercher une recette…",
+      "move": "Déplacer",
+      "add": "Ajouter",
+      "noMatch": "Aucune recette trouvée avec ce filtre.",
+      "allInBook": "Toutes les recettes sont déjà dans ce livre."
+    },
+    "create": {
+      "title": "Nouveau livre",
+      "namePlaceholder": "Nom du livre",
+      "private": "Privé",
+      "shared": "Partagé avec le foyer",
+      "noHouseholdHint": "Ce livre restera privé tant que tu n'as pas de foyer. Crée ou rejoins un foyer dans l'onglet Profil pour partager tes livres.",
+      "submit": "Créer le livre"
+    },
+    "picker": {
+      "fieldLabel": "Livre\u00a0: {{book}}",
+      "title": "Choisir un livre",
+      "searchPlaceholder": "Rechercher un livre…",
+      "noMatch": "Aucun livre ne correspond à « {{query}} ».",
+      "newBook": "Nouveau livre"
+    }
+  },
+  "form": {
+    "missing": {
+      "title": "un titre",
+      "servings": "le nombre de personnes",
+      "ingredient": "un ingrédient avec sa quantité",
+      "step": "une étape"
+    }
+  },
+  "view": {
+    "kicker": "Recette",
+    "addFavorite": "Ajouter aux favoris",
+    "removeFavorite": "Retirer des favoris",
+    "edit": "Modifier",
+    "addToPlanner": "Ajouter au planning"
+  },
+  "duration": {
+    "label": "Durée\u00a0: {{duration}}",
+    "add": "Ajouter une durée",
+    "remove": "Retirer la durée",
+    "sheetTitle": "Durée de préparation"
+  },
+  "addToPlanner": {
+    "title": "Ajouter au planning",
+    "subtitle": "{{title}} · Semaine du {{range}}",
+    "loadFailed": "Impossible de charger le planning de la semaine. Réessaie plus tard.",
+    "saveFailed": "Impossible d'ajouter la recette au planning. Réessaie plus tard.",
+    "replaceTitle": "Remplacer ce repas\u00a0?",
+    "replaceMessage": "« {{occupant}} » est déjà prévu pour {{meal}} · {{day}}. Le remplacer par « {{title}} »\u00a0?",
+    "free": "Libre"
+  },
+  "count_one": "{{count}} recette",
+  "count_other": "{{count}} recettes",
+  "list": {
+    "newRecipe": "Nouvelle recette",
+    "searchPlaceholder": "Rechercher une recette…",
+    "favorites": "Favoris",
+    "newBook": "Nouveau livre",
+    "emptyTitle": "Aucune recette",
+    "emptyFirst": "Ajoute ta première recette avec le bouton + en haut de l'écran.",
+    "emptySearch": "Aucune recette ne correspond à ta recherche.",
+    "filters": {
+      "all": "Tous",
+      "quick": "Rapide < 20 min"
+    }
+  },
+  "card": {
+    "moveToBook": "Déplacer vers un autre livre",
+    "removeFromBook": "Retirer du livre",
+    "options": "Options de la recette",
+    "servings": "{{count}} pers."
+  },
+  "display": {
+    "noIngredients": "Aucun ingrédient renseigné.",
+    "noSteps": "Aucune étape renseignée.",
+    "ingredients": "Ingrédients",
+    "note": "Note",
+    "steps": "Étapes",
+    "source": "Source"
+  },
+  "editor": {
+    "sections": {
+      "infos": "Infos",
+      "ingredients": "Ingrédients",
+      "steps": "Étapes"
+    },
+    "title": "Titre",
+    "titlePlaceholder": "Ex\u00a0: Gratin dauphinois",
+    "duration": "Durée",
+    "servings": "Nombre de personnes",
+    "difficulty": "Difficulté",
+    "photos": "Photos",
+    "addPhoto": "+ Ajouter",
+    "cover": "Couverture",
+    "setCover": "Définir",
+    "removePhoto": "Retirer",
+    "noPhoto": "Aucune photo ajoutée.",
+    "note": "Note",
+    "notePlaceholder": "Introduction, astuce, variante… (optionnel)",
+    "sourceLink": "Lien source",
+    "sourcePlaceholder": "https://… (optionnel)",
+    "ingredients": "Ingrédients",
+    "remove": "Supprimer",
+    "ingredientName": "Nom",
+    "ingredientPlaceholder": "Ex\u00a0: Carottes",
+    "quantity": "Quantité",
+    "unit": "Unité",
+    "addIngredient": "+ Ajouter un ingrédient",
+    "steps": "Étapes",
+    "stepDescription": "Description",
+    "stepPlaceholder": "Décris cette étape",
+    "addStep": "+ Ajouter une étape",
+    "photoUnavailableTitle": "Photo impossible pour le moment",
+    "photoUnavailable": "Impossible d'envoyer cette photo pour le moment. Réessaie plus tard.",
+    "photoFailed": "Impossible d'ajouter cette photo. Vérifie les permissions et réessaie.",
+    "ingredientNumber": "Ingrédient {{number}}",
+    "stepNumber": "Étape {{number}}"
+  },
+  "detail": {
+    "modeView": "Afficher",
+    "modeEdit": "Modifier",
+    "notFound": "Recette introuvable.",
+    "loadFailed": "Impossible de charger cette recette.",
+    "discardTitle": "Quitter sans enregistrer\u00a0?",
+    "discardMessage": "Tes modifications ne sont pas enregistrées.",
+    "keepEditing": "Continuer la modification",
+    "discard": "Quitter",
+    "updateFailed": "Impossible de mettre à jour la recette. Réessaie plus tard.",
+    "moveFailed": "Impossible de déplacer la recette. Réessaie plus tard.",
+    "deleteTitle": "Supprimer cette recette\u00a0?",
+    "deleteMessage": "Cette action est définitive.",
+    "deleteFailed": "Impossible de supprimer la recette. Réessaie plus tard.",
+    "editTitle": "Modifier la recette",
+    "book": "Livre",
+    "destinationBook": "Livre de destination",
+    "dangerZone": "Zone sensible",
+    "deleting": "Suppression…",
+    "delete": "Supprimer la recette",
+    "saveHint": "Pour enregistrer, ajoute {{fields}}."
+  },
+  "create": {
+    "messages": {
+      "ingredientsFromPage": "Ingrédients et quantités récupérés depuis la page.",
+      "fromPageAdjust": "Recette récupérée depuis la page\u00a0: vérifie et ajuste si besoin.",
+      "partialRecipe": "On n'a récupéré qu'une partie de la recette\u00a0: complète ce qui manque.",
+      "emptyText": "Le texte est vide\u00a0: complète les champs à la main.",
+      "prefilled": "Recette pré-remplie\u00a0: vérifie les ingrédients et les étapes.",
+      "notAllFound": "On n'a pas tout retrouvé\u00a0: complète les champs manquants.",
+      "pagePartlyRead": "On n'a pas pu lire toute la page\u00a0: complète les champs manquants.",
+      "linkTooThin": "Ce lien ne donne pas assez d'infos\u00a0: complète la recette à la main.",
+      "fromPageCheck": "Recette récupérée depuis la page\u00a0: vérifie les quantités et les étapes.",
+      "manualEnabled": "Saisie manuelle activée."
+    },
+    "sources": {
+      "url": "Lien web",
+      "urlDescription": "Colle une URL de recette",
+      "paste": "Copier-coller",
+      "pasteDescription": "Colle la recette brute",
+      "manual": "Manuel",
+      "manualDescription": "Saisie guidée pas à pas"
+    },
+    "missingLabels": {
+      "title": "Titre",
+      "ingredients": "Ingrédients",
+      "steps": "Étapes"
+    },
+    "missingHints": {
+      "title": "un titre",
+      "ingredients": "un ingrédient",
+      "steps": "une étape"
+    },
+    "steps": {
+      "source": "Étape 1 sur 3 · Source",
+      "review": "Étape 2 sur 3 · Vérification",
+      "preview": "Étape 3 sur 3 · Aperçu"
+    },
+    "manualMessage": "Saisie manuelle\u00a0: complète les champs, puis continue.",
+    "extractionFailed": "Impossible de lire cette source pour le moment. Tu peux compléter la recette à la main.",
+    "sourceIncompleteTitle": "Source incomplète",
+    "sourceIncompleteMessage": "Ajoute un lien ou un texte avant de continuer.",
+    "missingFieldsTitle": "Champs manquants",
+    "missingFieldsMessage": "Complète\u00a0: {{fields}}.",
+    "saveFailed": "Impossible d'enregistrer la recette. Réessaie plus tard.",
+    "saveInBook": "Enregistrer dans ce livre",
+    "saveRecipe": "Enregistrer la recette",
+    "signInRequired": "Connecte-toi pour ajouter une recette.",
+    "loadingDraft": "Chargement du brouillon…",
+    "sourceHint": "Ajoute un lien ou un texte pour continuer.",
+    "reviewHint": "Pour continuer, ajoute {{fields}}.",
+    "title": "Ajouter une recette",
+    "chooseSource": "Choisir une source",
+    "urlPlaceholder": "https://exemple.com/recette",
+    "pastePlaceholder": "Colle ici la recette brute (titre, ingrédients, étapes).",
+    "manualHint": "La prochaine étape te propose une saisie guidée complète.",
+    "reading": "Lecture de la recette…",
+    "destinationBook": "Livre de destination",
+    "finalPreview": "Aperçu final",
+    "untitled": "Recette sans titre",
+    "book": "Livre",
+    "noBook": "Aucun",
+    "noIngredient": "Aucun ingrédient",
+    "noStep": "Aucune étape",
+    "source": "Source",
+    "draftSavedAt": "Brouillon enregistré automatiquement à {{time}}.",
+    "draftSaved": "Brouillon enregistré automatiquement.",
+    "stepsLabel": "Étapes",
+    "ingredientsLabel": "Ingrédients"
+  },
+  "bookScreen": {
+    "loadFailed": "Impossible de charger tes recettes. Réessaie plus tard.",
+    "addFromMyRecipes": "Ajouter depuis mes recettes",
+    "newRecipe": "Nouvelle recette",
+    "renameFailed": "Impossible de renommer le livre. Réessaie plus tard.",
+    "sharingFailed": "Impossible de modifier le partage de ce livre. Réessaie plus tard.",
+    "deleteTitle": "Supprimer le livre",
+    "deleteMessage": "Supprimer « {{name}} »\u00a0? Les recettes elles-mêmes ne seront pas supprimées.",
+    "deleteFailed": "Impossible de supprimer le livre. Réessaie plus tard.",
+    "allBooks": "Tous les livres",
+    "fallbackName": "Livre",
+    "countInBook_one": "{{count}} recette dans ce livre",
+    "countInBook_other": "{{count}} recettes dans ce livre",
+    "notFound": "Livre introuvable",
+    "deleteBook": "Supprimer le livre",
+    "saveName": "Enregistrer le nom du livre",
+    "editName": "Modifier le nom du livre",
+    "searchPlaceholder": "Rechercher dans ce livre…",
+    "emptyTitle": "Ce livre est vide",
+    "emptySubtitle": "Ajoute-y des recettes existantes ou crée-en une nouvelle.",
+    "notFoundSubtitle": "Retourne à la liste des livres et ouvre un livre existant.",
+    "addRecipes": "Ajouter des recettes",
+    "booksCount_one": "{{count}} livre",
+    "booksCount_other": "{{count}} livres"
+  },
+  "splitView": {
+    "menuHeading": "Livres de recettes",
+    "createBook": "Créer un livre",
+    "totalCount_one": "{{count}} recette au total",
+    "totalCount_other": "{{count}} recettes au total",
+    "addRecipesToBook": "Ajouter des recettes au livre",
+    "noBookSelected": "Aucun livre sélectionné",
+    "chooseBook": "Choisis un livre dans le menu à gauche."
+  }
+}

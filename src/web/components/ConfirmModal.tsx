@@ -1,8 +1,14 @@
+import { useT } from "@/lib/i18n/useT";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+
+// Confirmation (alertdialog) construite sur le kit : Échap, focus initial sur
+// la croix de fermeture, piège de focus, focus rendu au déclencheur.
 export function ConfirmModal({
   title,
   message,
-  confirmLabel = "Confirmer",
-  cancelLabel = "Annuler",
+  confirmLabel,
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,
@@ -15,35 +21,25 @@ export function ConfirmModal({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useT();
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onCancel}>
-      <section
-        className="confirm-modal"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-modal-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <header>
-          <h2 id="confirm-modal-title">{title}</h2>
-          <button className="icon-button modal-close-button" type="button" onClick={onCancel}>
-            ×
-          </button>
-        </header>
-        <p className="confirm-modal-message">{message}</p>
-        <div className="confirm-modal-actions">
-          <button className="secondary-button" type="button" onClick={onCancel}>
-            {cancelLabel}
-          </button>
-          <button
-            className={danger ? "danger-button" : "primary-button compact"}
-            type="button"
-            onClick={onConfirm}
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </section>
-    </div>
+    <Modal
+      open
+      role="alertdialog"
+      title={title}
+      onClose={onCancel}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onCancel}>
+            {cancelLabel ?? t("common:actions.cancel")}
+          </Button>
+          <Button variant={danger ? "danger" : "primary"} onClick={onConfirm}>
+            {confirmLabel ?? t("web:common.confirm")}
+          </Button>
+        </>
+      }
+    >
+      <p className="confirm-modal-message">{message}</p>
+    </Modal>
   );
 }

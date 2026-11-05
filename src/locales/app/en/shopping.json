@@ -1,0 +1,63 @@
+{
+  "categories": {
+    "produce": "Produce",
+    "fresh": "Fridge",
+    "pantry": "Pantry",
+    "drinks": "Drinks",
+    "frozen": "Frozen",
+    "other": "Other"
+  },
+  "summary": "{{items}} · {{checked}}",
+  "itemsCount_one": "{{count}} item",
+  "itemsCount_other": "{{count}} items",
+  "checkedCount_one": "{{count}} checked",
+  "checkedCount_other": "{{count}} checked",
+  "emptySubtitle": "Your list is empty for now.",
+  "fromRecipeLabel": "Add a recipe's ingredients",
+  "fromRecipe": "From a recipe",
+  "emptyTitle": "No items yet",
+  "emptyText": "Add an item, import a recipe's ingredients, or build the list from this week's planner.",
+  "clearChecked": "Clear checked items",
+  "fromWeekLabel": "Build the list from this week",
+  "generating": "Building…",
+  "fromWeek": "From this week",
+  "recipeModal": {
+    "title": "Add from a recipe",
+    "searchPlaceholder": "Search recipes…",
+    "ingredientsCount_one": "{{count}} ingredient",
+    "ingredientsCount_other": "{{count}} ingredients",
+    "empty": "No recipes found."
+  },
+  "addBar": {
+    "namePlaceholder": "Add an item…",
+    "quantityPlaceholder": "Qty",
+    "unitPlaceholder": "Unit",
+    "add": "Add item"
+  },
+  "row": {
+    "check": "Check {{name}}",
+    "delete": "Delete {{name}}"
+  },
+  "errors": {
+    "loadFailed": "Couldn't load the shopping list. Try again later.",
+    "addFailed": "Couldn't add this item.",
+    "updateFailed": "Couldn't update this item.",
+    "deleteFailed": "Couldn't delete this item.",
+    "clearFailed": "Couldn't clear the checked items.",
+    "addIngredientsFailed": "Couldn't add the ingredients.",
+    "generateFailed": "Couldn't build the list from the planner."
+  },
+  "clearConfirm": {
+    "title": "Clear checked items?",
+    "message": "They'll be removed from the list.",
+    "confirm": "Clear"
+  },
+  "toasts": {
+    "noIngredients": "This recipe has no ingredients to add.",
+    "ingredientsAdded": "Ingredients from \"{{title}}\" added.",
+    "noLinkedMeals": "None of this week's meals is linked to one of your recipes.",
+    "alreadyAll": "The list already has all these ingredients.",
+    "addedFromWeek_one": "{{count}} ingredient added from this week.",
+    "addedFromWeek_other": "{{count}} ingredients added from this week."
+  }
+}

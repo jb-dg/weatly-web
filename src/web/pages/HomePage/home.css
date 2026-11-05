@@ -1,0 +1,208 @@
+/*
+ * Accueil connecté (lot 6) : carte semaine en lecture et résumé des courses.
+ * Uniquement des tokens de src/tokens.css (tests/tokens.test.mjs). Préfixe `hm-`.
+ */
+
+/* Texte secondaire : la sauge seule n'atteint que 4,3 à 4,5:1 sur les fonds chauds
+   (--color-surface-warm / -alt, --tint-badge-cream) ; on la fonce un peu (AA). */
+:root {
+  --text-muted-strong: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
+}
+
+.hm-grid {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .hm-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.hm-card {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--hearth-warm-black);
+  box-shadow: var(--shadow-sm);
+}
+
+.hm-eyebrow {
+  margin: 0;
+  color: var(--text-muted-strong);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hm-week__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.hm-week__title {
+  margin: var(--space-xxs) 0 0;
+  font-size: var(--text-h2);
+  font-weight: var(--weight-extrabold);
+}
+
+.hm-week__percent {
+  font-size: var(--text-label);
+  font-weight: var(--weight-bold);
+}
+
+.hm-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.hm-week__today {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.hm-week__date {
+  margin: 0;
+  color: var(--text-muted-strong);
+  font-size: var(--text-body-sm);
+}
+
+.hm-meals {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-meals__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xs);
+  border-radius: var(--radius-medium);
+  color: inherit;
+  text-decoration: none;
+}
+
+.hm-meals__row--link:hover {
+  background: var(--tint-badge-cream);
+}
+
+.hm-meals__row--link:focus-visible,
+.hm-link:focus-visible,
+.hm-shopping:focus-visible {
+  outline: 2px solid var(--hearth-accent);
+  outline-offset: 2px;
+}
+
+.hm-meals__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-badge-cream);
+}
+
+.hm-meals__icon--lunch {
+  color: var(--color-accent-strong);
+}
+
+.hm-meals__icon--dinner {
+  color: var(--text-muted-strong);
+}
+
+.hm-meals__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.hm-meals__label {
+  color: var(--text-muted-strong);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hm-meals__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-semibold);
+}
+
+.hm-meals__value.is-empty {
+  color: var(--text-muted-strong);
+  font-weight: var(--weight-regular);
+}
+
+.hm-meals__note {
+  color: var(--text-muted-strong);
+  font-size: var(--text-caption);
+}
+
+.hm-link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hm-link:hover {
+  text-decoration: underline;
+}
+
+.hm-shopping {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  text-decoration: none;
+}
+
+.hm-shopping:hover {
+  border-color: var(--hearth-accent);
+}
+
+.hm-shopping__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-badge-cream);
+  color: var(--color-accent-strong);
+  font-size: var(--text-h3);
+}
+
+.hm-shopping__text {
+  display: grid;
+}
+
+.hm-shopping__text span {
+  color: var(--text-muted-strong);
+  font-size: var(--text-label);
+}

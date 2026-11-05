@@ -1,57 +1,362 @@
-import { useState, type FormEvent } from "react";
-import { FiLock } from "react-icons/fi";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Link } from "react-router";
+import { Trans } from "react-i18next";
+import { FiArrowLeft, FiKey, FiLock } from "react-icons/fi";
 
 import bookIcon from "@/assets/images/book-icon.png";
+import { Button, ErrorBanner, TextField } from "@/components/ui";
+import { APP_NAME } from "@/lib/appConfig";
+import { createAuthActions, type OAuthProvider } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { rememberRedirect } from "@/lib/auth/redirect";
+import { LANGUAGE_PREFIX } from "@/seo/publicPages";
+import i18n from "@/lib/i18n";
+import { useT } from "@/lib/i18n/useT";
 import { supabase } from "@/lib/supabase";
-import { formatAuthError } from "@/web/utils/auth";
+import {
+  allPasswordRulesMet,
+  validateEmail,
+  validatePasswordPresence,
+} from "@/lib/validation/auth";
+import { authErrorKey, formatAuthError, type AuthErrorKey } from "@/web/utils/auth";
 
-type OAuthProvider = "google" | "apple";
+import { MailSent } from "./auth/MailSent";
+import { PasswordField } from "./auth/PasswordField";
+import { PasswordRules } from "./auth/PasswordRules";
+import { SocialButtons } from "./auth/SocialButtons";
+import "./auth/auth.css";
 
-export function AuthPage() {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+export type AuthView = "signin" | "signup" | "signupSent" | "forgot" | "forgotSent" | "newPassword";
+
+type Notice = { message: string; key: AuthErrorKey | "linkExpired" | null };
+
+// Connexion, inscription et mot de passe oublié en écrans distincts, comme
+// dans l'app (AuthScreen) : un seul but par écran, erreurs de champ après une
+// première tentative d'envoi seulement. « Nouveau mot de passe » s'ouvre depuis
+// le lien de l'e-mail (route /auth/callback).
+export function AuthPage({
+  initialView = "signin",
+  redirectTo = null,
+  linkExpired = false,
+}: {
+  initialView?: "signin" | "signup" | "forgot" | "newPassword";
+  /** Page à rouvrir après la connexion (déjà validée par safeRedirectPath). */
+  redirectTo?: string | null;
+  /** Le lien reçu par e-mail n'est plus valide. */
+  linkExpired?: boolean;
+}) {
+  const { t } = useT();
+  const auth = useAuth();
+  const actions = useMemo(() => createAuthActions(supabase.auth), []);
+  const [view, setView] = useState<AuthView>(initialView);
+  // Partagés entre écrans : l'e-mail saisi à la connexion est déjà là à
+  // « Mot de passe oublié » et à « Créer un compte ».
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [attempted, setAttempted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [socialSubmitting, setSocialSubmitting] = useState<OAuthProvider | null>(null);
+  const [socialBusy, setSocialBusy] = useState<OAuthProvider | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(
+    linkExpired ? { message: t("web:auth.linkExpired"), key: "linkExpired" } : null,
+  );
+  const rulesId = useId();
+  const cardRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
 
-  const busy = submitting || !!socialSubmitting;
+  const busy = submitting || socialBusy !== null;
+  const trimmedEmail = email.trim();
 
-  const submit = async (event: FormEvent) => {
+  // Au changement d'écran, le focus va au titre (lecteurs d'écran, clavier).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    cardRef.current?.querySelector<HTMLElement>("[data-auth-heading]")?.focus();
+  }, [view]);
+
+  const go = (next: AuthView) => {
+    setView(next);
+    setPassword("");
+    setAttempted(false);
+    setNotice(null);
+  };
+
+  const fail = (error: Error) => {
+    setNotice({ message: formatAuthError(t, error), key: authErrorKey(error) });
+  };
+
+  const submitSignIn = async (event: FormEvent) => {
     event.preventDefault();
+    setAttempted(true);
+    if (validateEmail(email) || validatePasswordPresence(password)) return;
     setSubmitting(true);
-    setMessage("");
-
-    const result =
-      mode === "signin"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password });
-
-    if (result.error) {
-      setMessage(formatAuthError(result.error));
-    } else if (mode === "signup") {
-      setMessage("Vérifie ta boîte mail pour confirmer ton compte.");
-    }
-
+    setNotice(null);
+    const result = await actions.signIn({ email: trimmedEmail, password });
     setSubmitting(false);
+    // Succès : la session arrive, la route renvoie vers la page demandée.
+    if (!result.ok) fail(result.error);
   };
 
-  const signInWithProvider = async (provider: OAuthProvider) => {
+  const submitSignUp = async (event: FormEvent) => {
+    event.preventDefault();
+    setAttempted(true);
+    if (validateEmail(email) || !allPasswordRulesMet(password)) return;
+    setSubmitting(true);
+    setNotice(null);
+    rememberRedirect(redirectTo);
+    const result = await actions.signUp({ email: trimmedEmail, password });
+    setSubmitting(false);
+    if (!result.ok) return fail(result.error);
+    // Confirmation d'e-mail désactivée : Supabase connecte aussitôt et la route
+    // prend le relais ; sinon, on dit d'aller lire ses mails.
+    setPassword("");
+    setView("signupSent");
+  };
+
+  const submitForgot = async (event: FormEvent) => {
+    event.preventDefault();
+    setAttempted(true);
+    if (validateEmail(email)) return;
+    setSubmitting(true);
+    setNotice(null);
+    rememberRedirect(redirectTo);
+    const result = await actions.requestPasswordReset(trimmedEmail);
+    setSubmitting(false);
+    if (!result.ok) return fail(result.error);
+    setView("forgotSent");
+  };
+
+  const submitNewPassword = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!allPasswordRulesMet(password)) return;
+    setSubmitting(true);
+    setNotice(null);
+    const result = await actions.updatePassword(password);
+    setSubmitting(false);
+    // Succès : USER_UPDATED retire le mode « nouveau mot de passe » et la route
+    // ouvre l'app.
+    if (!result.ok) fail(result.error);
+  };
+
+  const social = async (provider: OAuthProvider) => {
     if (busy) return;
-    setSocialSubmitting(provider);
-    setMessage("");
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/` },
-    });
-
-    if (error) {
-      setMessage(formatAuthError(error));
-      setSocialSubmitting(null);
+    setSocialBusy(provider);
+    setNotice(null);
+    rememberRedirect(redirectTo);
+    const result = await actions.signInWithProvider(provider);
+    // En cas de succès le navigateur part chez le fournisseur : rien à mettre à jour.
+    if (!result.ok) {
+      setSocialBusy(null);
+      fail(result.error);
     }
-    // On success the browser navigates away to the provider, so no further state update is needed.
   };
+
+  // Résultat d'un renvoi : null si parti, sinon le message traduit.
+  const resend = (send: () => ReturnType<typeof actions.resendSignupConfirmation>) => async () => {
+    const result = await send();
+    return result.ok ? null : formatAuthError(t, result.error);
+  };
+
+  const banner = notice ? (
+    <ErrorBanner
+      message={notice.message}
+      {...(notice.key === "auth:errors.wrongCredentials" && view === "signin"
+        ? { onRetry: () => go("forgot"), retryLabel: t("auth:signIn.resetPasswordAction") }
+        : notice.key === "auth:errors.accountExists" && view === "signup"
+          ? { onRetry: () => go("signin"), retryLabel: t("auth:signUp.signInAction") }
+          : {})}
+    />
+  ) : null;
+
+  const emailField = (autoFocus = false) => (
+    <TextField
+      label={t("auth:fields.email")}
+      type="email"
+      value={email}
+      onChange={(event) => setEmail(event.target.value)}
+      placeholder={t("auth:fields.emailPlaceholder")}
+      error={attempted ? (validateEmail(email) ?? undefined) : undefined}
+      autoComplete="email"
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      inputMode="email"
+      autoFocus={autoFocus}
+      disabled={busy}
+    />
+  );
+
+  let card: ReactNode;
+  let showTag = false;
+
+  if (view === "signupSent") {
+    card = (
+      <>
+        <MailSent
+          title={t("auth:signUpSent.title")}
+          intro={t("auth:signUpSent.intro")}
+          email={trimmedEmail}
+          note={t("web:auth.signUpSentNote")}
+          tips={t("auth:signUpSent.tips", { appName: APP_NAME })}
+          onResend={resend(() => actions.resendSignupConfirmation(trimmedEmail))}
+          onChangeEmail={() => go("signup")}
+        />
+        <BackToSignIn onClick={() => go("signin")} />
+      </>
+    );
+  } else if (view === "forgotSent") {
+    card = (
+      <>
+        <MailSent
+          title={t("auth:forgotSent.title")}
+          // Même réponse que l'adresse ait un compte ou non : on ne révèle pas qui est inscrit.
+          intro={t("auth:forgotSent.intro")}
+          email={trimmedEmail}
+          note={t("web:auth.forgotSentNote")}
+          tips={t("auth:forgotSent.tips")}
+          onResend={resend(() => actions.requestPasswordReset(trimmedEmail))}
+          onChangeEmail={() => go("forgot")}
+        />
+        <BackToSignIn onClick={() => go("signin")} />
+      </>
+    );
+  } else if (view === "newPassword") {
+    const sessionEmail = auth.session?.user.email;
+    const ready = allPasswordRulesMet(password);
+    card = (
+      <form className="auth-form" onSubmit={submitNewPassword} noValidate>
+        <AuthHeading
+          icon={<FiLock />}
+          title={t("auth:newPassword.title")}
+          text={
+            sessionEmail
+              ? t("auth:newPassword.text", { email: sessionEmail })
+              : t("auth:newPassword.textNoEmail")
+          }
+        />
+        {banner}
+        <PasswordField
+          label={t("auth:newPassword.label")}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder={t("auth:newPassword.placeholder")}
+          autoComplete="new-password"
+          autoFocus
+          disabled={submitting}
+          aria-describedby={rulesId}
+        />
+        <PasswordRules password={password} id={rulesId} />
+        <Button type="submit" loading={submitting} disabled={!ready}>
+          {t("auth:newPassword.submit")}
+        </Button>
+        {!ready && password ? <p className="auth-hint">{t("auth:newPassword.missingRule")}</p> : null}
+      </form>
+    );
+  } else if (view === "forgot") {
+    card = (
+      <form className="auth-form" onSubmit={submitForgot} noValidate>
+        <AuthHeading icon={<FiKey />} title={t("auth:forgot.title")} text={t("auth:forgot.text")} />
+        {banner}
+        {emailField(!email)}
+        <Button type="submit" loading={submitting}>
+          {t("auth:forgot.submit")}
+        </Button>
+        <p className="auth-switch">
+          {t("auth:forgot.footerText")}
+          <button type="button" onClick={() => go("signin")}>
+            {t("auth:forgot.footerLink")}
+          </button>
+        </p>
+      </form>
+    );
+  } else if (view === "signup") {
+    showTag = true;
+    card = (
+      <form className="auth-form" onSubmit={submitSignUp} noValidate>
+        <AuthHeading title={t("auth:signUp.title")} text={t("auth:signUp.text")} />
+        <SocialButtons mode="signUp" busyProvider={socialBusy} disabled={busy} onPress={social} />
+        {banner}
+        {emailField()}
+        <PasswordField
+          label={t("auth:fields.password")}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder={t("auth:fields.newPasswordPlaceholder")}
+          error={
+            attempted && !allPasswordRulesMet(password) ? t("auth:validation.rulesNotMet") : undefined
+          }
+          autoComplete="new-password"
+          disabled={busy}
+          aria-describedby={rulesId}
+        />
+        <PasswordRules password={password} id={rulesId} />
+        <Button type="submit" loading={submitting} disabled={socialBusy !== null}>
+          {t("auth:signUp.submit")}
+        </Button>
+        <p className="auth-legal">
+          <Trans
+            t={t}
+            i18nKey="auth:signUp.legal"
+            values={{ appName: APP_NAME }}
+            components={{
+              privacyLink: (
+                <a
+                  href={`${LANGUAGE_PREFIX[i18n.language === "en" ? "en" : "fr"]}/privacy`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              ),
+            }}
+          />
+        </p>
+        <p className="auth-switch">
+          {t("auth:signUp.footerText")}
+          <button type="button" onClick={() => go("signin")} disabled={busy}>
+            {t("auth:signUp.footerLink")}
+          </button>
+        </p>
+      </form>
+    );
+  } else {
+    showTag = true;
+    card = (
+      <form className="auth-form" onSubmit={submitSignIn} noValidate>
+        <AuthHeading
+          script={t("auth:signIn.script")}
+          title={t("auth:signIn.title")}
+          text={t("auth:signIn.text")}
+        />
+        <SocialButtons mode="signIn" busyProvider={socialBusy} disabled={busy} onPress={social} />
+        {banner}
+        {emailField()}
+        <PasswordField
+          label={t("auth:fields.password")}
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            if (notice?.key === "auth:errors.wrongCredentials") setNotice(null);
+          }}
+          placeholder={t("auth:fields.passwordPlaceholder")}
+          error={attempted ? (validatePasswordPresence(password) ?? undefined) : undefined}
+          autoComplete="current-password"
+          disabled={busy}
+        />
+        <button type="button" className="auth-link" onClick={() => go("forgot")}>
+          {t("auth:signIn.forgotLink")}
+        </button>
+        <Button type="submit" loading={submitting} disabled={socialBusy !== null}>
+          {t("auth:signIn.submit")}
+        </Button>
+        <p className="auth-switch">
+          {t("auth:signIn.footerText")}
+          <button type="button" onClick={() => go("signup")} disabled={busy}>
+            {t("auth:signIn.footerLink")}
+          </button>
+        </p>
+      </form>
+    );
+  }
 
   return (
     <div className="auth-shell">
@@ -61,11 +366,11 @@ export function AuthPage() {
           <span className="brand-mark">
             <img src={bookIcon} alt="" />
           </span>
-          <span>Weatly</span>
+          <span>{APP_NAME}</span>
         </div>
-        <a className="auth-back-link" href="/">
-          Retour à l'accueil
-        </a>
+        <Link className="auth-back-link" to="/">
+          {t("web:auth.backHome")}
+        </Link>
       </header>
 
       <main className="auth-page">
@@ -74,111 +379,65 @@ export function AuthPage() {
 
         <section className="auth-hero">
           <div className="auth-copy">
-            <p className="handwritten auth-note">Installe-toi confortablement.</p>
-            <h1>
-              Le prochain grand repas de ta famille commence ici.
-            </h1>
-            <p>Synchronise ta cuisine sur tous tes appareils.</p>
+            <p className="handwritten auth-note">{t("auth:signIn.script")}</p>
+            <h1>{t("web:auth.heroTitle")}</h1>
+            <p>{t("web:auth.heroText")}</p>
           </div>
-          <div className="household-strip" aria-label="Foyer partagé">
-            <div className="avatar-stack">
+          <div className="household-strip" aria-label={t("web:landing.householdStripLabel")}>
+            <div className="avatar-stack" aria-hidden="true">
               <span>S</span>
               <span>J</span>
               <span>M</span>
             </div>
-            <p>Synchronisé avec toute la cuisine.</p>
+            <p>{t("web:landing.householdStrip")}</p>
           </div>
         </section>
 
-        <section className="auth-card">
-          <div className="paper-tag handwritten">Bienvenue !</div>
-          <div className="auth-card-heading">
-            <div>
-              <h2>{mode === "signin" ? "Connexion" : "Créer un compte"}</h2>
-              <p>
-                {mode === "signin"
-                  ? "Gère tes menus, recettes et courses au même endroit."
-                  : "Crée ton espace cuisine et invite ta famille."}
-              </p>
-            </div>
-          </div>
-          <form className="form-stack" onSubmit={submit}>
-            <label>
-              Adresse e-mail
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                autoComplete="email"
-                placeholder="chef@weatly.app"
-                disabled={busy}
-                required
-              />
-            </label>
-            <label>
-              Mot de passe
-              <input
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                minLength={6}
-                placeholder="••••••••"
-                disabled={busy}
-                required
-              />
-            </label>
-            {message ? <p className="form-message">{message}</p> : null}
-            <button className="primary-button" type="submit" disabled={busy}>
-              {submitting
-                ? mode === "signin"
-                  ? "Connexion..."
-                  : "Création..."
-                : mode === "signin"
-                  ? "Se connecter"
-                  : "Créer mon compte"}
-            </button>
-          </form>
-
-          <div className="auth-divider">
-            <span>Ou continuer avec</span>
-          </div>
-
-          <div className="social-grid">
-            <button
-              className="social-btn"
-              type="button"
-              onClick={() => void signInWithProvider("google")}
-              disabled={busy}
-            >
-              {socialSubmitting === "google" ? "Connexion..." : "Google"}
-            </button>
-            <button
-              className="social-btn"
-              type="button"
-              onClick={() => void signInWithProvider("apple")}
-              disabled={busy}
-            >
-              {socialSubmitting === "apple" ? "Connexion..." : "Apple"}
-            </button>
-          </div>
-
-          <p className="auth-switch">
-            {mode === "signin" ? "Nouveau ici ?" : "Déjà un compte ?"}
-            <button
-              type="button"
-              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-              disabled={busy}
-            >
-              {mode === "signin" ? "Créer un compte" : "Se connecter"}
-            </button>
-          </p>
+        <section className="auth-card" ref={cardRef}>
+          {showTag ? <div className="paper-tag handwritten">{t("web:auth.tag")}</div> : null}
+          {card}
           <div className="security-note">
-            <FiLock />
-            <span>Sécurisé comme une recette de famille</span>
+            <FiLock aria-hidden="true" />
+            <span>{t("web:auth.securityNote")}</span>
           </div>
         </section>
       </main>
     </div>
+  );
+}
+
+function AuthHeading({
+  icon,
+  script,
+  title,
+  text,
+}: {
+  icon?: ReactNode;
+  script?: string;
+  title: string;
+  text: string;
+}) {
+  return (
+    <div className="auth-heading">
+      {icon ? (
+        <span className="auth-heading__icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+      {script ? <p className="handwritten auth-heading__script">{script}</p> : null}
+      <h2 className="auth-heading__title" data-auth-heading tabIndex={-1}>
+        {title}
+      </h2>
+      <p className="auth-heading__text">{text}</p>
+    </div>
+  );
+}
+
+function BackToSignIn({ onClick }: { onClick: () => void }) {
+  const { t } = useT();
+  return (
+    <button type="button" className="auth-link auth-link--center" onClick={onClick}>
+      <FiArrowLeft aria-hidden="true" /> {t("auth:mailSent.backToSignIn")}
+    </button>
   );
 }

@@ -1,0 +1,60 @@
+{
+  "stepLabel": "Step {{step}} of {{total}}",
+  "previousStep": "Previous step",
+  "pseudo": {
+    "kicker": "Welcome to {{appName}}",
+    "title": "What should we call you?",
+    "text": "Your username is visible to the members of your household. You can change it later in your profile.",
+    "label": "Username",
+    "placeholder": "Your username",
+    "available": "Available",
+    "taken": "That username is already taken.",
+    "helper": "{{min}} to {{max}} characters. Unique: it's what sets you apart in the household."
+  },
+  "photo": {
+    "title": "Add a photo",
+    "text": "Optional. It helps the people you cook with recognize you. Without a photo, we show your initial.",
+    "choose": "Choose a photo",
+    "change": "Change photo",
+    "skip": "Skip this step"
+  },
+  "household": {
+    "invitedTitle": "You've been invited!",
+    "title": "Do you cook with others?",
+    "invitedText": "Someone invited you to join their household: a shared planner, recipes, and shopping list.",
+    "text": "A household shares the planner, recipes, and shopping list in real time.",
+    "someone": "Someone",
+    "invitationFrom": "Invitation from {{name}}",
+    "decline": "Decline",
+    "join": "Join",
+    "createOwn": "Create my own household",
+    "create": "Create a household",
+    "createText": "You'll be the admin and can invite the people you cook with.",
+    "namePlaceholder": "Household name (e.g. The Smiths)",
+    "haveOtherCode": "I have another code",
+    "haveCode": "I have a code",
+    "codeText": "Did someone give you their household code? Enter it here.",
+    "codePlaceholder": "Invite code",
+    "hint": "You can create or join a household anytime from the Profile tab, under My household.",
+    "creating": "Creating…",
+    "createSubmit": "Create household",
+    "joining": "Joining…",
+    "joinSubmit": "Join household",
+    "later": "Maybe later, I'm cooking solo"
+  },
+  "invite": {
+    "kicker": "Household created",
+    "title": "Invite your people",
+    "text": "\"{{name}}\" is ready. Share it with the people you cook with.",
+    "shareCode": "Share the code",
+    "byEmail": "Invite by email",
+    "byEmailHelper": "Even without an account: the invite will be waiting at their first login.",
+    "sent": "pending",
+    "emailPlaceholder": "Their email",
+    "anotherEmailPlaceholder": "Another email",
+    "send": "Save invite",
+    "hint": "The code stays in the Profile tab, under My household.",
+    "finish": "Finish",
+    "later": "Invite later"
+  }
+}

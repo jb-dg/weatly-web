@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useT } from "@/lib/i18n/useT";
 import { FiImage } from "react-icons/fi";
 
 import {
@@ -9,6 +10,7 @@ import {
   type RecipeFormState,
   type RecipeInput,
 } from "@/features/recipes/types";
+import { difficultyLabel, unitLabel } from "@/lib/i18n/labels";
 import { pickAndUploadImage } from "@/lib/mediaUpload";
 
 export function RecipeEditForm({
@@ -22,6 +24,7 @@ export function RecipeEditForm({
   uploadPathPrefix: string;
   onSubmit: (values: RecipeInput) => Promise<void>;
 }) {
+  const { t } = useT();
   const [form, setForm] = useState<RecipeFormState>(initialValues);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -94,8 +97,8 @@ export function RecipeEditForm({
       console.error("upload recipe image", uploadError);
       setError(
         uploadError instanceof Error && uploadError.message === "media-bucket-not-found"
-          ? "Migration Supabase requise: le bucket media n'existe pas encore."
-          : "Impossible d'ajouter cette photo. Vérifie les permissions et réessaie.",
+          ? t("recipes:editor.photoUnavailable")
+          : t("recipes:editor.photoFailed"),
       );
     } finally {
       setUploadingImage(false);
@@ -139,7 +142,7 @@ export function RecipeEditForm({
       await onSubmit(payload);
     } catch (submitError) {
       console.error("save recipe", submitError);
-      setError("Impossible d'enregistrer la recette. Réessaie plus tard.");
+      setError(t("recipes:create.saveFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -148,21 +151,21 @@ export function RecipeEditForm({
   return (
     <div className="form-stack">
       <label>
-        Titre
+        {t("recipes:editor.title")}
         <input value={form.title} onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))} disabled={submitting} />
       </label>
       <div className="form-row">
         <label>
-          Durée
+          {t("recipes:editor.duration")}
           <input
-            placeholder="ex: 40 min"
+            placeholder={t("web:recipes.durationPlaceholder")}
             value={form.duration}
             onChange={(event) => setForm((prev) => ({ ...prev, duration: event.target.value }))}
             disabled={submitting}
           />
         </label>
         <label>
-          Nombre de personnes
+          {t("recipes:editor.servings")}
           <input
             value={form.servings}
             onChange={(event) => setForm((prev) => ({ ...prev, servings: event.target.value }))}
@@ -172,7 +175,7 @@ export function RecipeEditForm({
       </div>
 
       <div>
-        <p className="kicker">Difficulté</p>
+        <p className="kicker">{t("recipes:editor.difficulty")}</p>
         <div className="choice-chip-row">
           {DIFFICULTIES.map((item) => (
             <button
@@ -182,7 +185,7 @@ export function RecipeEditForm({
               onClick={() => setForm((prev) => ({ ...prev, difficulty: item }))}
               disabled={submitting}
             >
-              {item}
+              {difficultyLabel(t, item)}
             </button>
           ))}
         </div>
@@ -190,9 +193,9 @@ export function RecipeEditForm({
 
       <div>
         <div className="item-card-header">
-          <p className="kicker">Photos</p>
+          <p className="kicker">{t("recipes:editor.photos")}</p>
           <button className="text-button" type="button" onClick={handleAddImage} disabled={uploadingImage}>
-            <FiImage /> {uploadingImage ? "Upload..." : "Ajouter"}
+            <FiImage aria-hidden="true" /> {uploadingImage ? t("common:sending") : t("recipes:editor.addPhoto")}
           </button>
         </div>
         {form.imageUrls.length ? (
@@ -208,10 +211,10 @@ export function RecipeEditForm({
                       className={`photo-action ${isCover ? "is-active" : ""}`}
                       onClick={() => setForm((prev) => ({ ...prev, coverImageUrl: url }))}
                     >
-                      {isCover ? "Couverture" : "Définir"}
+                      {isCover ? t("recipes:editor.cover") : t("recipes:editor.setCover")}
                     </button>
                     <button type="button" className="photo-action" onClick={() => handleRemoveImage(url)}>
-                      Retirer
+                      {t("recipes:editor.removePhoto")}
                     </button>
                   </div>
                 </div>
@@ -219,32 +222,34 @@ export function RecipeEditForm({
             })}
           </div>
         ) : (
-          <p className="photo-empty">Aucune photo ajoutée.</p>
+          <p className="photo-empty">{t("recipes:editor.noPhoto")}</p>
         )}
       </div>
 
       <div>
-        <p className="kicker">Ingrédients</p>
+        <p className="kicker">{t("recipes:editor.ingredients")}</p>
         <div className="form-stack">
           {form.ingredients.map((ingredient, index) => (
             <div className="item-card" key={ingredient.id}>
               <div className="item-card-header">
-                <strong>Ingrédient {index + 1}</strong>
+                <strong>{t("recipes:editor.ingredientNumber", { number: index + 1 })}</strong>
                 {form.ingredients.length > 1 ? (
                   <button type="button" className="item-remove-link" onClick={() => handleRemoveIngredient(ingredient.id)}>
-                    Supprimer
+                    {t("recipes:editor.remove")}
                   </button>
                 ) : null}
               </div>
               <input
-                placeholder="Nom (ex: Carottes)"
+                placeholder={t("recipes:editor.ingredientPlaceholder")}
+                aria-label={t("recipes:editor.ingredientName")}
                 value={ingredient.name}
                 onChange={(event) => handleIngredientChange(ingredient.id, "name", event.target.value)}
                 disabled={submitting}
               />
               <div className="form-row">
                 <input
-                  placeholder="Quantité"
+                  placeholder={t("recipes:editor.quantity")}
+                  aria-label={t("recipes:editor.quantity")}
                   value={ingredient.quantity}
                   onChange={(event) => handleIngredientChange(ingredient.id, "quantity", event.target.value)}
                   disabled={submitting}
@@ -258,7 +263,7 @@ export function RecipeEditForm({
                       onClick={() => handleIngredientChange(ingredient.id, "unit", unit)}
                       disabled={submitting}
                     >
-                      {unit}
+                      {unitLabel(t, unit)}
                     </button>
                   ))}
                 </div>
@@ -266,14 +271,15 @@ export function RecipeEditForm({
             </div>
           ))}
           <button className="add-item-button" type="button" onClick={handleAddIngredient} disabled={submitting}>
-            + Ajouter un ingrédient
+            {t("recipes:editor.addIngredient")}
           </button>
         </div>
       </div>
 
       <label>
-        Note ou introduction (optionnel)
+        {t("recipes:editor.note")}
         <textarea
+          placeholder={t("recipes:editor.notePlaceholder")}
           value={form.description}
           onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))}
           rows={4}
@@ -282,20 +288,20 @@ export function RecipeEditForm({
       </label>
 
       <div>
-        <p className="kicker">Étapes</p>
+        <p className="kicker">{t("recipes:editor.steps")}</p>
         <div className="form-stack">
           {form.steps.map((recipeStep, index) => (
             <div className="item-card" key={recipeStep.id}>
               <div className="item-card-header">
-                <strong>Étape {index + 1}</strong>
+                <strong>{t("recipes:editor.stepNumber", { number: index + 1 })}</strong>
                 {form.steps.length > 1 ? (
                   <button type="button" className="item-remove-link" onClick={() => handleRemoveStep(recipeStep.id)}>
-                    Supprimer
+                    {t("recipes:editor.remove")}
                   </button>
                 ) : null}
               </div>
               <textarea
-                placeholder="Décris cette étape"
+                placeholder={t("recipes:editor.stepPlaceholder")}
                 value={recipeStep.text}
                 onChange={(event) => handleStepChange(recipeStep.id, event.target.value)}
                 rows={3}
@@ -304,14 +310,15 @@ export function RecipeEditForm({
             </div>
           ))}
           <button className="add-item-button" type="button" onClick={handleAddStep} disabled={submitting}>
-            + Ajouter une étape
+            {t("recipes:editor.addStep")}
           </button>
         </div>
       </div>
 
       <label>
-        Lien source (optionnel)
+        {t("recipes:editor.sourceLink")}
         <input
+          placeholder={t("recipes:editor.sourcePlaceholder")}
           value={form.sourceUrl}
           onChange={(event) => setForm((prev) => ({ ...prev, sourceUrl: event.target.value }))}
           autoCapitalize="none"
@@ -322,7 +329,7 @@ export function RecipeEditForm({
       {error ? <p className="form-message">{error}</p> : null}
 
       <button className="primary-button" type="button" disabled={!canSubmit} onClick={() => void handleSubmit()}>
-        {submitting ? "Enregistrement..." : submitLabel}
+        {submitting ? t("common:saving") : submitLabel}
       </button>
     </div>
   );

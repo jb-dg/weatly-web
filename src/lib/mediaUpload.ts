@@ -1,6 +1,3 @@
-import * as ImageManipulator from "expo-image-manipulator";
-import * as ImagePicker from "expo-image-picker";
-
 import { supabase } from "./supabase";
 
 const MEDIA_BUCKET = "media";
@@ -14,52 +11,67 @@ type PickAndUploadImageOptions = {
   aspect?: [number, number];
 };
 
-const ensureJpegBytes = async (
-  asset: ImagePicker.ImagePickerAsset
-): Promise<ArrayBuffer> => {
-  const jpeg = await ImageManipulator.manipulateAsync(
-    asset.uri,
-    [],
-    {
-      compress: JPEG_QUALITY,
-      format: ImageManipulator.SaveFormat.JPEG,
-    },
-  );
+/** Ouvre le sélecteur de fichiers du navigateur ; null si l'utilisateur annule. */
+const pickImageFile = (): Promise<File | null> =>
+  new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.style.display = "none";
 
-  const response = await fetch(jpeg.uri);
-  const bytes = await response.arrayBuffer();
+    const finish = (file: File | null) => {
+      input.remove();
+      resolve(file);
+    };
 
-  if (bytes.byteLength === 0) {
-    throw new Error("empty-image-file");
+    input.addEventListener("change", () => finish(input.files?.[0] ?? null), {
+      once: true,
+    });
+    input.addEventListener("cancel", () => finish(null), { once: true });
+
+    document.body.appendChild(input);
+    input.click();
+  });
+
+/** Convertit l'image choisie (PNG, WebP, etc.) en JPEG, comme l'app. */
+const toJpegBytes = async (file: File): Promise<ArrayBuffer> => {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("empty-image-file");
+    }
+    // Fond blanc : un PNG transparent ne doit pas devenir noir en JPEG.
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, JPEG_CONTENT_TYPE, JPEG_QUALITY),
+    );
+    const bytes = blob ? await blob.arrayBuffer() : new ArrayBuffer(0);
+    if (bytes.byteLength === 0) {
+      throw new Error("empty-image-file");
+    }
+    return bytes;
+  } finally {
+    bitmap.close();
   }
-
-  return bytes;
 };
 
 export const pickAndUploadImage = async ({
   pathPrefix,
   fileNamePrefix,
-  aspect = [1, 1],
 }: PickAndUploadImageOptions): Promise<string | null> => {
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) {
-    throw new Error("permission-denied");
-  }
-
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ["images"],
-    allowsEditing: true,
-    aspect,
-    quality: JPEG_QUALITY,
-    preferredAssetRepresentationMode:
-      ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
-  });
-
-  if (result.canceled || !result.assets[0]) {
+  const file = await pickImageFile();
+  if (!file) {
     return null;
   }
 
-  const bytes = await ensureJpegBytes(result.assets[0]);
+  const bytes = await toJpegBytes(file);
   const safePrefix = pathPrefix.replace(/^\/+|\/+$/g, "");
   const path = `${safePrefix}/${fileNamePrefix}-${Date.now()}.${JPEG_EXTENSION}`;
 

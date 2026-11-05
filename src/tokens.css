@@ -1,0 +1,124 @@
+/*
+ * Tokens Hearth de weatly-web.
+ * Source de vérité : cook-planner/theme/design.ts (couleurs, tints, typographie,
+ * rayons, espacements, ombres) et cook-planner/design-system-refonte.md.
+ * Les valeurs marquées « extension web » n'existent pas dans l'app : elles sont
+ * à valider (voir docs/plan-migration.md). Aucune valeur brute ailleurs :
+ * src/styles.css n'utilise que ces variables.
+ */
+:root {
+  /* ---- Palette Hearth (design.ts : colors) ---- */
+  --hearth-cream: #fdf8f1; /* background */
+  --hearth-warm-black: #2d2d2a; /* text */
+  --hearth-accent: #bc6c25; /* CTA */
+  --hearth-soft: #dda15e; /* accentSoft */
+  --hearth-sage: #6b705c; /* muted / accentSecondary */
+  --hearth-clay: #a5a58d; /* accentTertiary : décoratif, pas de texte (2,38:1 sur crème) */
+
+  /* ---- Support (design.ts : colors) ---- */
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5efe4;
+  --color-surface-warm: #f7efe2;
+  --color-border: #e4d9c8; /* cardBorder */
+  --color-danger: #c75252;
+
+  /* ---- Tints (design.ts : tints) ---- */
+  --tint-surface-cream: #fcfaf7;
+  --tint-border-dashed: #e6d3b8;
+  --tint-divider-on-warm: #eee3d2;
+  --tint-text-faint: #b3a88f;
+  --tint-badge-cream: #f4e9d9;
+
+  /* ---- Extensions web (absentes de l'app, valeurs reprises de l'ancien CSS) ---- */
+  --color-accent-strong: #8b4513; /* « tranche » du bouton principal */
+  --color-danger-strong: #8f3434; /* « tranche » du bouton danger */
+  --color-note: #fefae0; /* ruban « note » */
+
+  /* ---- Alias historiques utilisés par styles.css (valeurs inchangées) ---- */
+  --hearth-border: color-mix(in srgb, var(--hearth-clay) 24%, transparent);
+  --hearth-paper: color-mix(in srgb, var(--color-surface) 72%, transparent);
+
+  /* ---- Fond « mesh » (body) ---- */
+  --mesh-1: hsla(38, 59%, 92%, 1);
+  --mesh-2: hsla(24, 46%, 90%, 1);
+  --mesh-3: hsla(74, 11%, 85%, 1);
+
+  /* ---- Typographie (design.ts : typography) ---- */
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --font-handwritten: "Covered By Your Grace", cursive;
+
+  /* Échelle commune : 7 tailles de l'app */
+  --text-caption: 12px;
+  --text-label: 13px;
+  --text-body-sm: 14px;
+  --text-body: 16px;
+  --text-h3: 18px;
+  --text-h2: 22px;
+  --text-h1: 28px;
+  /* Extension web : titres d'en-tête (landing, héros), hors échelle de l'app */
+  --text-display-sm: 36px;
+  --text-display-md: 44px;
+  --text-display-lg: 56px;
+
+  --leading-caption: 16px;
+  --leading-label: 18px;
+  --leading-body-sm: 20px;
+  --leading-body: 22px;
+  --leading-h3: 24px;
+  --leading-h2: 28px;
+  --leading-h1: 36px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  /* Extension web : l'app s'arrête à 700 (le doc Hearth autorise jusqu'à 800) */
+  --weight-extrabold: 800;
+
+  /* ---- Rayons (design.ts : radius) ---- */
+  --radius-small: 10px;
+  --radius-medium: 16px;
+  --radius-large: 24px;
+  --radius-xl: 32px; /* extension web : grandes surfaces (héros, panneaux) */
+  --radius-pill: 999px;
+
+  /* ---- Espacements ---- */
+  /* design.ts : xxs 4, xs 8, base 10, sm 12, card/md 18, screen 20, lg 22, xl 28, xxl 36 */
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-base: 10px;
+  --space-sm: 12px;
+  --space-card: 18px;
+  --space-screen: 20px;
+  --space-lg: 22px;
+  --space-xl: 28px;
+  --space-xxl: 36px;
+  /* Extensions web (grille de 4 px) */
+  --space-md: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 40px;
+  --space-5xl: 48px;
+
+  /* ---- Ombres ---- */
+  /* Extension web : l'app a 4 ombres RN (subtle/card/soft/floating) ; ce sont leurs
+     équivalents box-shadow, calés sur les ombres existantes du site. */
+  --shadow-sm: 0 5px 12px color-mix(in srgb, var(--hearth-sage) 12%, transparent);
+  --shadow-md: 0 8px 20px color-mix(in srgb, var(--hearth-sage) 8%, transparent);
+  --shadow-lg: 0 22px 44px -18px color-mix(in srgb, var(--hearth-sage) 24%, transparent);
+  --shadow-xl: 0 30px 60px -20px color-mix(in srgb, var(--hearth-sage) 22%, transparent);
+  --shadow-modal: 0 30px 70px -24px color-mix(in srgb, var(--hearth-warm-black) 42%, transparent);
+  --shadow-accent: 0 10px 22px color-mix(in srgb, var(--hearth-accent) 24%, transparent);
+  --shadow-press-accent: 0 5px 0 var(--color-accent-strong);
+  --shadow-press-accent-active: 0 2px 0 var(--color-accent-strong);
+  --shadow-press-danger: 0 5px 0 var(--color-danger-strong);
+  --shadow-press-danger-active: 0 2px 0 var(--color-danger-strong);
+  --shadow-press-neutral: 0 5px 0 color-mix(in srgb, var(--hearth-clay) 38%, transparent);
+  --shadow-press-neutral-active: 0 2px 0 color-mix(in srgb, var(--hearth-clay) 48%, transparent);
+  --shadow-focus: 0 0 0 4px color-mix(in srgb, var(--hearth-accent) 10%, transparent);
+  --hearth-shadow: var(--shadow-xl); /* alias historique */
+
+  /* ---- Contrôles ---- */
+  --control-height: 48px;
+}

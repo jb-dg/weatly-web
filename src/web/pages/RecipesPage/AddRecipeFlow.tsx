@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { useT } from "@/lib/i18n/useT";
+import type { AppT } from "@/lib/i18n/useT";
 import {
   FiArrowLeft,
-  FiCamera,
   FiClipboard,
   FiEdit3,
   FiImage,
@@ -24,7 +25,7 @@ import {
   type DraftMissingField,
   type RecipeSourceType,
 } from "@/features/recipes/addFlow";
-import type { RecipeBook } from "@/features/recipes/books";
+import type { RecipeBook } from "@/lib/recipeBooks";
 import {
   createIngredient,
   createRecipeStep,
@@ -32,56 +33,32 @@ import {
   INGREDIENT_UNITS,
   type RecipeInput,
 } from "@/features/recipes/types";
+import { getLocaleTag } from "@/lib/i18n/dates";
+import { difficultyLabel, unitLabel } from "@/lib/i18n/labels";
 import { pickAndUploadImage } from "@/lib/mediaUpload";
 
 type Step = 1 | 2 | 3;
 
 type SourceOption = {
   type: RecipeSourceType;
-  label: string;
-  description: string;
   icon: typeof FiLink;
   disabled?: boolean;
 };
 
+// Libellés : recipes:create.sources.{url,paste,manual}(Description).
 const SOURCE_OPTIONS: SourceOption[] = [
-  {
-    type: "photo",
-    label: "Photo",
-    description: "Analyse caméra bientôt disponible",
-    icon: FiCamera,
-    disabled: true,
-  },
-  {
-    type: "url",
-    label: "Lien web",
-    description: "Colle une URL de recette",
-    icon: FiLink,
-  },
-  {
-    type: "paste",
-    label: "Copier-coller",
-    description: "Colle la recette brute",
-    icon: FiClipboard,
-  },
-  {
-    type: "manual",
-    label: "Manuel",
-    description: "Saisie guidée pas à pas",
-    icon: FiEdit3,
-  },
+  { type: "url", icon: FiLink },
+  { type: "paste", icon: FiClipboard },
+  { type: "manual", icon: FiEdit3 },
 ];
 
-const MISSING_LABELS: Record<DraftMissingField, string> = {
-  title: "Titre",
-  ingredients: "Ingrédients",
-  steps: "Étapes",
-};
+const missingLabel = (t: AppT, field: DraftMissingField) =>
+  t(`recipes:create.missingLabels.${field}`);
 
-const stepTitle = (step: Step) => {
-  if (step === 1) return "1. Importer";
-  if (step === 2) return "2. Révision auto";
-  return "3. Finaliser";
+const stepTitle = (t: AppT, step: Step) => {
+  if (step === 1) return t("recipes:create.steps.source");
+  if (step === 2) return t("recipes:create.steps.review");
+  return t("recipes:create.steps.preview");
 };
 
 export function AddRecipeFlow({
@@ -99,6 +76,7 @@ export function AddRecipeFlow({
   onCancel: () => void;
   onSubmit: (input: RecipeInput, bookId: string) => Promise<void>;
 }) {
+  const { t, i18n } = useT();
   const [draft, setDraft] = useState<AddRecipeDraft>(() => {
     const stored = draftStorageKey
       ? parseStoredAddRecipeDraft(localStorage.getItem(draftStorageKey), initialBookId)
@@ -162,7 +140,7 @@ export function AddRecipeFlow({
       updateDraft((prev) => ({
         ...prev,
         extractionStatus: "done",
-        extractionMessage: "Saisie manuelle active: complète les champs puis continue.",
+        extractionMessage: t("recipes:create.manualMessage"),
       }));
       return;
     }
@@ -200,8 +178,7 @@ export function AddRecipeFlow({
       updateDraft((prev) => ({
         ...prev,
         extractionStatus: "error",
-        extractionMessage:
-          "Analyse impossible pour le moment. Tu peux continuer en complétant les champs manuellement.",
+        extractionMessage: t("recipes:create.extractionFailed"),
       }));
     }
   };
@@ -286,8 +263,8 @@ export function AddRecipeFlow({
       console.error("upload recipe image", error);
       setSaveError(
         error instanceof Error && error.message === "media-bucket-not-found"
-          ? "Migration Supabase requise: le bucket media n'existe pas encore."
-          : "Impossible d'ajouter cette photo. Vérifie les permissions et réessaie.",
+          ? t("recipes:editor.photoUnavailable")
+          : t("recipes:editor.photoFailed"),
       );
     } finally {
       setUploadingImage(false);
@@ -315,23 +292,26 @@ export function AddRecipeFlow({
       if (draftStorageKey) localStorage.removeItem(draftStorageKey);
     } catch (error) {
       console.error("create recipe", error);
-      setSaveError("Impossible d'enregistrer la recette. Réessaie plus tard.");
+      setSaveError(t("recipes:create.saveFailed"));
     } finally {
       setSaving(false);
     }
   };
 
-  const saveLabel = selectedBook && !selectedBook.isSystem ? "Enregistrer dans ce livre" : "Enregistrer la recette";
+  const saveLabel =
+    selectedBook && !selectedBook.isSystem
+      ? t("recipes:create.saveInBook")
+      : t("recipes:create.saveRecipe");
 
   return (
     <section className="recipe-reader-page recipe-editor-page">
       <button className="reader-back-button" type="button" onClick={onCancel}>
-        <FiArrowLeft /> Annuler
+        <FiArrowLeft aria-hidden="true" /> {t("common:actions.cancel")}
       </button>
       <header className="recipe-reader-hero">
         <div className="recipe-reader-title">
-          <p className="kicker">{stepTitle(step)}</p>
-          <h1>Ajouter une recette</h1>
+          <p className="kicker">{stepTitle(t, step)}</p>
+          <h1>{t("recipes:create.title")}</h1>
           <div className="wizard-progress">
             {([1, 2, 3] as Step[]).map((item) => (
               <span
@@ -346,7 +326,7 @@ export function AddRecipeFlow({
       <section className="editor-panel recipe-editor-panel full-page-editor">
         <div className="form-stack">
           <div>
-            <p className="kicker">Livre de destination</p>
+            <p className="kicker">{t("recipes:create.destinationBook")}</p>
             <div className="book-chip-row">
               {books.map((book) => (
                 <button
@@ -363,7 +343,7 @@ export function AddRecipeFlow({
 
           {step === 1 ? (
             <>
-              <p className="kicker">Choisir une source</p>
+              <p className="kicker">{t("recipes:create.chooseSource")}</p>
               <div className="source-grid">
                 {SOURCE_OPTIONS.map((option) => {
                   const Icon = option.icon;
@@ -377,8 +357,8 @@ export function AddRecipeFlow({
                       disabled={option.disabled}
                     >
                       <Icon />
-                      <strong>{option.label}</strong>
-                      <span>{option.description}</span>
+                      <strong>{t(`recipes:create.sources.${option.type}`)}</strong>
+                      <span>{t(`recipes:create.sources.${option.type}Description`)}</span>
                     </button>
                   );
                 })}
@@ -386,7 +366,8 @@ export function AddRecipeFlow({
 
               {draft.sourceType === "url" ? (
                 <input
-                  placeholder="https://exemple.com/recette"
+                  placeholder={t("recipes:create.urlPlaceholder")}
+                  aria-label={t("recipes:create.sources.url")}
                   value={draft.sourceValue}
                   onChange={(event) =>
                     updateDraft((prev) => ({ ...prev, sourceValue: event.target.value }))
@@ -397,7 +378,8 @@ export function AddRecipeFlow({
 
               {draft.sourceType === "paste" ? (
                 <textarea
-                  placeholder="Colle ici la recette brute (titre, ingrédients, étapes)."
+                  placeholder={t("recipes:create.pastePlaceholder")}
+                  aria-label={t("recipes:create.sources.paste")}
                   value={draft.sourceValue}
                   onChange={(event) =>
                     updateDraft((prev) => ({ ...prev, sourceValue: event.target.value }))
@@ -408,8 +390,8 @@ export function AddRecipeFlow({
 
               {draft.sourceType === "manual" ? (
                 <p className="inline-hint">
-                  <FiEdit3 />
-                  <span>La prochaine étape te propose une saisie guidée complète.</span>
+                  <FiEdit3 aria-hidden="true" />
+                  <span>{t("recipes:create.manualHint")}</span>
                 </p>
               ) : null}
 
@@ -420,7 +402,7 @@ export function AddRecipeFlow({
                   onClick={handleContinueFromSource}
                   disabled={!canGoToReview}
                 >
-                  Continuer
+                  {t("common:actions.continue")}
                 </button>
               </div>
             </>
@@ -429,10 +411,10 @@ export function AddRecipeFlow({
           {step === 2 ? (
             <>
               <div className="item-card-header">
-                <p className="kicker">Révision et validation</p>
+                <p className="kicker">{t("web:recipes.reviewKicker")}</p>
                 {draft.sourceType === "url" || draft.sourceType === "paste" ? (
                   <button className="text-button" type="button" onClick={() => void runExtraction()}>
-                    <FiRefreshCw /> Relancer l'analyse
+                    <FiRefreshCw aria-hidden="true" /> {t("web:recipes.rerunAnalysis")}
                   </button>
                 ) : null}
               </div>
@@ -440,7 +422,7 @@ export function AddRecipeFlow({
               {draft.extractionStatus === "loading" ? (
                 <p className="loader-card">
                   <span className="spinner small" />
-                  Analyse de la recette...
+                  {t("recipes:create.reading")}
                 </p>
               ) : null}
 
@@ -455,14 +437,14 @@ export function AddRecipeFlow({
                 <div className="missing-badge-row">
                   {missingFields.map((field) => (
                     <span key={field} className="missing-badge">
-                      À compléter: {MISSING_LABELS[field]}
+                      {t("web:recipes.toComplete", { field: missingLabel(t, field) })}
                     </span>
                   ))}
                 </div>
               ) : null}
 
               <label>
-                Titre
+                {t("recipes:editor.title")}
                 <input
                   value={draft.title}
                   onChange={(event) => updateDraft((prev) => ({ ...prev, title: event.target.value }))}
@@ -471,14 +453,14 @@ export function AddRecipeFlow({
 
               <div>
                 <div className="item-card-header">
-                  <p className="kicker">Photos</p>
+                  <p className="kicker">{t("recipes:editor.photos")}</p>
                   <button
                     className="text-button"
                     type="button"
                     onClick={handleAddRecipeImage}
                     disabled={uploadingImage}
                   >
-                    <FiImage /> {uploadingImage ? "Upload..." : "Ajouter"}
+                    <FiImage aria-hidden="true" /> {uploadingImage ? t("common:sending") : t("recipes:editor.addPhoto")}
                   </button>
                 </div>
                 {draft.imageUrls.length ? (
@@ -496,14 +478,14 @@ export function AddRecipeFlow({
                                 updateDraft((prev) => ({ ...prev, coverImageUrl: url }))
                               }
                             >
-                              {isCover ? "Couverture" : "Définir"}
+                              {isCover ? t("recipes:editor.cover") : t("recipes:editor.setCover")}
                             </button>
                             <button
                               type="button"
                               className="photo-action"
                               onClick={() => handleRemoveRecipeImage(url)}
                             >
-                              Retirer
+                              {t("recipes:editor.removePhoto")}
                             </button>
                           </div>
                         </div>
@@ -511,15 +493,15 @@ export function AddRecipeFlow({
                     })}
                   </div>
                 ) : (
-                  <p className="photo-empty">Aucune photo ajoutée.</p>
+                  <p className="photo-empty">{t("recipes:editor.noPhoto")}</p>
                 )}
               </div>
 
               <div className="form-row">
                 <label>
-                  Durée
+                  {t("recipes:editor.duration")}
                   <input
-                    placeholder="ex: 40 min"
+                    placeholder={t("web:recipes.durationPlaceholder")}
                     value={draft.duration}
                     onChange={(event) =>
                       updateDraft((prev) => ({ ...prev, duration: event.target.value }))
@@ -527,9 +509,9 @@ export function AddRecipeFlow({
                   />
                 </label>
                 <label>
-                  Portions
+                  {t("recipes:editor.servings")}
                   <input
-                    placeholder="Pers."
+                    placeholder={t("web:recipes.servingsPlaceholder")}
                     value={draft.servings}
                     onChange={(event) =>
                       updateDraft((prev) => ({ ...prev, servings: event.target.value }))
@@ -546,30 +528,31 @@ export function AddRecipeFlow({
                     className={`choice-chip ${draft.difficulty === difficulty ? "is-active" : ""}`}
                     onClick={() => updateDraft((prev) => ({ ...prev, difficulty }))}
                   >
-                    {difficulty}
+                    {difficultyLabel(t, difficulty)}
                   </button>
                 ))}
               </div>
 
               <div>
-                <p className="kicker">Ingrédients</p>
+                <p className="kicker">{t("recipes:editor.ingredients")}</p>
                 <div className="form-stack">
                   {draft.ingredients.map((ingredient, index) => (
                     <div className="item-card" key={ingredient.id}>
                       <div className="item-card-header">
-                        <strong>Ingrédient {index + 1}</strong>
+                        <strong>{t("recipes:editor.ingredientNumber", { number: index + 1 })}</strong>
                         {draft.ingredients.length > 1 ? (
                           <button
                             type="button"
                             className="item-remove-link"
                             onClick={() => handleRemoveIngredient(ingredient.id)}
                           >
-                            Supprimer
+                            {t("recipes:editor.remove")}
                           </button>
                         ) : null}
                       </div>
                       <input
-                        placeholder="Nom"
+                        placeholder={t("recipes:editor.ingredientPlaceholder")}
+                        aria-label={t("recipes:editor.ingredientName")}
                         value={ingredient.name}
                         onChange={(event) =>
                           handleIngredientChange(ingredient.id, "name", event.target.value)
@@ -577,7 +560,8 @@ export function AddRecipeFlow({
                       />
                       <div className="form-row">
                         <input
-                          placeholder="Quantité"
+                          placeholder={t("recipes:editor.quantity")}
+                          aria-label={t("recipes:editor.quantity")}
                           value={ingredient.quantity}
                           onChange={(event) =>
                             handleIngredientChange(ingredient.id, "quantity", event.target.value)
@@ -591,7 +575,7 @@ export function AddRecipeFlow({
                               className={`choice-chip compact ${ingredient.unit === unit ? "is-active" : ""}`}
                               onClick={() => handleIngredientChange(ingredient.id, "unit", unit)}
                             >
-                              {unit}
+                              {unitLabel(t, unit)}
                             </button>
                           ))}
                         </div>
@@ -599,30 +583,30 @@ export function AddRecipeFlow({
                     </div>
                   ))}
                   <button className="add-item-button" type="button" onClick={handleAddIngredient}>
-                    + Ajouter un ingrédient
+                    {t("recipes:editor.addIngredient")}
                   </button>
                 </div>
               </div>
 
               <div>
-                <p className="kicker">Étapes</p>
+                <p className="kicker">{t("recipes:editor.steps")}</p>
                 <div className="form-stack">
                   {draft.steps.map((recipeStep, index) => (
                     <div className="item-card" key={recipeStep.id}>
                       <div className="item-card-header">
-                        <strong>Étape {index + 1}</strong>
+                        <strong>{t("recipes:editor.stepNumber", { number: index + 1 })}</strong>
                         {draft.steps.length > 1 ? (
                           <button
                             type="button"
                             className="item-remove-link"
                             onClick={() => handleRemoveStep(recipeStep.id)}
                           >
-                            Supprimer
+                            {t("recipes:editor.remove")}
                           </button>
                         ) : null}
                       </div>
                       <textarea
-                        placeholder="Décris cette étape"
+                        placeholder={t("recipes:editor.stepPlaceholder")}
                         value={recipeStep.text}
                         onChange={(event) => handleStepChange(recipeStep.id, event.target.value)}
                         rows={3}
@@ -630,14 +614,15 @@ export function AddRecipeFlow({
                     </div>
                   ))}
                   <button className="add-item-button" type="button" onClick={handleAddStep}>
-                    + Ajouter une étape
+                    {t("recipes:editor.addStep")}
                   </button>
                 </div>
               </div>
 
               <label>
-                Note ou introduction (optionnel)
+                {t("recipes:editor.note")}
                 <textarea
+                  placeholder={t("recipes:editor.notePlaceholder")}
                   value={draft.description}
                   onChange={(event) =>
                     updateDraft((prev) => ({ ...prev, description: event.target.value }))
@@ -648,7 +633,7 @@ export function AddRecipeFlow({
 
               <div className="section-actions">
                 <button className="secondary-button" type="button" onClick={() => setStep(1)}>
-                  Retour
+                  {t("common:actions.back")}
                 </button>
                 <button
                   className="primary-button"
@@ -656,7 +641,7 @@ export function AddRecipeFlow({
                   onClick={handleContinueFromReview}
                   disabled={!canGoToFinalize}
                 >
-                  Suivant
+                  {t("common:actions.continue")}
                 </button>
               </div>
             </>
@@ -664,44 +649,44 @@ export function AddRecipeFlow({
 
           {step === 3 ? (
             <>
-              <p className="kicker">Aperçu final</p>
+              <p className="kicker">{t("recipes:create.finalPreview")}</p>
               <article className="soft-panel preview-card">
                 {draft.coverImageUrl || draft.imageUrls[0] ? (
                   <div className="preview-cover">
                     <img src={draft.coverImageUrl || draft.imageUrls[0]} alt="" />
                   </div>
                 ) : null}
-                <h2>{draft.title.trim() || "Recette sans titre"}</h2>
+                <h2>{draft.title.trim() || t("recipes:create.untitled")}</h2>
                 <div className="chip-row">
-                  <span>{draft.difficulty}</span>
-                  <span>{draft.servings || "1"} pers.</span>
+                  <span>{difficultyLabel(t, draft.difficulty)}</span>
+                  <span>{t("recipes:card.servings", { count: Number(draft.servings) || 1 })}</span>
                   {draft.duration.trim() ? <span>{draft.duration}</span> : null}
                 </div>
 
-                <p className="preview-label">Livre</p>
-                <p className="preview-body">{selectedBook?.name ?? "Aucun"}</p>
+                <p className="preview-label">{t("recipes:create.book")}</p>
+                <p className="preview-body">{selectedBook?.name ?? t("recipes:create.noBook")}</p>
 
-                <p className="preview-label">Ingrédients</p>
+                <p className="preview-label">{t("recipes:create.ingredientsLabel")}</p>
                 <p className="preview-body">
                   {draft.ingredients
                     .filter((ingredient) => ingredient.name.trim() && ingredient.quantity.trim())
                     .slice(0, 4)
-                    .map((ingredient) => `${ingredient.quantity} ${ingredient.unit} ${ingredient.name}`)
-                    .join("\n") || "Aucun ingrédient"}
+                    .map((ingredient) => `${ingredient.quantity} ${unitLabel(t, ingredient.unit)} ${ingredient.name}`)
+                    .join("\n") || t("recipes:create.noIngredient")}
                 </p>
 
-                <p className="preview-label">Étapes</p>
+                <p className="preview-label">{t("recipes:create.stepsLabel")}</p>
                 <p className="preview-body">
                   {draft.steps
                     .filter((recipeStep) => recipeStep.text.trim())
                     .slice(0, 4)
                     .map((recipeStep, index) => `${index + 1}. ${recipeStep.text.trim()}`)
-                    .join("\n") || "Aucune étape"}
+                    .join("\n") || t("recipes:create.noStep")}
                 </p>
 
                 {draft.sourceUrl.trim() ? (
                   <>
-                    <p className="preview-label">Source</p>
+                    <p className="preview-label">{t("recipes:create.source")}</p>
                     <p className="preview-body">{draft.sourceUrl.trim()}</p>
                   </>
                 ) : null}
@@ -711,11 +696,13 @@ export function AddRecipeFlow({
                 <FiSave />
                 <span>
                   {lastSavedAt
-                    ? `Brouillon sauvegardé automatiquement à ${new Date(lastSavedAt).toLocaleTimeString("fr-FR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}.`
-                    : "Brouillon sauvegardé automatiquement."}
+                    ? t("recipes:create.draftSavedAt", {
+                        time: new Date(lastSavedAt).toLocaleTimeString(getLocaleTag(i18n.language), {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }),
+                      })
+                    : t("recipes:create.draftSaved")}
                 </span>
               </p>
 
@@ -723,7 +710,7 @@ export function AddRecipeFlow({
 
               <div className="section-actions">
                 <button className="secondary-button" type="button" onClick={() => setStep(2)}>
-                  Retour
+                  {t("common:actions.back")}
                 </button>
                 <button
                   className="primary-button"
@@ -731,7 +718,7 @@ export function AddRecipeFlow({
                   onClick={() => void handleSaveRecipe()}
                   disabled={saving}
                 >
-                  {saving ? "Enregistrement..." : saveLabel}
+                  {saving ? t("common:saving") : saveLabel}
                 </button>
               </div>
             </>

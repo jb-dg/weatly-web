@@ -1,7 +1,8 @@
 import type { FormEvent } from "react";
+import { useT } from "@/lib/i18n/useT";
 import { FiTrash2 } from "react-icons/fi";
 
-import type { RecipeBook } from "@/features/recipes/books";
+import type { RecipeBook } from "@/lib/recipeBooks";
 
 export function BookEditorModal({
   book,
@@ -20,6 +21,7 @@ export function BookEditorModal({
   onSubmit: (event: FormEvent) => void;
   onDelete: () => void;
 }) {
+  const { t } = useT();
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
       <section
@@ -31,16 +33,21 @@ export function BookEditorModal({
       >
         <header>
           <div>
-            <p className="kicker">Livre</p>
-            <h2 id="book-editor-title">Modifier le livre</h2>
+            <p className="kicker">{t("recipes:bookScreen.fallbackName")}</p>
+            <h2 id="book-editor-title">{t("web:recipes.editBook")}</h2>
           </div>
-          <button className="icon-button modal-close-button" type="button" onClick={onClose}>
+          <button
+            className="icon-button modal-close-button"
+            type="button"
+            onClick={onClose}
+            aria-label={t("common:actions.close")}
+          >
             ×
           </button>
         </header>
         <form className="form-stack" onSubmit={onSubmit}>
           <label>
-            Nom du livre
+            {t("recipes:books.create.namePlaceholder")}
             <input
               value={name}
               onChange={(event) => onNameChange(event.target.value)}
@@ -50,17 +57,14 @@ export function BookEditorModal({
           {error ? <p className="form-message">{error}</p> : null}
           <div className="book-editor-actions">
             <button className="primary-button compact" type="submit">
-              Enregistrer
+              {t("common:actions.save")}
             </button>
             <button className="danger-button" type="button" onClick={onDelete}>
-              <FiTrash2 /> Supprimer
+              <FiTrash2 aria-hidden="true" /> {t("common:actions.delete")}
             </button>
           </div>
         </form>
-        <p className="book-editor-hint">
-          Supprimer "{book.name}" retire seulement le livre. Les recettes restent
-          dans le livre du foyer.
-        </p>
+        <p className="book-editor-hint">{t("web:recipes.deleteBookHint", { name: book.name })}</p>
       </section>
     </div>
   );
