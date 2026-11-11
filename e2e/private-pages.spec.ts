@@ -139,9 +139,9 @@ test.describe("connecté", () => {
     await expect(page.getByRole("radio", { name: "Navigateur" })).toBeChecked();
     await expect(page.getByText("Suit la langue de ton navigateur (Français).")).toBeVisible();
 
-    await page.getByText("English", { exact: true }).click();
+    await page.getByRole("radio", { name: "English" }).check();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { name: "Language" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Settings" })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem("weatly.languagePreference"))).toBe("en");
 
     await page.reload();
@@ -149,7 +149,7 @@ test.describe("connecté", () => {
     await expect(page.getByRole("link", { name: "Planner" })).toBeVisible();
 
     await page.getByRole("button", { name: /Settings/ }).click();
-    await page.getByText("Browser", { exact: true }).click();
+    await page.getByRole("radio", { name: "Browser" }).check();
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
     expect(await page.evaluate(() => localStorage.getItem("weatly.languagePreference"))).toBe("system");
   });

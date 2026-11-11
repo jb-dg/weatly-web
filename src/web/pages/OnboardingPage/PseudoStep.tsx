@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
 import { FiCheck } from "react-icons/fi";
 
 import { useT } from "@/lib/i18n/useT";
-import { isPseudoTaken, PSEUDO_MAX, PSEUDO_MIN, type PseudoAvailability } from "@/lib/pseudo";
+import { PSEUDO_MAX, PSEUDO_MIN, type PseudoAvailability } from "@/lib/pseudo";
+import { usePseudoAvailability } from "@/web/hooks/usePseudoAvailability";
 import { APP_NAME } from "@/lib/appConfig";
 import { Intro, StepForm } from "./parts";
 import type { OnboardingFlow } from "./useOnboardingFlow";
@@ -13,26 +13,7 @@ export function PseudoStep({ flow, userId, onDone }: { flow: OnboardingFlow; use
   const { t } = useT();
   const trimmed = flow.pseudo.trim();
   const tooShort = trimmed.length < PSEUDO_MIN;
-  const [check, setCheck] = useState<{ pseudo: string; result: PseudoAvailability } | null>(null);
-  const availability: PseudoAvailability = tooShort
-    ? "idle"
-    : check?.pseudo === trimmed
-      ? check.result
-      : "checking";
-
-  useEffect(() => {
-    if (tooShort) return;
-    let cancelled = false;
-    const timeout = window.setTimeout(async () => {
-      const taken = await isPseudoTaken(trimmed, userId);
-      if (cancelled) return;
-      setCheck({ pseudo: trimmed, result: taken === null ? "idle" : taken ? "taken" : "available" });
-    }, 400);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeout);
-    };
-  }, [trimmed, tooShort, userId]);
+  const availability: PseudoAvailability = usePseudoAvailability(flow.pseudo, userId);
 
   const blocked = tooShort || availability === "taken" || flow.savingPseudo;
   const error = flow.pseudoError ?? (availability === "taken" ? t("onboarding:pseudo.taken") : null);

@@ -19,12 +19,8 @@ export type DayPlan = {
   [extra: string]: unknown;
 };
 
-export type ProfilePanel =
-  | "profile"
-  | "settings"
-  | "create-household"
-  | "join-household"
-  | "manage-household";
+// Rubriques du profil, comme l'app : liste à gauche, détail à droite (pile sur mobile).
+export type ProfileSection = "household" | "info" | "settings";
 
 export type ProfileHousehold = {
   id: string;

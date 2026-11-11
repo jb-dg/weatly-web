@@ -23,6 +23,19 @@ import type { BrowserContext, Route, WebSocketRoute } from "@playwright/test";
  *   événements `postgres_changes`) ; toute écriture sur `weekly_menus` et sur
  *   `shopping_list_items` est diffusée aux sockets abonnés à la table, comme le
  *   ferait la base (REPLICA IDENTITY FULL : un DELETE porte la ligne entière).
+ * - Profil et foyer (lot 9) : `households`, `household_members`, `household_invites` et
+ *   `profiles` se comportent comme PostgREST (insertion / mise à jour / suppression
+ *   avec `Prefer: return=representation` et `.single()`, unicité de `user_id`, du
+ *   pseudo et d'une invitation en attente → 23505) avec les règles d'accès de la
+ *   migration 20261026100000 : on n'écrit sa ligne de `household_members` qu'en tant
+ *   qu'admin de son propre foyer, les autres arrivées passent par les RPC. RPC avec
+ *   effet (`join_household_by_code`, `accept_household_invite`,
+ *   `fetch_my_pending_invites`, `fetch_household_member_profiles`,
+ *   `my_solo_content_counts`, `migrate_my_data_to_household`,
+ *   `transfer_household_ownership`, `delete_my_household`, `detach_me_from_household`),
+ *   journalisées dans `rpcCalls` ; `rpcFailures` / `missingRpc` les font échouer. Edge
+ *   function `delete-account` SIMULÉE (jamais la vraie) : `functionCalls`,
+ *   `deleteAccountMode`. Session : `refreshMode` (ok / offline / expired) et `/logout`.
  * - Un même `FakeBackend` peut servir plusieurs contextes de navigateur (deux
  *   utilisateurs du même foyer) ou plusieurs pages d'un contexte (deux onglets).
  *
@@ -85,6 +98,8 @@ export class FakeBackend {
     shopping_list_items: [],
     profiles: [],
     recipe_books: [],
+    households: [],
+    household_invites: [],
   };
   /** Journal des requêtes REST : `METHOD table`. */
   log: Array<{ method: string; table: string; query: string; body?: any; user: string }> = [];
@@ -113,6 +128,23 @@ export class FakeBackend {
   /** URLs envoyées à `recipe-html`. */
   recipeHtmlCalls: string[] = [];
   private clock = Date.parse("2026-10-20T10:00:00Z");
+
+  /** Profil et foyer (lot 9). */
+  rpcCalls: Array<{ name: string; args: any; user: string }> = [];
+  /** RPC qui échouent : `{ code, status?, message? }` (une fois si `once`). */
+  rpcFailures: Record<string, { code: string; status?: number; message?: string; once?: boolean }> = {};
+  /** RPC « pas encore déployées » (PGRST202). */
+  missingRpc = new Set<string>();
+  functionCalls: Array<{ name: string; method: string; user: string; authorized: boolean }> = [];
+  /** Réponse de la fausse edge function `delete-account`. */
+  deleteAccountMode: "ok" | "fail" | "unauthorized" = "ok";
+  /** Renouvellement de la session : ok, réseau coupé, ou session expirée. */
+  refreshMode: "ok" | "offline" | "expired" = "ok";
+  authCalls: Array<{ call: string; user: string }> = [];
+  /** Appels de session et de fonction dans l'ordre (ex. « auth:refresh », « function:delete-account », « auth:logout »). */
+  events: string[] = [];
+  /** Adresses de connexion des sessions installées (clé : id utilisateur). */
+  emails = new Map<string, string>();
 
   addMember(userId: string, householdId: string, pseudo?: string) {
     this.tables.household_members.push({ user_id: userId, household_id: householdId });
@@ -223,6 +255,11 @@ export class FakeBackend {
       if (raw.startsWith("eq.")) {
         const wanted = raw.slice(3);
         rows = rows.filter((row) => String(row[key]) === wanted);
+      } else if (raw.startsWith("neq.")) {
+        const unwanted = raw.slice(4);
+        rows = rows.filter((row) => String(row[key]) !== unwanted);
+      } else if (raw === "is.null") {
+        rows = rows.filter((row) => row[key] === null || row[key] === undefined);
       } else if (raw.startsWith("in.(")) {
         const wanted = raw.slice(4, -1).split(",");
         rows = rows.filter((row) => wanted.includes(String(row[key])));
@@ -254,7 +291,7 @@ export class FakeBackend {
     }
     this.log.push({ method, table, query: url.search, body, user: userId });
 
-    if (path.includes("/rpc/")) return route.fulfill({ json: [] });
+    if (path.includes("/rpc/")) return this.handleRpc(route, table, body, userId);
 
     if (table === "weekly_menus") {
       if (method === "GET" && this.failWeekReads) return route.fulfill({ status: 500, json: { code: "XX000", message: "boom" } });
@@ -270,6 +307,10 @@ export class FakeBackend {
 
     if (table === "shopping_list_items") {
       return this.handleShoppingTable(route, method, url, body);
+    }
+
+    if (["households", "household_members", "household_invites", "profiles"].includes(table)) {
+      return this.handleHouseholdTable(route, table, method, url, body, userId);
     }
 
     if (method === "GET" || method === "HEAD") {
@@ -512,6 +553,383 @@ export class FakeBackend {
     return route.fulfill({ json: [] });
   }
 
+
+  // ---- Profil et foyer (lot 9) ----
+
+  private profileOf(userId: string): Row | undefined {
+    return this.tables.profiles.find((row) => row.user_id === userId);
+  }
+
+  private membershipOf(userId: string): Row | undefined {
+    return this.tables.household_members.find((row) => row.user_id === userId);
+  }
+
+  private householdById(id: string): Row | undefined {
+    return this.tables.households.find((row) => row.id === id);
+  }
+
+  /** Crée un foyer et son admin comme membre (état de départ des tests). */
+  seedHousehold(id: string, name: string, ownerId: string, inviteCode = "ABC123") {
+    this.tables.households.push({ id, name, owner_id: ownerId, invite_code: inviteCode, created_at: "2026-10-01T10:00:00Z" });
+    if (!this.membershipOf(ownerId)) this.addMember(ownerId, id, ownerId);
+    else this.membershipOf(ownerId)!.household_id = id;
+  }
+
+  seedInvite(entry: Row) {
+    const row = { id: `inv-${this.nextId++}`, status: "pending", created_at: this.nextTimestamp(), ...entry };
+    this.tables.household_invites.push(row);
+    return row;
+  }
+
+  /** Foyer d'un contenu : lignes de l'utilisateur sans foyer (« solo »). */
+  soloRows(table: string, userId: string) {
+    return this.tables[table].filter((row) => row.user_id === userId && !row.household_id);
+  }
+
+  private pseudoTaken(pseudo: string, exceptUserId: string) {
+    return this.tables.profiles.some(
+      (row) => row.user_id !== exceptUserId && String(row.pseudo).toLowerCase() === String(pseudo).toLowerCase(),
+    );
+  }
+
+  private async handleHouseholdTable(route: Route, table: string, method: string, url: URL, body: any, userId: string) {
+    const request = route.request();
+    const headers = request.headers();
+    const wantsObject = (headers["accept"] ?? "").includes("vnd.pgrst.object+json");
+    const wantsRepresentation = (headers["prefer"] ?? "").includes("return=representation");
+    const select = url.searchParams.get("select");
+    const error = (status: number, code: string, message = "error") =>
+      route.fulfill({ status, json: { code, message } });
+
+    const respond = (rows: Row[], status: number) => {
+      const projected = this.project(rows, select);
+      if (wantsObject) {
+        if (projected.length !== 1) {
+          return route.fulfill({
+            status: 406,
+            json: { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned" },
+          });
+        }
+        return route.fulfill({ status, json: projected[0] });
+      }
+      return route.fulfill({ status, json: projected });
+    };
+
+    if (method === "GET" || method === "HEAD") {
+      const rows = [...this.filterRows(table, url.searchParams)];
+      for (const order of [...url.searchParams.getAll("order")].reverse()) {
+        const [column, direction] = order.split(".");
+        rows.sort((a, b) => String(a[column] ?? "").localeCompare(String(b[column] ?? "")));
+        if (direction === "desc") rows.reverse();
+      }
+      if (method === "HEAD") {
+        return route.fulfill({
+          status: 200,
+          headers: { "content-range": `*/${rows.length}`, "access-control-expose-headers": "Content-Range" },
+        });
+      }
+      return respond(rows, 200);
+    }
+
+    if (method === "POST") {
+      const entries: Row[] = Array.isArray(body) ? body : [body];
+      const created: Row[] = [];
+      for (const entry of entries) {
+        if (table === "households") {
+          if (entry.owner_id !== userId) return error(403, "42501", "new row violates row-level security policy");
+          const row = {
+            id: `h-${this.nextId++}`,
+            invite_code: `NEW${100 + this.nextId}`,
+            created_at: this.nextTimestamp(),
+            ...entry,
+          };
+          this.tables.households.push(row);
+          created.push(row);
+        } else if (table === "household_members") {
+          // Migration 20261026100000 : seul l'admin s'inscrit lui-même, dans son propre foyer.
+          const household = this.householdById(entry.household_id);
+          if (!household || entry.user_id !== userId || household.owner_id !== userId) {
+            return error(403, "42501", "new row violates row-level security policy");
+          }
+          if (this.membershipOf(entry.user_id)) return error(409, "23505", "duplicate key value");
+          const row = { ...entry };
+          this.tables.household_members.push(row);
+          created.push(row);
+        } else if (table === "household_invites") {
+          const household = this.householdById(entry.household_id);
+          if (!household || household.owner_id !== userId || entry.invited_by !== userId) {
+            return error(403, "42501", "new row violates row-level security policy");
+          }
+          const duplicate = this.tables.household_invites.some(
+            (row) =>
+              row.household_id === entry.household_id &&
+              row.status === "pending" &&
+              String(row.email).toLowerCase() === String(entry.email).toLowerCase(),
+          );
+          if (duplicate) return error(409, "23505", "duplicate key value");
+          const row = { id: `inv-${this.nextId++}`, status: "pending", created_at: this.nextTimestamp(), ...entry };
+          this.tables.household_invites.push(row);
+          created.push(row);
+        } else {
+          // profiles : upsert sur user_id, pseudo unique.
+          if (entry.user_id !== userId) return error(403, "42501", "new row violates row-level security policy");
+          if (entry.pseudo !== undefined && this.pseudoTaken(entry.pseudo, userId)) {
+            return error(409, "23505", "duplicate key value violates unique constraint");
+          }
+          const existing = this.profileOf(userId);
+          if (existing) {
+            Object.assign(existing, entry);
+            created.push(existing);
+          } else {
+            const row = { avatar_url: null, onboarding_completed_at: null, ...entry };
+            this.tables.profiles.push(row);
+            created.push(row);
+          }
+        }
+      }
+      return wantsRepresentation ? respond(created, 201) : route.fulfill({ status: 201, body: "" });
+    }
+
+    if (method === "PATCH") {
+      const rows = this.filterRows(table, url.searchParams).filter((row) => {
+        if (table === "households") return row.owner_id === userId;
+        if (table === "profiles") return row.user_id === userId;
+        if (table === "household_invites") {
+          const household = this.householdById(row.household_id);
+          const mine = String(row.email).toLowerCase() === (this.emails.get(userId) ?? "").toLowerCase();
+          return (household?.owner_id === userId || mine) && row.status === "pending";
+        }
+        return false;
+      });
+      if (table === "profiles" && body?.pseudo !== undefined && this.pseudoTaken(body.pseudo, userId)) {
+        return error(409, "23505", "duplicate key value violates unique constraint");
+      }
+      for (const row of rows) Object.assign(row, body);
+      return wantsRepresentation ? respond(rows, 200) : route.fulfill({ status: 204, body: "" });
+    }
+
+    if (method === "DELETE") {
+      const rows = this.filterRows(table, url.searchParams).filter((row) => {
+        if (table === "household_members") {
+          const household = this.householdById(row.household_id);
+          return row.user_id === userId || household?.owner_id === userId;
+        }
+        return false;
+      });
+      this.tables.household_members = this.tables.household_members.filter((row) => !rows.includes(row));
+      return route.fulfill({ status: 204, body: "" });
+    }
+
+    return route.fulfill({ json: [] });
+  }
+
+  /** Contenu du foyer rendu personnel, ou attribué à `toUser`. */
+  private releaseHouseholdContent(householdId: string, toUser?: string) {
+    for (const table of ["recipes", "recipe_books", "weekly_menus", "shopping_list_items"]) {
+      for (const row of this.tables[table]) {
+        if (row.household_id !== householdId) continue;
+        if (!toUser) row.household_id = null;
+        else row.user_id = toUser;
+      }
+    }
+  }
+
+  private async handleRpc(route: Route, name: string, args: any, userId: string) {
+    this.rpcCalls.push({ name, args, user: userId });
+    const fail = (status: number, code: string, message: string) =>
+      route.fulfill({ status, json: { code, message, details: null, hint: null } });
+
+    if (this.missingRpc.has(name)) {
+      return fail(404, "PGRST202", `Could not find the function public.${name} in the schema cache`);
+    }
+    const planned = this.rpcFailures[name];
+    if (planned) {
+      if (planned.once) delete this.rpcFailures[name];
+      return fail(planned.status ?? 400, planned.code, planned.message ?? "boom");
+    }
+
+    const email = (this.emails.get(userId) ?? "").toLowerCase();
+    const mine = this.membershipOf(userId);
+
+    switch (name) {
+      case "fetch_my_pending_invites": {
+        const rows = this.tables.household_invites
+          .filter((row) => row.status === "pending" && String(row.email).toLowerCase() === email)
+          .map((row) => ({
+            id: row.id,
+            household_id: row.household_id,
+            household_name: this.householdById(row.household_id)?.name ?? "",
+            invited_by_pseudo: this.profileOf(row.invited_by)?.pseudo ?? null,
+            created_at: row.created_at,
+          }));
+        return route.fulfill({ json: rows });
+      }
+      case "fetch_household_member_profiles": {
+        const ids = this.tables.household_members
+          .filter((row) => row.household_id === args?.p_household_id)
+          .map((row) => row.user_id);
+        return route.fulfill({
+          json: this.tables.profiles
+            .filter((row) => ids.includes(row.user_id))
+            .map((row) => ({ user_id: row.user_id, pseudo: row.pseudo, email: row.email, avatar_url: row.avatar_url ?? null })),
+        });
+      }
+      case "join_household_by_code": {
+        const household = this.tables.households.find(
+          (row) => row.invite_code === String(args?.p_code ?? "").trim().toUpperCase(),
+        );
+        if (!household) return route.fulfill({ json: null });
+        if (mine) return fail(409, "23505", "Already in a household");
+        this.tables.household_members.push({ household_id: household.id, user_id: userId });
+        return route.fulfill({ json: household.id });
+      }
+      case "accept_household_invite": {
+        const invite = this.tables.household_invites.find(
+          (row) => row.id === args?.p_invite_id && row.status === "pending" && String(row.email).toLowerCase() === email,
+        );
+        if (!invite) return fail(404, "P0002", "Invite not found or no longer pending");
+        if (mine) return fail(409, "23505", "Already in a household");
+        this.tables.household_members.push({ household_id: invite.household_id, user_id: userId });
+        Object.assign(invite, { status: "accepted", accepted_user_id: userId, responded_at: new Date().toISOString() });
+        return route.fulfill({ json: invite.household_id });
+      }
+      case "my_solo_content_counts": {
+        const count = (table: string) => this.soloRows(table, userId).length;
+        return route.fulfill({
+          json: {
+            recipes: count("recipes"),
+            books: count("recipe_books"),
+            shopping: count("shopping_list_items"),
+            menus: count("weekly_menus"),
+          },
+        });
+      }
+      case "migrate_my_data_to_household": {
+        if (!mine || mine.household_id !== args?.p_household_id) {
+          return fail(403, "42501", "You are not a member of this household");
+        }
+        const householdId = args.p_household_id as string;
+        const moved = { recipes: 0, books: 0, shopping: 0, menus: 0, menus_skipped: 0 };
+        for (const [table, key] of [
+          ["recipes", "recipes"],
+          ["recipe_books", "books"],
+          ["shopping_list_items", "shopping"],
+        ] as const) {
+          for (const row of this.soloRows(table, userId)) {
+            row.household_id = householdId;
+            moved[key] += 1;
+          }
+        }
+        for (const row of this.soloRows("weekly_menus", userId)) {
+          // Le foyer a déjà un planning pour cette semaine : celui du foyer est gardé.
+          if (this.weekRow(householdId, row.year, row.week_number)) moved.menus_skipped += 1;
+          else {
+            row.household_id = householdId;
+            moved.menus += 1;
+          }
+        }
+        return route.fulfill({ json: moved });
+      }
+      case "transfer_household_ownership": {
+        const household = this.householdById(args?.p_household_id);
+        if (!household || household.owner_id !== userId) return fail(403, "42501", "Only the household owner can transfer ownership");
+        if (args.p_new_owner_id === userId) return fail(400, "22023", "Already the owner");
+        const target = this.tables.household_members.find(
+          (row) => row.household_id === household.id && row.user_id === args.p_new_owner_id,
+        );
+        if (!target) return fail(400, "22023", "The new owner must be a member of the household");
+        household.owner_id = args.p_new_owner_id;
+        return route.fulfill({ status: 204, body: "" });
+      }
+      case "delete_my_household": {
+        const household = mine && this.householdById(mine.household_id);
+        if (!household || household.owner_id !== userId) return fail(403, "42501", "Only the household owner can delete it");
+        const members = this.tables.household_members.filter((row) => row.household_id === household.id);
+        if (members.length > 1) return fail(400, "P0001", "The household still has other members");
+        this.releaseHouseholdContent(household.id);
+        this.tables.household_members = this.tables.household_members.filter((row) => row.household_id !== household.id);
+        this.tables.household_invites = this.tables.household_invites.filter((row) => row.household_id !== household.id);
+        this.tables.households = this.tables.households.filter((row) => row.id !== household.id);
+        return route.fulfill({ status: 204, body: "" });
+      }
+      case "detach_me_from_household": {
+        this.detachUser(userId);
+        return route.fulfill({ status: 204, body: "" });
+      }
+      default:
+        return route.fulfill({ json: [] });
+    }
+  }
+
+  /** detach_me_from_household : contenu et rôle d'admin passent à un autre membre ; foyer supprimé si on est seul. */
+  private detachUser(userId: string) {
+    const mine = this.membershipOf(userId);
+    if (!mine) return;
+    const household = this.householdById(mine.household_id);
+    const others = this.tables.household_members.filter(
+      (row) => row.household_id === mine.household_id && row.user_id !== userId,
+    );
+    if (household) {
+      if (others.length === 0) {
+        this.releaseHouseholdContent(household.id);
+        this.tables.household_invites = this.tables.household_invites.filter((row) => row.household_id !== household.id);
+        this.tables.households = this.tables.households.filter((row) => row.id !== household.id);
+      } else {
+        for (const table of ["recipes", "recipe_books", "weekly_menus", "shopping_list_items"]) {
+          for (const row of this.tables[table]) {
+            if (row.household_id === household.id && row.user_id === userId) row.user_id = others[0].user_id;
+          }
+        }
+        if (household.owner_id === userId) household.owner_id = others[0].user_id;
+      }
+    }
+    this.tables.household_members = this.tables.household_members.filter((row) => row.user_id !== userId);
+  }
+
+  private async handleFunction(route: Route, name: string, userId: string) {
+    const request = route.request();
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204 });
+    const authorized = (request.headers()["authorization"] ?? "").startsWith("Bearer ");
+    this.functionCalls.push({ name, method: request.method(), user: userId, authorized });
+    this.events.push(`function:${name}`);
+    if (name !== "delete-account") return route.fulfill({ json: {} });
+    if (!authorized || this.deleteAccountMode === "unauthorized") {
+      return route.fulfill({ status: 401, json: { error: "invalid_session" } });
+    }
+    if (this.deleteAccountMode === "fail") return route.fulfill({ status: 500, json: { error: "delete_failed" } });
+    // Comme la fonction : détache du foyer, supprime le contenu perso, le profil et le compte.
+    this.detachUser(userId);
+    for (const table of ["shopping_list_items", "weekly_menus", "recipes"]) {
+      this.tables[table] = this.tables[table].filter((row) => row.user_id !== userId);
+    }
+    this.tables.profiles = this.tables.profiles.filter((row) => row.user_id !== userId);
+    return route.fulfill({ json: { success: true } });
+  }
+
+  private async handleAuth(route: Route, userId: string) {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204 });
+    if (url.pathname.endsWith("/token") && url.searchParams.get("grant_type") === "refresh_token") {
+      this.authCalls.push({ call: "refresh", user: userId });
+      this.events.push("auth:refresh");
+      if (this.refreshMode === "offline") return route.abort("internetdisconnected");
+      if (this.refreshMode === "expired") {
+        return route.fulfill({
+          status: 400,
+          json: { error: "invalid_grant", error_description: "Invalid Refresh Token: Already Used" },
+        });
+      }
+      return route.fulfill({ json: fakeSession(userId, this.emails.get(userId)) });
+    }
+    if (url.pathname.endsWith("/logout")) {
+      this.authCalls.push({ call: "logout", user: userId });
+      this.events.push("auth:logout");
+      return route.fulfill({ status: 204, body: "" });
+    }
+    return route.fulfill({ json: {} });
+  }
+
   private async maybeHold() {
     const gate = this.holds.shift();
     if (!gate) return;
@@ -606,12 +1024,18 @@ export class FakeBackend {
   }
 
   /** Branche REST + realtime d'un contexte de navigateur sur ce backend, connecté en tant que `userId`. */
-  async install(context: BrowserContext, userId: string) {
+  async install(context: BrowserContext, userId: string, email?: string) {
+    const sessionEmail = email ?? this.emails.get(userId) ?? "test@example.test";
+    this.emails.set(userId, sessionEmail);
     await context.route(`${SUPABASE_ORIGIN}/**`, (route) => {
       const url = route.request().url();
       if (url.includes("/rest/v1/")) return this.handleRest(route, userId);
       if (url.includes("/storage/v1/object/")) return this.handleStorage(route);
       if (url.includes("/functions/v1/recipe-html")) return this.handleRecipeHtml(route);
+      if (url.includes("/functions/v1/")) {
+        return this.handleFunction(route, new URL(url).pathname.split("/functions/v1/")[1] ?? "", userId);
+      }
+      if (url.includes("/auth/v1/")) return this.handleAuth(route, userId);
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204 });
       return route.fulfill({ json: {} });
     });
@@ -620,7 +1044,7 @@ export class FakeBackend {
       ({ key, session }) => {
         window.localStorage.setItem(key, JSON.stringify(session));
       },
-      { key: storageKey, session: fakeSession(userId) },
+      { key: storageKey, session: fakeSession(userId, sessionEmail) },
     );
   }
 }

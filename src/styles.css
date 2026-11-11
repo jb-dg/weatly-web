@@ -271,8 +271,7 @@ h2 {
   font-weight: var(--weight-extrabold);
 }
 
-.avatar,
-.profile-avatar {
+.avatar {
   display: grid;
   place-items: center;
   border-radius: var(--radius-pill);
@@ -423,7 +422,6 @@ h2 {
 .auth-card,
 .soft-panel,
 .recipe-card,
-.profile-card,
 .hero-surface,
 .editor-panel {
   border: 1px solid color-mix(in srgb, var(--color-surface) 86%, transparent);
@@ -505,21 +503,6 @@ h2 {
   color: var(--hearth-sage);
   font-size: var(--text-body-sm);
   line-height: 1.5;
-}
-
-.form-stack {
-  display: grid;
-  gap: var(--space-md);
-}
-
-.form-stack label {
-  display: grid;
-  gap: var(--space-xs);
-  color: var(--hearth-clay);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-extrabold);
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
 }
 
 .form-row {
@@ -612,7 +595,6 @@ h2 {
 
 .primary-button,
 .secondary-button,
-.danger-button,
 .text-button,
 .icon-button {
   display: inline-flex;
@@ -647,7 +629,6 @@ h2 {
 
 .primary-button.compact,
 .secondary-button,
-.danger-button,
 .text-button {
   min-height: var(--control-height);
   padding: 0 var(--space-md);
@@ -673,21 +654,6 @@ h2 {
 .secondary-button:active {
   transform: translateY(3px);
   box-shadow: var(--shadow-press-neutral-active);
-}
-
-.danger-button {
-  border: 2px solid var(--color-danger);
-  background: var(--color-danger);
-  color: var(--color-surface);
-  box-shadow: var(--shadow-press-danger);
-  transition:
-    transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    box-shadow 0.18s ease;
-}
-
-.danger-button:active {
-  transform: translateY(3px);
-  box-shadow: var(--shadow-press-danger-active);
 }
 
 .text-button {
@@ -748,8 +714,7 @@ h2 {
 }
 
 .page-hero p,
-.recipe-card p,
-.profile-card p {
+.recipe-card p {
   color: var(--hearth-sage);
   line-height: 1.58;
 }
@@ -768,8 +733,7 @@ h2 {
 }
 
 .soft-panel,
-.recipe-card,
-.profile-card {
+.recipe-card {
   border-radius: var(--radius-xl);
   padding: var(--space-screen);
 }
@@ -1253,37 +1217,6 @@ h2 {
   background: var(--hearth-soft);
 }
 
-.choice-chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-}
-
-.choice-chip {
-  border: 2px solid color-mix(in srgb, var(--hearth-clay) 20%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  color: var(--hearth-sage);
-  padding: var(--space-xs) var(--space-md);
-  font-size: var(--text-label);
-  font-weight: var(--weight-extrabold);
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.choice-chip.is-active {
-  border-color: var(--hearth-accent);
-  background: var(--hearth-accent);
-  color: var(--color-surface);
-}
-
-.choice-chip.compact {
-  padding: var(--space-xs) var(--space-sm);
-  font-size: var(--text-caption);
-}
-
 .source-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1533,259 +1466,9 @@ h2 {
   color: var(--hearth-accent);
 }
 
-.profile-card {
-  display: flex;
-  align-items: center;
-  gap: var(--space-card);
-}
-
-.profile-avatar {
-  overflow: hidden;
-  width: 86px;
-  height: 86px;
-  font-size: var(--text-h1);
-}
-
-.profile-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.profile-layout {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: var(--space-2xl);
-  align-items: start;
-}
-
-.profile-menu {
-  position: sticky;
-  top: 126px;
-  display: grid;
-  gap: var(--space-md);
-  height: calc(100vh - 158px);
-  min-height: 620px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 90%, transparent);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
-  padding: var(--space-md);
-}
-
-.profile-menu-hero {
-  display: grid;
-  gap: var(--space-md);
-  border-radius: var(--radius-large);
-  background: color-mix(in srgb, var(--hearth-cream) 72%, transparent);
-  padding: var(--space-card);
-}
-
-.profile-menu-hero h1 {
-  font-size: var(--text-h1);
-}
-
-.profile-menu-hero p:not(.kicker) {
-  color: var(--hearth-sage);
-  overflow-wrap: anywhere;
-}
-
-.profile-action-list {
-  display: grid;
-  align-content: start;
-  gap: var(--space-base);
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.profile-action-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--space-md);
-  align-items: center;
-  width: 100%;
-  border: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  color: var(--hearth-warm-black);
-  padding: var(--space-md);
-  text-align: left;
-  box-shadow: var(--shadow-md);
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-}
-
-.profile-action-row:hover,
-.profile-action-row.is-active {
-  border-color: color-mix(in srgb, var(--hearth-accent) 32%, transparent);
-  background: color-mix(in srgb, var(--hearth-cream) 70%, transparent);
-  box-shadow: var(--shadow-md);
-  transform: none;
-}
-
-.profile-action-icon {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: 1.5px solid color-mix(in srgb, var(--hearth-accent) 30%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--hearth-accent) 8%, transparent);
-  color: var(--hearth-accent);
-}
-
-.profile-action-row span:nth-child(2) {
-  display: grid;
-  gap: 3px;
-}
-
-.profile-action-row strong {
-  font-size: var(--text-body);
-}
-
-.profile-action-row em {
-  color: var(--hearth-clay);
-  font-size: var(--text-caption);
-  font-style: normal;
-  font-weight: var(--weight-bold);
-  line-height: 1.35;
-}
-
-.profile-signout-button {
-  align-self: end;
-  width: 100%;
-}
-
-.profile-erase-data-button,
-.profile-delete-account-button {
-  align-self: end;
-  width: 100%;
-  padding: var(--space-xs);
-  background: none;
-  border: none;
-  font: inherit;
-  font-weight: var(--weight-bold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.profile-erase-data-button {
-  margin-top: var(--space-base);
-  color: var(--hearth-clay);
-}
-
-.profile-delete-account-button {
-  margin-top: var(--space-xxs);
-  color: var(--color-danger);
-}
-
-.profile-erase-data-button:hover,
-.profile-delete-account-button:hover {
-  opacity: 0.75;
-}
-
-.profile-content {
-  min-width: 0;
-}
-
-.profile-panel {
-  display: grid;
-  gap: var(--space-lg);
-}
-
-.profile-panel h1 {
-  font-size: var(--text-display-md);
-}
-
-.household-panel {
-  display: grid;
-  gap: var(--space-card);
-}
-
-.household-summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-card);
-  border-radius: var(--radius-large);
-  background: color-mix(in srgb, var(--hearth-cream) 72%, transparent);
-  padding: var(--space-card);
-}
-
-.household-meta-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
-}
-
-.household-meta-row div {
-  display: grid;
-  gap: var(--space-xxs);
-  border: 1px solid var(--hearth-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
-  padding: var(--space-md);
-}
-
-.household-meta-row strong {
-  color: var(--hearth-warm-black);
-}
-
-.member-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-}
-
-.member-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  border: 1px solid var(--hearth-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs);
-}
-
-.member-pill .member-avatar {
-  width: 32px;
-  height: 32px;
-  margin-left: 0;
-  border: 0;
-  font-size: var(--text-body-sm);
-}
-
-.member-pill strong {
-  color: var(--hearth-sage);
-}
-
-.household-empty,
 .muted-line {
   color: var(--hearth-sage);
   line-height: 1.55;
-}
-
-.household-empty {
-  display: grid;
-  gap: var(--space-md);
-  border: 1px dashed var(--hearth-border);
-  border-radius: var(--radius-large);
-  background: color-mix(in srgb, var(--hearth-cream) 72%, transparent);
-  padding: var(--space-screen);
-}
-
-.household-empty h2 {
-  color: var(--hearth-warm-black);
-}
-
-.household-empty-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-base);
 }
 
 .footer {
@@ -1862,18 +1545,11 @@ h2 {
 
 @media (max-width: 1020px) {
   .auth-page,
-  .recipes-layout,
-  .profile-layout {
+  .recipes-layout {
     grid-template-columns: 1fr;
   }
 
   .recipe-books-menu {
-    position: static;
-    height: auto;
-    min-height: 0;
-  }
-
-  .profile-menu {
     position: static;
     height: auto;
     min-height: 0;
@@ -1953,8 +1629,7 @@ h2 {
   }
 
   .section-header,
-.footer,
-.profile-card {
+  .footer {
     align-items: flex-start;
     flex-direction: column;
   }
@@ -2129,42 +1804,9 @@ h2 {
   padding: 0 0.25em;
 }
 
-.invite-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-sm);
-}
-
-.invite-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
-
-.invite-row p {
-  margin: 0;
-}
-
 .invite-actions {
   display: flex;
   gap: var(--space-xs);
-}
-
-.invite-code-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
-
-.invite-code-row code {
-  font-size: var(--text-h3);
-  letter-spacing: 0.12em;
-  font-weight: var(--weight-semibold);
 }
 
 /* Lot 2 (routeur) : les liens <a> remplacent d'anciens boutons et en gardent
@@ -2186,23 +1828,6 @@ a.recipe-card {
   color: var(--hearth-accent);
   padding: 0 0 0 var(--space-xs);
   font-weight: var(--weight-extrabold);
-}
-
-/* Sélecteur de langue (Profil > Paramètres) : boutons radio natifs masqués,
-   puces cliquables, focus clavier visible. */
-.language-settings {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.language-settings .choice-chip {
-  cursor: pointer;
-}
-
-.language-settings .choice-chip:focus-within {
-  outline: 2px solid var(--hearth-accent);
-  outline-offset: 2px;
 }
 
 .not-found-link {

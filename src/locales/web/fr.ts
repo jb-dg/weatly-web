@@ -125,24 +125,6 @@ const fr = {
     membersAria: "Membres du foyer",
   },
 
-  household: {
-    // TODO(contenu) : repris de l'ancien HouseholdPanel.tsx.
-    activeKicker: "Foyer actif",
-    // VALIDÉ (reponses-demandes-contenu.md, demande 2) : à remplacer par
-    // profile:householdScreen.inviteSheet.copy / .copied dès que ces clés
-    // existent dans cook-planner/locales.
-    copyInvite: "Copier l'invitation",
-    inviteCopied: "Invitation copiée",
-  },
-
-  // TODO(contenu) : profil web (repris de l'ancien ProfilePage/index.tsx).
-  profile: {
-    householdKicker: "Foyer",
-    joinHousehold: "Rejoindre un foyer",
-    joinHelper: "Avec un code ou une invitation",
-    manageHelper: "Inviter, consulter ou retirer quelqu'un",
-  },
-
   // TODO(contenu) : sélecteur de langue du web. L'app dit « Téléphone » /
   // « Suit la langue de ton téléphone » (profile:settings.language.*) : sur le
   // web, c'est la langue du navigateur.

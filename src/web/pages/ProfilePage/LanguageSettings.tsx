@@ -1,7 +1,7 @@
-import { useT } from "@/lib/i18n/useT";
-
+import { SegmentedControl } from "@/components/ui";
 import { useLanguagePreference } from "@/lib/i18n/usePrivateLanguage";
 import type { LanguagePreference } from "@/lib/i18n/language";
+import { useT } from "@/lib/i18n/useT";
 
 // Sélecteur de langue des pages privées, comme le réglage « Langue » de l'app :
 // Navigateur (au lieu de Téléphone) / Français / English. Mémorisé dans ce
@@ -10,6 +10,7 @@ export function LanguageSettings() {
   const { t } = useT();
   const { preference, setPreference, browserLanguage } = useLanguagePreference();
 
+  // Les noms de langue s'écrivent dans leur propre langue, quelle que soit la langue courante.
   const options: Array<{ value: LanguagePreference; label: string }> = [
     { value: "system", label: t("web:settings.languageSystem") },
     { value: "fr", label: t("common:languageNames.fr") },
@@ -17,34 +18,28 @@ export function LanguageSettings() {
   ];
 
   return (
-    <fieldset className="form-stack language-settings">
-      <legend className="sr-only">{t("profile:settings.language.label")}</legend>
-      <div className="choice-chip-row">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={`choice-chip ${preference === option.value ? "is-active" : ""}`}
-            lang={option.value === "system" ? undefined : option.value}
-          >
-            <input
-              className="sr-only"
-              type="radio"
-              name="language-preference"
-              value={option.value}
-              checked={preference === option.value}
-              onChange={() => setPreference(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
+    <div className="pf-section">
+      <p className="pf-label" id="pf-language-label">
+        {t("profile:settings.language.label")}
+      </p>
+      <SegmentedControl
+        ariaLabel={t("profile:settings.language.label")}
+        options={options.map((option) => ({
+          value: option.value,
+          label: (
+            <span lang={option.value === "system" ? undefined : option.value}>{option.label}</span>
+          ),
+        }))}
+        value={preference}
+        onChange={setPreference}
+      />
       {preference === "system" ? (
-        <p className="muted-line">
+        <p className="pf-helper">
           {t("web:settings.languageSystemCaption", {
             language: t(`common:languageNames.${browserLanguage}`),
           })}
         </p>
       ) : null}
-    </fieldset>
+    </div>
   );
 }

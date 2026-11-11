@@ -8,6 +8,7 @@ import { onboardingPath } from "@/lib/onboarding";
 import { Footer } from "@/web/components/Footer";
 import { LoadingScreen } from "@/web/components/LoadingScreen";
 import { TopNav } from "@/web/components/TopNav";
+import { AVATAR_CHANGED_EVENT } from "@/lib/profileActions";
 import { fetchProfileAvatar } from "@/web/utils/profile";
 
 // Garde des pages privées : pendant la lecture de la session, écran
@@ -34,6 +35,13 @@ export default function PrivateLayout() {
       cancelled = true;
     };
   }, [userId]);
+
+  // Photo changée depuis le profil : la pastille de la barre suit sans recharger.
+  useEffect(() => {
+    const onChange = (event: Event) => setAvatarUrl(String((event as CustomEvent<string>).detail ?? ""));
+    window.addEventListener(AVATAR_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(AVATAR_CHANGED_EVENT, onChange);
+  }, []);
 
   if (auth.status === "unknown") {
     return <LoadingScreen label={t("common:loading")} />;

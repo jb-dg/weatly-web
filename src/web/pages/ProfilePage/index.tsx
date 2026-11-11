@@ -1,854 +1,363 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import type { AppT } from "@/lib/i18n/useT";
-import { Trans } from "react-i18next";
+import { FiChevronLeft, FiChevronRight, FiHome, FiMail, FiSettings, FiUser } from "react-icons/fi";
+
+import { Avatar, Button, ErrorBanner, Skeleton } from "@/components/ui";
+import { describeSoloContent, memberLabel } from "@/lib/householdRules";
 import { useT } from "@/lib/i18n/useT";
-import {
-  FiChevronRight,
-  FiGlobe,
-  FiHome,
-  FiLink,
-  FiLogOut,
-  FiSettings,
-  FiUsers,
-} from "react-icons/fi";
-
-import { APP_NAME } from "@/lib/appConfig";
-import { ensureProfileRecord } from "@/lib/profile";
-import { eraseUserData } from "@/lib/eraseUserData";
-import { fetchHouseholdMembers } from "@/lib/householdMembers";
-import { acceptHouseholdInvite, joinHouseholdByCode } from "@/lib/households";
-import {
-  countSoloContent,
-  fetchSoloContentCounts,
-  migrateSoloContentToHousehold,
-  type SoloContentCounts,
-} from "@/lib/householdData";
-import { supabase } from "@/lib/supabase";
-import { validateEmail } from "@/lib/validation/auth";
-import type {
-  ProfileHousehold,
-  ProfileHouseholdMember,
-  ProfilePanel,
-  PendingInvite,
-  SentInvite,
-} from "@/web/types";
-import { fetchProfileAvatar } from "@/web/utils/profile";
 import { ConfirmModal } from "@/web/components/ConfirmModal";
+import type { ProfileHouseholdMember, ProfileSection } from "@/web/types";
 import { HouseholdPanel } from "./HouseholdPanel";
-import { LanguageSettings } from "./LanguageSettings";
+import { InfoPanel } from "./InfoPanel";
+import { InviteModal, LeaveModal, MemberModal, RenameModal } from "./modals";
+import { AvatarStack } from "./parts";
+import { SettingsPanel } from "./SettingsPanel";
+import { useProfile } from "./useProfile";
 
-const describeSoloContent = (t: AppT, counts: SoloContentCounts) =>
-  [
-    counts.recipes > 0 && t("profile:household.shareContent.recipes", { count: counts.recipes }),
-    counts.books > 0 && t("profile:household.shareContent.books", { count: counts.books }),
-    counts.shopping > 0 && t("profile:household.shareContent.shopping", { count: counts.shopping }),
-    counts.menus > 0 && t("profile:household.shareContent.menus", { count: counts.menus }),
-  ]
-    .filter(Boolean)
-    .join(", ");
+import "./profile.css";
 
+type Sheet =
+  | { kind: "invite" }
+  | { kind: "rename" }
+  | { kind: "leave" }
+  | { kind: "member"; member: ProfileHouseholdMember };
+
+// Une confirmation explicite ; `next` : seconde confirmation (effacer, supprimer
+// le compte), `run` : l'action, qui renvoie true quand elle a réussi.
+type Confirm = {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  busyLabel?: string;
+  next?: Confirm;
+  run?: () => Promise<boolean>;
+  onDone?: () => void;
+};
+
+/**
+ * Profil (ProfileScreen + ProfileSplitView de l'app) : à gauche la liste (photo,
+ * Mon foyer, Mes informations, Paramètres), à droite le détail ; sur mobile, la
+ * liste puis le détail avec « Retour ». Toutes les actions du foyer vivent dans
+ * `useProfile`, avec les mêmes appels que l'app.
+ */
 export function ProfilePage({ session }: { session: Session }) {
   const { t } = useT();
-  const [activePanel, setActivePanel] = useState<ProfilePanel>("profile");
-  const [pseudo, setPseudo] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState("");
-  const [profileMessage, setProfileMessage] = useState("");
-  const [profileError, setProfileError] = useState("");
-  const [savingPseudo, setSavingPseudo] = useState(false);
-  const [household, setHousehold] = useState<ProfileHousehold | null>(null);
-  const [householdMembers, setHouseholdMembers] = useState<ProfileHouseholdMember[]>([]);
-  const [loadingHousehold, setLoadingHousehold] = useState(true);
-  const [householdName, setHouseholdName] = useState("");
-  const [householdMessage, setHouseholdMessage] = useState("");
-  const [householdError, setHouseholdError] = useState("");
-  const [creatingHousehold, setCreatingHousehold] = useState(false);
-  const [joinCode, setJoinCode] = useState("");
-  const [myInvites, setMyInvites] = useState<PendingInvite[]>([]);
-  const [sentInvites, setSentInvites] = useState<SentInvite[]>([]);
-  const [respondingInviteId, setRespondingInviteId] = useState<string | null>(null);
-  const [cancelingInviteId, setCancelingInviteId] = useState<string | null>(null);
-  const [joiningHousehold, setJoiningHousehold] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [invitingMember, setInvitingMember] = useState(false);
-  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
-  const [showDeleteFinalModal, setShowDeleteFinalModal] = useState(false);
-  const [deletingAccount, setDeletingAccount] = useState(false);
-  const [deleteAccountError, setDeleteAccountError] = useState("");
-  const [showEraseDataModal, setShowEraseDataModal] = useState(false);
-  const [showEraseFinalModal, setShowEraseFinalModal] = useState(false);
-  const [codeCopied, setCodeCopied] = useState(false);
-  const [shareOffer, setShareOffer] = useState<{
-    counts: SoloContentCounts;
-    resolve: (share: boolean) => void;
-  } | null>(null);
-  const [erasingData, setErasingData] = useState(false);
-  const [eraseDataError, setEraseDataError] = useState("");
+  const state = useProfile(session);
+  // null : rien choisi (grand écran : Mon foyer ; mobile : la liste).
+  const [section, setSection] = useState<ProfileSection | null>(null);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
-  const displayName = pseudo || session.user.email?.split("@")[0] || t("home:header.defaultName");
-  const badgeLetter = (displayName[0] ?? "W").toUpperCase();
-  const isOwner = household?.owner_id === session.user.id;
+  const active: ProfileSection = section ?? "household";
 
-  const loadProfile = useCallback(async () => {
-    try {
-      const syncedPseudo = await ensureProfileRecord(session.user);
-      setPseudo(syncedPseudo);
-      setAvatarUrl(await fetchProfileAvatar(session.user.id));
-    } catch (error) {
-      console.error("load web profile", error);
-    }
-  }, [session.user]);
+  const select = (next: ProfileSection | null) => {
+    setSection(next);
+    // Comme l'app : sans foyer, on relit les invitations reçues pendant que l'écran était ouvert.
+    if (next === "household" && !state.household) void state.reloadInvites();
+    state.dismissNotice();
+    state.clearActionError();
+  };
 
-  const migrateOwnerDataToHousehold = useCallback(
-    async (householdId: string) => {
-      const updates = [
-        supabase
-          .from("recipes")
-          .update({ household_id: householdId })
-          .eq("user_id", session.user.id)
-          .is("household_id", null),
-        supabase
-          .from("weekly_menus")
-          .update({ household_id: householdId })
-          .eq("user_id", session.user.id)
-          .is("household_id", null),
-      ];
+  const ask = (spec: Confirm) => {
+    state.clearActionError();
+    setConfirm(spec);
+  };
 
-      try {
-        const [recipesResult, menusResult] = await Promise.all(updates);
-        if (recipesResult.error) throw recipesResult.error;
-        if (menusResult.error) throw menusResult.error;
-      } catch (error) {
-        console.warn("migrate owner data to household failed", error);
-      }
-    },
-    [session.user.id],
-  );
+  const closeConfirm = () => {
+    if (confirmBusy) return;
+    setConfirm(null);
+    state.clearActionError();
+  };
 
-  const loadMyInvites = useCallback(async () => {
-    try {
-      const { data, error } = await supabase.rpc("fetch_my_pending_invites");
-      if (error) throw error;
-      setMyInvites((data as PendingInvite[]) ?? []);
-    } catch (error) {
-      console.error("load my invites", error);
-    }
-  }, []);
-
-  const loadSentInvites = useCallback(async (householdId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from("household_invites")
-        .select("id,email,created_at")
-        .eq("household_id", householdId)
-        .eq("status", "pending")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      setSentInvites((data as SentInvite[]) ?? []);
-    } catch (error) {
-      console.error("load sent invites", error);
-    }
-  }, []);
-
-  const loadHousehold = useCallback(async () => {
-    setLoadingHousehold(true);
-    setHouseholdError("");
-    try {
-      const { data: membership, error: membershipError } = await supabase
-        .from("household_members")
-        .select("household_id")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      if (membershipError) throw membershipError;
-
-      if (!membership?.household_id) {
-        setHousehold(null);
-        setHouseholdMembers([]);
-        return;
-      }
-
-      const { data: householdData, error: householdFetchError } = await supabase
-        .from("households")
-        .select("id,name,owner_id,invite_code")
-        .eq("id", membership.household_id)
-        .single();
-      if (householdFetchError) throw householdFetchError;
-      setHousehold(householdData);
-
-      if (householdData.owner_id === session.user.id) {
-        await migrateOwnerDataToHousehold(membership.household_id);
-        await loadSentInvites(membership.household_id);
-      }
-
-      setHouseholdMembers(await fetchHouseholdMembers(membership.household_id, session.user.id));
-    } catch (error) {
-      console.error("load profile household", error);
-      setHouseholdError(t("profile:household.errors.loadFailed"));
-      setHousehold(null);
-      setHouseholdMembers([]);
-    } finally {
-      setLoadingHousehold(false);
-    }
-  }, [loadSentInvites, migrateOwnerDataToHousehold, session.user.id, t]);
-
-  useEffect(() => {
-    loadProfile();
-    loadHousehold();
-    loadMyInvites();
-  }, [loadHousehold, loadMyInvites, loadProfile]);
-
-  const savePseudo = async (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = pseudo.trim();
-    if (trimmed.length < 3) {
-      setProfileError(t("profile:pseudo.tooShort"));
-      setProfileMessage("");
+  const runConfirm = async () => {
+    if (!confirm) return;
+    if (confirm.next) {
+      state.clearActionError();
+      setConfirm(confirm.next);
       return;
     }
-    setSavingPseudo(true);
-    setProfileError("");
-    setProfileMessage("");
+    if (!confirm.run) return;
+    setConfirmBusy(true);
     try {
-      const { error } = await supabase.from("profiles").upsert({
-        user_id: session.user.id,
-        pseudo: trimmed,
-        email: session.user.email?.trim().toLowerCase(),
-      });
-      if (error) throw error;
-      setPseudo(trimmed);
-      setProfileMessage(t("profile:pseudo.updated"));
-    } catch (error) {
-      console.error("save pseudo", error);
-      setProfileError(t("profile:pseudo.saveFailed"));
+      if (await confirm.run()) {
+        setConfirm(null);
+        confirm.onDone?.();
+      }
     } finally {
-      setSavingPseudo(false);
+      setConfirmBusy(false);
     }
   };
 
-  const createHousehold = async (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = householdName.trim();
-    if (!trimmed) {
-      setHouseholdError(t("profile:household.errors.nameRequired"));
-      return;
-    }
-    if (household) {
-      setHouseholdError(t("profile:household.errors.alreadyInHousehold"));
-      return;
-    }
-    setHouseholdError("");
-    setHouseholdMessage("");
-    setCreatingHousehold(true);
-    try {
-      const { data: created, error: createError } = await supabase
-        .from("households")
-        .insert({ name: trimmed, owner_id: session.user.id })
-        .select("id,name,owner_id")
-        .single();
-      if (createError) throw createError;
-
-      const { error: memberError } = await supabase
-        .from("household_members")
-        .insert({ household_id: created.id, user_id: session.user.id });
-      if (memberError) throw memberError;
-
-      setHouseholdName("");
-            await loadHousehold();
-      setActivePanel("manage-household");
-    } catch (error) {
-      console.error("create household", error);
-      setHouseholdError(t("profile:household.errors.createFailed"));
-    } finally {
-      setCreatingHousehold(false);
-    }
+  const closeSheet = () => {
+    setSheet(null);
+    state.clearActionError();
   };
 
-  // Juste après être entré dans un foyer : si l'utilisateur a déjà des contenus
-  // créés seul, on lui laisse choisir de les ajouter au foyer, comme l'app. Ne
-  // bloque jamais l'entrée dans le foyer : en cas d'échec, les contenus restent
-  // privés. Renvoie un message à afficher (plannings conservés), s'il y en a un.
-  const offerToShareSoloContent = async (householdId: string): Promise<string | null> => {
-    try {
-      const counts = await fetchSoloContentCounts();
-      if (countSoloContent(counts) === 0) return null;
-      const share = await new Promise<boolean>((resolve) => {
-        setShareOffer({ counts, resolve });
-      });
-      setShareOffer(null);
-      if (!share) return null;
+  const household = state.household;
+  const sheetError = confirm ? null : state.actionError;
 
-      const result = await migrateSoloContentToHousehold(householdId);
-      return result.menus_skipped > 0 ? t("profile:household.migration.menusKept") : null;
-    } catch (error) {
-      console.warn("share solo content with household failed", error);
-      return null;
-    }
-  };
-
-  // Entrée dans un foyer par code, comme l'app : join_household_by_code.
-  const joinHousehold = async (event: FormEvent) => {
-    event.preventDefault();
-    const code = joinCode.trim().toUpperCase();
-    if (household) {
-      setHouseholdError(t("profile:household.errors.alreadyInOne"));
-      return;
-    }
-    if (code.length < 4) {
-      setHouseholdError(t("profile:household.join.codeRequired"));
-      return;
-    }
-    setHouseholdError("");
-    setHouseholdMessage("");
-    setJoiningHousehold(true);
-    try {
-      const { data: alreadyMember } = await supabase
-        .from("household_members")
-        .select("household_id")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      if (alreadyMember) {
-        setHouseholdError(t("profile:household.errors.alreadyInHousehold"));
-        return;
-      }
-
-      // Le serveur vérifie le code et ajoute l'appelant en une seule étape.
-      let joinedHouseholdId: string | null;
-      try {
-        joinedHouseholdId = await joinHouseholdByCode(code, session.user.id);
-      } catch (joinError) {
-        if ((joinError as { code?: string }).code !== "23505") throw joinError;
-        setHouseholdError(t("profile:household.errors.alreadyInHousehold"));
-        return;
-      }
-      if (!joinedHouseholdId) {
-        setHouseholdError(t("profile:household.join.codeUnknown"));
-        return;
-      }
-
-      const keptNotice = await offerToShareSoloContent(joinedHouseholdId);
-
-      setJoinCode("");
-      setHouseholdMessage(
-        [t("profile:household.join.success"), keptNotice].filter(Boolean).join(" "),
-      );
-      await loadHousehold();
-      setActivePanel("manage-household");
-    } catch (error) {
-      console.error("join household", error);
-      setHouseholdError(t("profile:household.join.failed"));
-    } finally {
-      setJoiningHousehold(false);
-    }
-  };
-
-  // Invitation par e-mail, comme l'app : une ligne household_invites que la
-  // personne accepte ou refuse. Aucun ajout direct, aucune recherche de compte.
-  const inviteMember = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!household || !isOwner) return;
-    const normalizedEmail = inviteEmail.trim().toLowerCase();
-    const emailError = validateEmail(normalizedEmail);
-    if (emailError) {
-      setHouseholdError(emailError);
-      setHouseholdMessage("");
-      return;
-    }
-    if (normalizedEmail === session.user.email?.trim().toLowerCase()) {
-      setHouseholdError(t("profile:household.invite.selfInvite"));
-      setHouseholdMessage("");
-      return;
-    }
-    setHouseholdError("");
-    setHouseholdMessage("");
-    setInvitingMember(true);
-    try {
-      const { error: inviteError } = await supabase.from("household_invites").insert({
-        household_id: household.id,
-        invited_by: session.user.id,
-        email: normalizedEmail,
-      });
-      if (inviteError) {
-        if (inviteError.code === "23505") {
-          setHouseholdError(t("profile:household.invite.alreadyPending"));
-          return;
-        }
-        throw inviteError;
-      }
-
-      setInviteEmail("");
-      setHouseholdMessage(t("profile:household.invite.sent"));
-      await loadSentInvites(household.id);
-    } catch (error) {
-      console.error("invite member", error);
-      setHouseholdError(t("profile:household.invite.sendFailed"));
-    } finally {
-      setInvitingMember(false);
-    }
-  };
-
-  const cancelInvite = async (inviteId: string) => {
+  const askLeaveOrDelete = () => {
     if (!household) return;
-    setCancelingInviteId(inviteId);
-    setHouseholdError("");
-    try {
-      const { error } = await supabase
-        .from("household_invites")
-        .update({ status: "cancelled", responded_at: new Date().toISOString() })
-        .eq("id", inviteId);
-      if (error) throw error;
-      await loadSentInvites(household.id);
-    } catch (error) {
-      console.error("cancel invite", error);
-      setHouseholdError(t("profile:household.invite.cancelFailed"));
-    } finally {
-      setCancelingInviteId(null);
-    }
-  };
-
-  const acceptInvite = async (invite: PendingInvite) => {
-    if (household) {
-      setHouseholdError(t("profile:household.errors.alreadyInHousehold"));
-      return;
-    }
-    setRespondingInviteId(invite.id);
-    setHouseholdError("");
-    setHouseholdMessage("");
-    try {
-      try {
-        await acceptHouseholdInvite(invite, session.user.id);
-      } catch (memberError) {
-        if ((memberError as { code?: string }).code !== "23505") throw memberError;
-        setHouseholdError(t("profile:household.errors.alreadyInHousehold"));
-        await Promise.all([loadHousehold(), loadMyInvites()]);
-        return;
-      }
-
-      const keptNotice = await offerToShareSoloContent(invite.household_id);
-      if (keptNotice) setHouseholdMessage(keptNotice);
-      setActivePanel("manage-household");
-      await Promise.all([loadHousehold(), loadMyInvites()]);
-    } catch (error) {
-      console.error("accept invite", error);
-      setHouseholdError(t("profile:household.errors.joinInviteFailed"));
-    } finally {
-      setRespondingInviteId(null);
-    }
-  };
-
-  const declineInvite = async (invite: PendingInvite) => {
-    setRespondingInviteId(invite.id);
-    setHouseholdError("");
-    try {
-      const { error } = await supabase
-        .from("household_invites")
-        .update({ status: "declined", responded_at: new Date().toISOString() })
-        .eq("id", invite.id);
-      if (error) throw error;
-      await loadMyInvites();
-    } catch (error) {
-      console.error("decline invite", error);
-      setHouseholdError(t("profile:household.invite.declineFailed"));
-    } finally {
-      setRespondingInviteId(null);
-    }
-  };
-
-  // Copie le message d'invitation complet de l'app (profile:household.shareMessage),
-  // pas seulement le code.
-  const copyInviteCode = async (code: string) => {
-    if (!household) return;
-    try {
-      await navigator.clipboard.writeText(
-        t("profile:household.shareMessage", { name: household.name, appName: APP_NAME, code }),
-      );
-      setCodeCopied(true);
-      window.setTimeout(() => setCodeCopied(false), 1800);
-    } catch (error) {
-      console.warn("copy invite message", error);
-    }
-  };
-
-  const eraseData = async () => {
-    setErasingData(true);
-    setEraseDataError("");
-    try {
-      const result = await eraseUserData(session.user.id);
-      if (!result.success) {
-        setEraseDataError(result.message ?? t("profile:account.eraseFailed"));
-        return;
-      }
-      setShowEraseFinalModal(false);
-      await Promise.all([loadProfile(), loadHousehold(), loadMyInvites()]);
-      setHouseholdMessage(t("profile:account.erased"));
-    } finally {
-      setErasingData(false);
-    }
-  };
-
-  const deleteAccount = async () => {
-    setDeletingAccount(true);
-    setDeleteAccountError("");
-    try {
-      const { error } = await supabase.functions.invoke("delete-account", {
-        method: "POST",
+    if (state.isOwner) {
+      ask({
+        title: t("profile:household.delete.title"),
+        message: t("profile:household.delete.message", { name: household.name }),
+        confirmLabel: t("common:actions.delete"),
+        run: state.deleteHousehold,
       });
-      if (error) throw error;
-      setShowDeleteFinalModal(false);
-      // The account no longer exists server-side; drop the local session.
-      await supabase.auth.signOut();
-    } catch (error) {
-      console.error("delete account", error);
-      setDeleteAccountError(t("auth:errors.deleteFailed"));
-    } finally {
-      setDeletingAccount(false);
+    } else {
+      ask({
+        title: t("profile:household.leave.title"),
+        message: t("profile:household.leave.message", { name: household.name }),
+        confirmLabel: t("profile:household.leave.confirm"),
+        run: state.leave,
+      });
     }
   };
 
-  const actions: Array<{
-    id: ProfilePanel;
-    icon: ReactNode;
-    label: string;
-    helper: string;
-  }> = [
-    {
-      id: "profile",
-      icon: <FiSettings />,
-      label: t("profile:screen.myInfo"),
-      helper: t("profile:screen.myInfoHelper"),
-    },
-    {
-      id: "settings",
-      icon: <FiGlobe />,
-      label: t("profile:screen.settings"),
-      helper: t("profile:settings.language.label"),
-    },
-    {
-      id: "create-household",
-      icon: <FiHome />,
-      label: t("profile:householdScreen.create"),
-      helper: t("profile:householdScreen.createHelper"),
-    },
-    {
-      id: "join-household",
-      icon: <FiLink />,
-      label: t("web:profile.joinHousehold"),
-      helper: t("web:profile.joinHelper"),
-    },
-    {
-      id: "manage-household",
-      icon: <FiUsers />,
-      label: t("profile:screen.household"),
-      helper: t("web:profile.manageHelper"),
-    },
-  ];
+  const askPromote = (member: ProfileHouseholdMember) =>
+    ask({
+      title: t("profile:household.transfer.title", { name: memberLabel(t, member.pseudo) }),
+      message: t("profile:household.transfer.message"),
+      confirmLabel: t("profile:household.transfer.confirm"),
+      run: () => state.promote(member.user_id),
+      onDone: closeSheet,
+    });
+
+  const askRemove = (member: ProfileHouseholdMember) =>
+    ask({
+      title: t("profile:household.remove.title", { name: memberLabel(t, member.pseudo) }),
+      message: t("profile:household.remove.message"),
+      confirmLabel: t("profile:household.remove.confirm"),
+      run: () => state.removeMember(member.user_id),
+      onDone: closeSheet,
+    });
+
+  const askErase = () =>
+    ask({
+      title: t("profile:account.erase.title"),
+      message: t("profile:account.erase.message"),
+      confirmLabel: t("profile:account.erase.confirm"),
+      next: {
+        title: t("profile:account.erase.finalTitle"),
+        message: t("profile:account.erase.finalMessage"),
+        confirmLabel: t("profile:account.erase.finalConfirm"),
+        busyLabel: t("profile:settings.dangerZone.erasing"),
+        run: state.eraseData,
+      },
+    });
+
+  const askDeleteAccount = () =>
+    ask({
+      title: t("profile:account.delete.title"),
+      message: t("profile:account.delete.message"),
+      confirmLabel: t("common:actions.delete"),
+      next: {
+        title: t("profile:account.delete.finalTitle"),
+        message: t("profile:account.delete.finalMessage"),
+        confirmLabel: t("profile:account.delete.finalConfirm"),
+        busyLabel: t("profile:settings.dangerZone.deleting"),
+        run: state.deleteAccount,
+      },
+    });
+
+  // ---- Liste ----
+
+  const householdTitle = household?.name ?? t("profile:householdRow.noHousehold");
+  const householdHelper = household
+    ? t("profile:householdRow.helper", {
+        members: t("profile:householdScreen.membersCount", { count: state.members.length }),
+        role: state.isOwner ? t("profile:householdScreen.admin") : t("profile:householdScreen.member"),
+      })
+    : t("profile:householdRow.emptyHelper");
+  const householdBadge = household
+    ? state.sentInvites.length > 0
+      ? t("profile:householdRow.pendingInvites", { count: state.sentInvites.length })
+      : null
+    : state.myInvites.length > 0
+      ? t("profile:householdRow.receivedInvites", { count: state.myInvites.length })
+      : null;
+
+  const sectionTitle: Record<ProfileSection, string> = {
+    household: t("profile:screen.household"),
+    info: t("profile:screen.myInfo"),
+    settings: t("profile:screen.settings"),
+  };
+
+  const rowClass = (id: ProfileSection) => (active === id ? "pf-row is-active" : "pf-row");
 
   return (
-    <section className="profile-layout">
-      <aside className="profile-menu">
-        <div className="profile-menu-hero">
-          <div className="profile-avatar">
-            {avatarUrl ? <img src={avatarUrl} alt="" /> : badgeLetter}
+    <div className="pf-page">
+      <div className={section ? "pf-split pf-split--detail" : "pf-split"}>
+        <div className="pf-list">
+          <h1 className="pf-title">{t("common:tabs.profile")}</h1>
+
+          <div className="pf-card">
+            <div className="pf-hero">
+              <button
+                type="button"
+                className="pf-hero__photo"
+                onClick={() => void state.pickAvatar()}
+                disabled={state.uploadingAvatar}
+                aria-label={t("profile:info.choosePhoto")}
+              >
+                <Avatar src={state.avatarUrl} name={state.displayName} size="lg" loading={state.loadingProfile} />
+              </button>
+              <div className="pf-hero__text">
+                <p className="pf-hero__hello">{t("profile:screen.hello")}</p>
+                <p className="pf-hero__name">{state.displayName}</p>
+                <p className="pf-hero__email">{state.userEmail}</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="kicker">{t("common:tabs.profile")}</p>
-            <h1>{displayName}</h1>
-            <p>{session.user.email}</p>
-          </div>
-        </div>
-        <nav className="profile-action-list" aria-label={t("common:tabs.profile")}>
-          {actions.map((action) => (
+
+          {state.loadingHousehold ? (
+            <div className="pf-row" aria-busy="true">
+              <Skeleton height={36} width={36} />
+              <Skeleton height={20} />
+              <span />
+            </div>
+          ) : (
             <button
-              key={action.id}
-              className={`profile-action-row ${activePanel === action.id ? "is-active" : ""}`}
               type="button"
-              onClick={() => {
-                setActivePanel(action.id);
-                setHouseholdError("");
-                setHouseholdMessage("");
-              }}
+              className={rowClass("household")}
+              aria-current={active === "household" && section ? "page" : undefined}
+              aria-label={t("profile:householdRow.label", { name: householdTitle })}
+              onClick={() => select("household")}
             >
-              <span className="profile-action-icon" aria-hidden="true">
-                {action.icon}
+              <span className="pf-row__icon" aria-hidden="true">
+                <FiHome />
               </span>
-              <span>
-                <strong>{action.label}</strong>
-                <em>{action.helper}</em>
+              <span className="pf-row__text">
+                <span className="pf-row__title">{householdTitle}</span>
+                <span className="pf-row__helper">{householdHelper}</span>
               </span>
               <FiChevronRight aria-hidden="true" />
+              {(household && state.members.length) || householdBadge ? (
+                <span className="pf-row__bottom">
+                  {household ? <AvatarStack members={state.members} /> : <span />}
+                  {householdBadge ? (
+                    <span className="pf-badge">
+                      <FiMail aria-hidden="true" /> {householdBadge}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null}
             </button>
-          ))}
-        </nav>
-        <button className="danger-button profile-signout-button" type="button" onClick={() => supabase.auth.signOut()}>
-          <FiLogOut aria-hidden="true" /> {t("profile:settings.signOut")}
-        </button>
-        <button
-          className="profile-erase-data-button"
-          type="button"
-          onClick={() => {
-            setEraseDataError("");
-            setShowEraseDataModal(true);
-          }}
-        >
-          {t("profile:settings.dangerZone.erase")}
-        </button>
-        <button
-          className="profile-delete-account-button"
-          type="button"
-          onClick={() => {
-            setDeleteAccountError("");
-            setShowDeleteAccountModal(true);
-          }}
-        >
-          {t("profile:settings.dangerZone.deleteAccount")}
-        </button>
-      </aside>
+          )}
 
-      <section className="profile-content">
-        {activePanel === "profile" ? (
-          <article className="soft-panel profile-panel">
-            <div>
-              <p className="kicker">{t("profile:screen.myInfo")}</p>
-              <h1>{t("common:tabs.profile")}</h1>
-            </div>
-            <form className="form-stack" onSubmit={savePseudo}>
-              <label>
-                {t("profile:info.email")}
-                <input value={session.user.email ?? ""} disabled />
-              </label>
-              <label>
-                {t("profile:info.pseudo")}
-                <input
-                  value={pseudo}
-                  onChange={(event) => setPseudo(event.target.value)}
-                  placeholder={t("profile:info.pseudoPlaceholder")}
-                />
-              </label>
-              {profileError ? <p className="form-message">{profileError}</p> : null}
-              {profileMessage ? <p className="status-line">{profileMessage}</p> : null}
-              <button className="primary-button compact" type="submit" disabled={savingPseudo}>
-                {savingPseudo ? t("common:saving") : t("common:actions.save")}
-              </button>
-            </form>
-          </article>
-        ) : null}
+          <button type="button" className={rowClass("info")} onClick={() => select("info")}>
+            <span className="pf-row__icon" aria-hidden="true">
+              <FiUser />
+            </span>
+            <span className="pf-row__text">
+              <span className="pf-row__title">{t("profile:screen.myInfo")}</span>
+              <span className="pf-row__helper">{t("profile:screen.myInfoHelper")}</span>
+            </span>
+            <FiChevronRight aria-hidden="true" />
+          </button>
 
-        {activePanel === "settings" ? (
-          <article className="soft-panel profile-panel">
-            <div>
-              <p className="kicker">{t("profile:screen.settings")}</p>
-              <h1>{t("profile:settings.language.label")}</h1>
-            </div>
-            <LanguageSettings />
-          </article>
-        ) : null}
+          <button type="button" className={rowClass("settings")} onClick={() => select("settings")}>
+            <span className="pf-row__icon" aria-hidden="true">
+              <FiSettings />
+            </span>
+            <span className="pf-row__text">
+              <span className="pf-row__title">{t("profile:screen.settings")}</span>
+              <span className="pf-row__helper">{t("profile:screen.settingsHelper")}</span>
+            </span>
+            <FiChevronRight aria-hidden="true" />
+          </button>
+        </div>
 
-        {activePanel === "create-household" ? (
-          <article className="soft-panel profile-panel">
-            <div>
-              <p className="kicker">{t("web:profile.householdKicker")}</p>
-              <h1>{t("profile:householdScreen.create")}</h1>
-            </div>
-            <form className="form-stack" onSubmit={createHousehold}>
-              <label>
-                {t("profile:householdScreen.renameSheet.placeholder")}
-                <input
-                  value={householdName}
-                  onChange={(event) => setHouseholdName(event.target.value)}
-                  placeholder={t("profile:householdScreen.namePlaceholder")}
-                />
-              </label>
-              {householdError ? <p className="form-message">{householdError}</p> : null}
-              {householdMessage ? <p className="status-line">{householdMessage}</p> : null}
-              <button className="primary-button compact" type="submit" disabled={creatingHousehold}>
-                {creatingHousehold ? t("profile:householdScreen.creating") : t("profile:householdScreen.createSubmit")}
-              </button>
-            </form>
-          </article>
-        ) : null}
+        <section className="pf-detail" aria-labelledby="pf-detail-title">
+          <div className="pf-detail__head">
+            <Button variant="text" size="sm" className="pf-back" onClick={() => select(null)}>
+              <FiChevronLeft aria-hidden="true" /> {t("common:actions.back")}
+            </Button>
+            <h2 className="pf-detail__title" id="pf-detail-title">
+              {sectionTitle[active]}
+            </h2>
+          </div>
 
-        {activePanel === "join-household" ? (
-          <article className="soft-panel profile-panel">
-            <div>
-              <p className="kicker">{t("web:profile.householdKicker")}</p>
-              <h1>{t("web:profile.joinHousehold")}</h1>
+          {state.notice ? (
+            <div className="pf-notice" role="status">
+              {state.notice.title ? <strong>{state.notice.title}</strong> : null}
+              <p>{state.notice.text}</p>
             </div>
-            {myInvites.length ? (
-              <ul className="invite-list">
-                {myInvites.map((invite) => (
-                  <li key={invite.id} className="invite-row">
-                    <p>
-                      <Trans
-                        t={t}
-                        i18nKey="profile:householdScreen.invitedYou"
-                        values={{
-                          inviter: invite.invited_by_pseudo ?? t("profile:householdScreen.someone"),
-                          household: invite.household_name,
-                        }}
-                        components={{ bold: <strong /> }}
-                      />
-                    </p>
-                    <div className="invite-actions">
-                      <button
-                        className="secondary-button"
-                        type="button"
-                        disabled={respondingInviteId === invite.id}
-                        onClick={() => void declineInvite(invite)}
-                      >
-                        {t("profile:householdScreen.decline")}
-                      </button>
-                      <button
-                        className="primary-button compact"
-                        type="button"
-                        disabled={respondingInviteId === invite.id}
-                        onClick={() => void acceptInvite(invite)}
-                      >
-                        {t("profile:householdScreen.accept")}
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <form className="form-stack" onSubmit={joinHousehold}>
-              <label>
-                {t("profile:householdScreen.haveCode")}
-                <input
-                  value={joinCode}
-                  onChange={(event) => setJoinCode(event.target.value)}
-                  placeholder={t("profile:householdScreen.codePlaceholder")}
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                />
-              </label>
-              <p className="muted-line">{t("profile:householdScreen.haveCodeHelper")}</p>
-              {householdError ? <p className="form-message">{householdError}</p> : null}
-              {householdMessage ? <p className="status-line">{householdMessage}</p> : null}
-              <button className="primary-button compact" type="submit" disabled={joiningHousehold}>
-                {joiningHousehold ? t("profile:householdScreen.joining") : t("profile:householdScreen.join")}
-              </button>
-            </form>
-          </article>
-        ) : null}
+          ) : null}
+          {state.actionError && !sheet && !confirm ? <ErrorBanner message={state.actionError} onDismiss={state.clearActionError} /> : null}
 
-        {activePanel === "manage-household" ? (
-          <article className="soft-panel profile-panel">
-            <div>
-              <p className="kicker">{t("web:profile.householdKicker")}</p>
-              <h1>{t("profile:screen.household")}</h1>
-            </div>
+          {active === "household" ? (
             <HouseholdPanel
-              loading={loadingHousehold}
-              household={household}
-              members={householdMembers}
-              isOwner={isOwner}
-              inviteEmail={inviteEmail}
-              setInviteEmail={setInviteEmail}
-              onInvite={inviteMember}
-              inviting={invitingMember}
-              sentInvites={sentInvites}
-              cancelingInviteId={cancelingInviteId}
-              onCancelInvite={(id) => void cancelInvite(id)}
-              onCopyCode={(code) => void copyInviteCode(code)}
-              codeCopied={codeCopied}
-              onOpenCreate={() => setActivePanel("create-household")}
-              onOpenJoin={() => setActivePanel("join-household")}
+              state={state}
+              actions={{
+                openInvite: () => setSheet({ kind: "invite" }),
+                openRename: () => setSheet({ kind: "rename" }),
+                openMember: (member) => setSheet({ kind: "member", member }),
+                openLeave: () => setSheet({ kind: "leave" }),
+                askLeaveOrDelete,
+              }}
             />
-            {householdError ? <p className="form-message">{householdError}</p> : null}
-            {householdMessage ? <p className="status-line">{householdMessage}</p> : null}
-          </article>
-        ) : null}
-      </section>
+          ) : active === "info" ? (
+            <InfoPanel state={state} />
+          ) : (
+            <SettingsPanel state={state} onErase={askErase} onDeleteAccount={askDeleteAccount} />
+          )}
+        </section>
+      </div>
 
-      {showEraseDataModal ? (
-        <ConfirmModal
-          title={t("profile:account.erase.title")}
-          message={t("profile:account.erase.message")}
-          confirmLabel={t("profile:account.erase.confirm")}
-          cancelLabel={t("common:actions.cancel")}
-          danger
-          onConfirm={() => {
-            // Première confirmation : on passe à la confirmation finale (comme l'app).
-            setShowEraseDataModal(false);
-            setEraseDataError("");
-            setShowEraseFinalModal(true);
-          }}
-          onCancel={() => setShowEraseDataModal(false)}
-        />
-      ) : null}
-
-      {showEraseFinalModal ? (
-        <ConfirmModal
-          title={t("profile:account.erase.finalTitle")}
-          message={eraseDataError || t("profile:account.erase.finalMessage")}
-          confirmLabel={
-            erasingData
-              ? t("profile:settings.dangerZone.erasing")
-              : t("profile:account.erase.finalConfirm")
-          }
-          cancelLabel={t("common:actions.cancel")}
-          danger
-          onConfirm={() => {
-            if (!erasingData) void eraseData();
-          }}
-          onCancel={() => {
-            if (erasingData) return;
-            setShowEraseFinalModal(false);
-            setEraseDataError("");
+      {sheet?.kind === "invite" && household ? (
+        <InviteModal
+          state={state}
+          error={sheetError}
+          onClose={() => {
+            state.resetInviteForm();
+            closeSheet();
           }}
         />
       ) : null}
+      {sheet?.kind === "rename" && household ? (
+        <RenameModal state={state} error={sheetError} onClose={closeSheet} />
+      ) : null}
+      {sheet?.kind === "member" ? (
+        <MemberModal
+          member={sheet.member}
+          error={sheetError}
+          onClose={closeSheet}
+          onPromote={() => askPromote(sheet.member)}
+          onRemove={() => askRemove(sheet.member)}
+        />
+      ) : null}
+      {sheet?.kind === "leave" && household ? (
+        <LeaveModal state={state} error={sheetError} onClose={closeSheet} />
+      ) : null}
 
-      {shareOffer ? (
+      {state.shareOffer ? (
         <ConfirmModal
           title={t("profile:household.shareContent.title")}
           message={t("profile:household.shareContent.message", {
-            content: describeSoloContent(t, shareOffer.counts),
+            content: describeSoloContent(t, state.shareOffer.counts),
           })}
           confirmLabel={t("profile:household.shareContent.share")}
           cancelLabel={t("profile:household.shareContent.keep")}
-          onConfirm={() => shareOffer.resolve(true)}
-          onCancel={() => shareOffer.resolve(false)}
+          onConfirm={() => state.shareOffer?.resolve(true)}
+          onCancel={() => state.shareOffer?.resolve(false)}
         />
       ) : null}
 
-      {showDeleteAccountModal ? (
+      {confirm ? (
         <ConfirmModal
-          title={t("profile:account.delete.title")}
-          message={t("profile:account.delete.message")}
-          confirmLabel={t("common:actions.delete")}
-          cancelLabel={t("common:actions.cancel")}
+          title={confirm.title}
+          message={confirm.message}
+          confirmLabel={confirmBusy && confirm.busyLabel ? confirm.busyLabel : confirm.confirmLabel}
           danger
-          onConfirm={() => {
-            // Première confirmation : on passe à la confirmation finale (comme l'app).
-            setShowDeleteAccountModal(false);
-            setDeleteAccountError("");
-            setShowDeleteFinalModal(true);
-          }}
-          onCancel={() => setShowDeleteAccountModal(false)}
+          busy={confirmBusy}
+          error={state.actionError}
+          onConfirm={() => void runConfirm()}
+          onCancel={closeConfirm}
         />
       ) : null}
-
-      {showDeleteFinalModal ? (
-        <ConfirmModal
-          title={t("profile:account.delete.finalTitle")}
-          message={deleteAccountError || t("profile:account.delete.finalMessage")}
-          confirmLabel={
-            deletingAccount
-              ? t("profile:settings.dangerZone.deleting")
-              : t("profile:account.delete.finalConfirm")
-          }
-          cancelLabel={t("common:actions.cancel")}
-          danger
-          onConfirm={() => {
-            if (!deletingAccount) void deleteAccount();
-          }}
-          onCancel={() => {
-            if (deletingAccount) return;
-            setShowDeleteFinalModal(false);
-            setDeleteAccountError("");
-          }}
-        />
-      ) : null}
-    </section>
+    </div>
   );
 }

@@ -105,22 +105,6 @@ const en: typeof fr = {
     membersAria: "Household members",
   },
 
-  household: {
-    // TODO(contenu)
-    activeKicker: "Active household",
-    // VALIDÉ
-    copyInvite: "Copy invite",
-    inviteCopied: "Invite copied",
-  },
-
-  // TODO(contenu)
-  profile: {
-    householdKicker: "Household",
-    joinHousehold: "Join a household",
-    joinHelper: "With a code or an invite",
-    manageHelper: "Invite, view or remove someone",
-  },
-
   // TODO(contenu)
   settings: {
     languageSystem: "Browser",

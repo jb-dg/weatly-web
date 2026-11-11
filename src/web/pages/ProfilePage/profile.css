@@ -1,0 +1,607 @@
+/*
+ * Profil et foyer (lot 9). Uniquement des tokens de src/tokens.css (tests/tokens.test.mjs).
+ * Préfixe `pf-` ; le kit (`ui-`) fournit boutons, champs, puces, avatars, modales, états.
+ * Grand écran : liste à gauche, détail à droite (SplitView de l'app). Mobile : pile
+ * (liste, puis détail avec « Retour »).
+ * Texte en accent : --color-accent-strong (contraste AA sur la crème).
+ */
+
+.pf-page {
+  --pf-muted: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
+  margin-top: var(--space-xl);
+}
+
+.pf-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.pf-list,
+.pf-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.pf-list {
+  position: sticky;
+  top: var(--space-xl);
+}
+
+.pf-title {
+  margin: 0;
+  font-size: var(--text-display-sm);
+  font-weight: var(--weight-extrabold);
+}
+
+/* ---------- Cartes et lignes ---------- */
+.pf-card {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.pf-card--danger {
+  border-color: color-mix(in srgb, var(--color-danger) 35%, var(--color-border));
+}
+
+.pf-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: var(--weight-extrabold);
+}
+
+.pf-card__title svg {
+  color: var(--color-accent-strong);
+}
+
+.pf-card__title--danger,
+.pf-card__title--danger svg {
+  color: var(--color-danger-strong);
+}
+
+.pf-helper {
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+
+.pf-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.pf-hero__photo {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  cursor: pointer;
+}
+
+.pf-hero__photo .ui-avatar {
+  width: 72px;
+  height: 72px;
+  font-size: var(--text-h2);
+}
+
+.pf-hero__text {
+  min-width: 0;
+}
+
+.pf-hero__hello,
+.pf-hero__email {
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: var(--text-label);
+}
+
+.pf-hero__name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-h2);
+  font-weight: var(--weight-extrabold);
+}
+
+.pf-hero__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-md) var(--space-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--hearth-warm-black);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.pf-row:hover {
+  background: var(--color-surface-warm);
+}
+
+.pf-row.is-active {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+  color: var(--hearth-cream);
+}
+
+.pf-row__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-badge-cream);
+  color: var(--color-accent-strong);
+}
+
+.pf-row.is-active .pf-row__icon {
+  background: color-mix(in srgb, var(--hearth-cream) 18%, transparent);
+  color: var(--hearth-cream);
+}
+
+.pf-row__text {
+  display: grid;
+  min-width: 0;
+}
+
+.pf-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-extrabold);
+}
+
+.pf-row__helper {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pf-muted);
+  font-size: var(--text-label);
+}
+
+.pf-row.is-active .pf-row__helper {
+  color: color-mix(in srgb, var(--hearth-cream) 88%, transparent);
+}
+
+.pf-row__bottom {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.pf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  padding: var(--space-xxs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--tint-badge-cream);
+  color: var(--color-accent-strong);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- En-tête du détail ---------- */
+.pf-detail__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pf-detail__title {
+  margin: 0;
+  font-size: var(--text-h1);
+  font-weight: var(--weight-extrabold);
+}
+
+.pf-detail__head .pf-back {
+  display: none;
+}
+
+/* ---------- Avatars ---------- */
+.pf-stack {
+  display: flex;
+}
+
+.pf-stack .ui-avatar {
+  margin-left: calc(-1 * var(--space-xs));
+  border: 2px solid var(--color-surface);
+}
+
+.pf-stack .ui-avatar:first-child {
+  margin-left: 0;
+}
+
+.pf-stack .pf-stack__extra {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: calc(-1 * var(--space-xs));
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-alt);
+  color: var(--pf-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- Foyer ---------- */
+.pf-hh-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.pf-hh-name {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-h1);
+  font-weight: var(--weight-extrabold);
+  overflow-wrap: anywhere;
+}
+
+.pf-members-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--pf-muted);
+  font-size: var(--text-body-sm);
+}
+
+.pf-shared {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.pf-label {
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.pf-label--danger {
+  color: var(--color-danger-strong);
+}
+
+.pf-chips {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.pf-section {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.pf-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.pf-people > li + li {
+  border-top: 1px solid var(--tint-divider-on-warm);
+}
+
+.pf-person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  background: none;
+  color: var(--hearth-warm-black);
+  font: inherit;
+  text-align: left;
+}
+
+button.pf-person {
+  cursor: pointer;
+}
+
+button.pf-person:hover {
+  background: var(--color-surface-alt);
+}
+
+.pf-person__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-bold);
+}
+
+.pf-person__me {
+  color: var(--pf-muted);
+  font-weight: var(--weight-regular);
+}
+
+.pf-person__sub {
+  display: block;
+  color: var(--pf-muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-regular);
+}
+
+.pf-person--invite {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.pf-mail {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-badge-cream);
+  color: var(--color-accent-strong);
+}
+
+.pf-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  border: 1px dashed var(--tint-border-dashed);
+  border-radius: var(--radius-medium);
+  background: var(--tint-surface-cream);
+  font-size: var(--text-h1);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 6px;
+  user-select: all;
+}
+
+.pf-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--space-sm);
+}
+
+.pf-or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pf-or::before,
+.pf-or::after {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+  content: "";
+}
+
+.pf-invite-text {
+  margin: 0;
+  line-height: var(--leading-body);
+}
+
+.pf-form {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.pf-form .ui-field__control[data-code] {
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.pf-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  margin: 0;
+  color: var(--color-accent-strong);
+  font-size: var(--text-label);
+  font-weight: var(--weight-bold);
+}
+
+.pf-ok:empty {
+  display: none;
+}
+
+.pf-notice {
+  display: grid;
+  gap: var(--space-xxs);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--tint-border-dashed);
+  border-radius: var(--radius-medium);
+  background: var(--tint-surface-cream);
+  font-size: var(--text-body-sm);
+}
+
+.pf-notice strong {
+  font-weight: var(--weight-extrabold);
+}
+
+.pf-notice p {
+  margin: 0;
+}
+
+/* ---------- Mes informations ---------- */
+.pf-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.pf-photo .ui-avatar {
+  width: 72px;
+  height: 72px;
+  font-size: var(--text-h2);
+}
+
+.pf-value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- Choix du successeur ---------- */
+.pf-radios {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pf-radio {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.pf-radio:has(input:checked) {
+  border-color: var(--color-accent-strong);
+  background: var(--color-surface-warm);
+}
+
+.pf-radio:has(input:focus-visible) {
+  box-shadow: var(--shadow-focus);
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+.pf-radio input {
+  accent-color: var(--color-accent-strong);
+}
+
+.pf-action-rows {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.pf-action-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--hearth-warm-black);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pf-action-row:hover {
+  background: var(--color-surface-alt);
+}
+
+.pf-action-row--danger .pf-row__icon {
+  background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface));
+  color: var(--color-danger-strong);
+}
+
+.pf-action-row--danger .pf-row__title {
+  color: var(--color-danger-strong);
+}
+
+.pf-member-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.pf-member-head .ui-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: var(--text-h3);
+}
+
+.pf-links {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.pf-links .ui-button {
+  justify-content: flex-start;
+}
+
+/* Tablette et mobile : une seule colonne, le détail remplace la liste. */
+@media (max-width: 900px) {
+  .pf-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pf-list {
+    position: static;
+  }
+
+  .pf-split:not(.pf-split--detail) .pf-detail,
+  .pf-split--detail .pf-list {
+    display: none;
+  }
+
+  .pf-detail__head .pf-back {
+    display: inline-flex;
+  }
+
+  .pf-detail__title {
+    font-size: var(--text-h2);
+  }
+
+  .pf-code {
+    letter-spacing: 3px;
+  }
+}
+
+/* « Effacer mes données » : contour rouge, en dessous du rouge plein de « Supprimer mon compte ». */
+.pf-danger-outline {
+  border-color: var(--color-danger-strong);
+  color: var(--color-danger-strong);
+}
