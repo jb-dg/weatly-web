@@ -6,7 +6,6 @@
 
 .sl-page {
   /* Même valeur que planner.css : la feuille du planning n'est pas toujours chargée ici. */
-  --text-muted-strong: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
   margin-top: var(--space-xl);
 }
 
@@ -283,7 +282,7 @@
 .sl-toast {
   position: fixed;
   left: 50%;
-  bottom: var(--space-xl);
+  bottom: calc(var(--tabbar-offset, 0px) + var(--space-xl));
   z-index: 60;
   transform: translateX(-50%);
   max-width: calc(100% - 2 * var(--space-screen));

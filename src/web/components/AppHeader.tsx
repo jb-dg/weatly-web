@@ -1,16 +1,20 @@
-import type { ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Link, NavLink } from "react-router";
-import { useT } from "@/lib/i18n/useT";
+import { Link } from "react-router";
 import { FiBookOpen, FiCalendar, FiHome, FiShoppingCart } from "react-icons/fi";
 
-import bookIcon from "@/assets/images/book-icon.png";
+import brandMark from "@/assets/images/brand-mark.png";
+import { TabBar, type TabBarItem } from "@/components/ui";
 import { APP_NAME } from "@/lib/appConfig";
+import { useT } from "@/lib/i18n/useT";
 
-export function TopNav({ session, avatarUrl }: { session: Session; avatarUrl: string }) {
+// En-tête de l'app connectée : marque, navigation principale (TabBar du kit :
+// barre fixée en bas sous 768 px, pilule dans l'en-tête au-delà) et accès au
+// profil (photo ou initiale). La déconnexion se trouve dans Profil > Paramètres,
+// comme dans l'app.
+export function AppHeader({ session, avatarUrl }: { session: Session; avatarUrl: string }) {
   const { t } = useT();
   const initials = (session.user.email?.[0] ?? "W").toUpperCase();
-  const links: Array<{ to: string; label: string; icon: ReactNode }> = [
+  const items: TabBarItem[] = [
     { to: "/home", label: t("common:tabs.home"), icon: <FiHome /> },
     { to: "/planner", label: t("common:tabs.planner"), icon: <FiCalendar /> },
     { to: "/recipes", label: t("common:tabs.recipes"), icon: <FiBookOpen /> },
@@ -18,30 +22,17 @@ export function TopNav({ session, avatarUrl }: { session: Session; avatarUrl: st
   ];
 
   return (
-    <header className="topbar">
+    <header className="app-header">
       <Link className="brand" to="/home">
         <span className="brand-mark">
-          <img src={bookIcon} alt="" />
+          <img src={brandMark} alt="" width="30" height="30" />
         </span>
-        <span>{APP_NAME}</span>
+        <span className="brand-name">{APP_NAME}</span>
       </Link>
-      <nav className="nav-pills" aria-label={t("web:nav.mainLabel")}>
-        {links.map((link) => (
-          <NavLink
-            key={link.to}
-            to={link.to}
-            className={({ isActive }) => `nav-pill ${isActive ? "is-active" : ""}`}
-          >
-            <span className="nav-icon" aria-hidden="true">
-              {link.icon}
-            </span>
-            <span>{link.label}</span>
-          </NavLink>
-        ))}
-      </nav>
+      <TabBar className="app-header__tabs" items={items} ariaLabel={t("web:nav.mainLabel")} />
       <Link className="kitchen-chip" to="/profile" aria-label={t("home:header.openProfile")}>
         <span className="avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials}</span>
-        <span>
+        <span className="kitchen-chip__name">
           {t("web:nav.kitchen", {
             name: session.user.email?.split("@")[0] ?? t("home:header.defaultName"),
           })}

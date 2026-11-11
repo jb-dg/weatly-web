@@ -1,5 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { useLocation } from "react-router";
+
+import { publicPageFromPath } from "@/seo/publicPages";
 
 export type AuthState = (
   | { status: "unknown"; session: null }
@@ -24,14 +27,39 @@ const INITIAL: AuthState = {
 
 const AuthContext = createContext<AuthState>(INITIAL);
 
+/** Une session Supabase est enregistrée dans ce navigateur (clé `sb-<projet>-auth-token`). */
+const hasStoredSession = () => {
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      if (/^sb-.+-auth-token$/.test(window.localStorage.key(i) ?? "")) return true;
+    }
+  } catch {
+    // stockage indisponible : on charge le client, qui saura quoi faire.
+    return true;
+  }
+  return false;
+};
+
 // Session Supabase, côté navigateur seulement. Pendant le pré-rendu et
 // l'hydratation, l'état est « unknown » (même HTML des deux côtés). Le client
 // Supabase est chargé à la demande : les pages publiques n'attendent pas
-// supabase-js pour s'afficher.
+// supabase-js pour s'afficher, et un visiteur sans session enregistrée n'en
+// télécharge pas du tout (167 Ko) tant qu'il reste sur une page publique ; il est
+// chargé dès qu'il va ailleurs (connexion, app) ou s'il a une session.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(INITIAL);
+  const { pathname } = useLocation();
+  const publicPage = publicPageFromPath(pathname) !== null;
+  const needsClient = !publicPage || hasStoredSession();
 
   useEffect(() => {
+    if (!needsClient) {
+      setState((current) =>
+        current.status === "unknown" ? { ...INITIAL, status: "signedOut", session: null } : current,
+      );
+      return;
+    }
+    setState((current) => (current.status === "signedOut" ? INITIAL : current));
     let cancelled = false;
     let unsubscribe = () => {};
     let ready = false;
@@ -80,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       unsubscribe();
     };
-  }, []);
+  }, [needsClient]);
 
   // Comme AuthContext de l'app : la ligne `profiles` (pseudo) est créée à la
   // première session, quel que soit le mode de connexion (e-mail, Google).

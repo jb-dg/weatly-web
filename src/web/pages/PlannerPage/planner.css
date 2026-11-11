@@ -4,13 +4,6 @@
  * Texte en accent : --color-accent-strong (contraste AA sur la crème).
  */
 
-/* Texte secondaire : la sauge seule n'atteint que 4,3 à 4,5:1 sur les fonds chauds
-   (--color-surface-warm / -alt, --tint-badge-cream) ; on la fonce un peu (AA). */
-:root {
-  --text-muted-strong: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
-}
-
-
 .pl-page {
   display: grid;
   gap: var(--space-lg);
@@ -909,7 +902,7 @@
 .pl-toast {
   position: fixed;
   left: 50%;
-  bottom: var(--space-xl);
+  bottom: calc(var(--tabbar-offset, 0px) + var(--space-xl));
   z-index: 60;
   transform: translateX(-50%);
   max-width: calc(100% - 2 * var(--space-screen));

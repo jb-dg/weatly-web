@@ -7,7 +7,7 @@
 
 :root {
   /* La sauge seule n'atteint que 4,3 à 4,5:1 sur les fonds chauds : un peu plus sombre (AA). */
-  --rb-muted: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
+  --rb-muted: var(--text-muted-strong);
 }
 
 .rb-hint {
@@ -284,7 +284,7 @@ button.rb-row:focus-visible,
 .rb-menu {
   min-width: 0;
   position: sticky;
-  top: var(--space-xl);
+  top: var(--header-offset, var(--space-xl));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
@@ -941,7 +941,7 @@ button.rb-row:focus-visible,
 /* Barre d'enregistrement / de navigation, fixée en bas. */
 .rb-savebar {
   position: sticky;
-  bottom: 0;
+  bottom: var(--tabbar-offset, 0px);
   z-index: 5;
   display: grid;
   gap: var(--space-xs);

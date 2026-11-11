@@ -102,7 +102,7 @@ const supportEn: SupportDoc = {
       id: "devices",
       q: `Which devices is ${APP_NAME} available on?`,
       a: [
-        { p: `${APP_NAME} is an app for iPhone, iPad, and Android. The ${APP_DOMAIN} website gives you access to the same account and the same data from a browser, but with fewer features than the app.` },
+        { p: `${APP_NAME} is an app for iPhone, iPad, and Android. The ${APP_DOMAIN} website gives you access to the same account and the same data from a browser.` },
       ],
     },
     {

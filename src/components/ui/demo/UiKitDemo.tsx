@@ -3,6 +3,8 @@ import { FiBookOpen, FiCalendar, FiHome, FiShoppingCart } from "react-icons/fi";
 
 import { useT } from "@/lib/i18n/useT";
 
+import "./demo.css";
+
 import {
   Avatar,
   Button,

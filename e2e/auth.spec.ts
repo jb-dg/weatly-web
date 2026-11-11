@@ -2,6 +2,8 @@ import fs from "node:fs";
 
 import { expect, test, type Page, type Route } from "@playwright/test";
 
+import { axeViolations } from "./helpers/axe";
+
 // Authentification : connexion, inscription, mot de passe oublié, lien de
 // réinitialisation, Google, redirection ?redirect= et enchaînement avec la
 // garde d'onboarding. Aucun appel réel à Supabase : toutes les requêtes sont
@@ -469,5 +471,79 @@ test.describe("anglais", () => {
     await page.getByLabel("Password", { exact: true }).fill("abc12345");
     await page.getByRole("button", { name: "Log in", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("Incorrect email or password.");
+  });
+});
+
+test.describe("accessibilité (axe-core, WCAG 2.2 AA)", () => {
+  test("connexion : normale, avec erreurs de champ, identifiants refusés, mobile", async ({ page }) => {
+    await install(page, newBackend({ signInError: "wrong" }));
+    await page.goto("/login");
+    await expect(page.getByRole("heading", { name: "Bon retour !" })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+    await expect(page.getByText("L'email est requis.")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await fillCredentials(page);
+    await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("inscription : règles du mot de passe, « Vérifie tes mails », compte existant", async ({ page }) => {
+    await install(page, newBackend());
+    await page.goto("/login?mode=signup");
+    await expect(page.getByRole("heading", { name: "Crée ton compte" })).toBeVisible();
+    await page.getByLabel("Email").fill(EMAIL);
+    await page.getByLabel("Mot de passe", { exact: true }).fill("abcdefgh");
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByLabel("Mot de passe", { exact: true }).fill("abcdefg1");
+    await page.getByRole("button", { name: "Créer mon compte" }).click();
+    await expect(page.getByRole("heading", { name: "Vérifie tes mails" })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("mot de passe oublié, lien envoyé, nouveau mot de passe, lien expiré, anglais", async ({ page }) => {
+    await install(page, newBackend());
+    await page.goto("/login");
+    await page.getByRole("button", { name: /Mot de passe oublié/ }).click();
+    await expect(page.getByRole("heading", { name: /Mot de passe oublié/ })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByLabel("Email").fill(EMAIL);
+    await page.getByRole("button", { name: "Recevoir le lien" }).click();
+    await expect(page.getByRole("heading", { name: "Lien envoyé" })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    const session = makeSession();
+    await page.goto(
+      `/auth/callback#access_token=${session.access_token}&refresh_token=${session.refresh_token}&expires_in=3600&token_type=bearer&type=recovery`,
+    );
+    await expect(page.getByRole("heading", { name: "Nouveau mot de passe" })).toBeVisible();
+    await page.getByLabel("Nouveau mot de passe").fill("abcdefgh");
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("lien expiré (message d'erreur) sans violation", async ({ page }) => {
+    await install(page, newBackend());
+    await page.goto("/auth/callback#error=access_denied&error_code=otp_expired&error_description=expired");
+    await expect(page.getByRole("alert")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+});
+
+test.describe("accessibilité en anglais", () => {
+  test.use({ locale: "en-US" });
+  test("connexion et inscription", async ({ page }) => {
+    await install(page, newBackend());
+    await page.goto("/login");
+    await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.goto("/login?mode=signup");
+    await expect(page.getByLabel("Email")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
   });
 });

@@ -697,9 +697,7 @@ test.describe("mise en page", () => {
 
 test.describe("accessibilité (axe-core)", () => {
   const scan = async (page: Page) => {
-    // Haut de page : la barre du haut est collante, et son libellé actif en accent (#BC6C25,
-    // 3,95:1) passe sous la barre sur les cartes blanches dès que la page défile. Constat
-    // de la barre (lot 10, même point de design que le bouton principal), pas des courses.
+    // Haut de page (l'en-tête est fixe : la page défilée passerait sous lui).
     await page.evaluate(() => window.scrollTo(0, 0));
     // Laisse finir les animations d'ouverture des modales (couleurs en transition).
     await page.waitForTimeout(600);
@@ -707,16 +705,10 @@ test.describe("accessibilité (axe-core)", () => {
     return page.evaluate(async () => {
       // @ts-expect-error injecté par addScriptTag
       const result = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag22aa"] });
-      type Node = { target: string[] };
-      type Violation = { id: string; nodes: Node[] };
-      // Point de design déjà ouvert (docs/audit-design-ux.md §6, décision commune avec
-      // l'app) : texte blanc sur l'accent #BC6C25 = 3,74:1 pour les boutons principaux.
-      // Seul ce cas est écarté ; tout autre contraste reste une erreur.
-      const isPrimaryButton = (node: Node) => !!document.querySelector(node.target.join(" "))?.closest(".ui-button--primary");
-      return (result.violations as Violation[])
-        .map((v) => ({ ...v, nodes: v.id === "color-contrast" ? v.nodes.filter((n) => !isPrimaryButton(n)) : v.nodes }))
-        .filter((v) => v.nodes.length)
-        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+      // Aucune exception : le libellé du bouton principal est en « grand texte » (19 px gras).
+      return result.violations.map(
+        (v: { id: string; nodes: { target: unknown[] }[] }) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+      );
     });
   };
 

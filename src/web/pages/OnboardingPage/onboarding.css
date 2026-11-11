@@ -138,7 +138,7 @@
 }
 
 .onb-later:hover {
-  color: var(--hearth-accent);
+  color: var(--color-accent-strong);
 }
 
 .onb-hint,
@@ -159,7 +159,7 @@
 }
 
 .onb-field > label {
-  color: var(--hearth-clay);
+  color: var(--hearth-sage);
   font-size: var(--text-caption);
   font-weight: var(--weight-extrabold);
   letter-spacing: 1.2px;
@@ -372,7 +372,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  color: var(--hearth-clay);
+  color: var(--hearth-sage);
   font-size: var(--text-caption);
   font-weight: var(--weight-extrabold);
   letter-spacing: 1.2px;

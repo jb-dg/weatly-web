@@ -33,6 +33,9 @@
   --color-accent-strong: #8b4513; /* « tranche » du bouton principal */
   --color-danger-strong: #8f3434; /* « tranche » du bouton danger */
   --color-note: #fefae0; /* ruban « note » */
+  /* Texte atténué lisible sur les fonds teintés (surface-alt, cartes claires) : le sauge
+     seul y tombe à ~4,4:1 ; ce mélange dépasse 4,5:1 partout. */
+  --text-muted-strong: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
 
   /* ---- Alias historiques utilisés par styles.css (valeurs inchangées) ---- */
   --hearth-border: color-mix(in srgb, var(--hearth-clay) 24%, transparent);
@@ -60,6 +63,9 @@
   --text-display-sm: 36px;
   --text-display-md: 44px;
   --text-display-lg: 56px;
+  /* Extension web : libellé du bouton principal (blanc sur #BC6C25 = 3,74:1). En 19 px gras
+     (≥ 18,66 px gras = « grand texte » WCAG), le seuil AA est de 3:1 au lieu de 4,5:1. */
+  --text-button-lg: 19px;
 
   --leading-caption: 16px;
   --leading-label: 18px;
@@ -121,4 +127,9 @@
 
   /* ---- Contrôles ---- */
   --control-height: 48px;
+
+  /* ---- Mise en page de l'app connectée (extension web) ---- */
+  --header-height: 98px; /* en-tête flottant ≥ 768 px : 2 × 28 + logo 42 */
+  --header-height-compact: 63px; /* bandeau mobile : 2 × 12 + logo 38 + bordure */
+  --tabbar-height: 66px; /* barre d'onglets mobile : bordure 1 + 2 × 8 + onglet 49 (icône 22 + libellé 16 + écart 4 + marges) */
 }

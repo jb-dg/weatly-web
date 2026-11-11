@@ -92,3 +92,20 @@ Recommandation : reproduire la logique de l'app (onglets en bas sous 768 px, bar
 2. Écrire 8 à 10 composants web de base (bouton, champ, puce, segmenté, modale accessible, état vide, bannière d'erreur, indicateur d'enregistrement, avatar, barre d'onglets) avant de réécrire les écrans.
 3. Demander à l'agent `marketing` la liste des textes du web à remplacer par les clés des locales, et les textes manquants (pages publiques EN).
 4. Faire une passe visuelle navigateur (bureau / tablette / mobile) une fois le lot 1 livré, pour confirmer les points marqués S.
+
+## 9. Lot 10 : état final (responsive, accessibilité), 2026-11-11
+
+*Ajouté par `web-dev`. Mesuré en navigateur réel (Chromium) avec axe-core (WCAG 2.2 A + AA), sur toutes les pages publiques et privées, aux largeurs 375, 768, 1023 et 1440 px (`e2e/finitions.spec.ts`, `e2e/public-pages.spec.ts`, `e2e/auth.spec.ts`, `e2e/onboarding.spec.ts`, plus les parcours de modales des lots 6 à 9).*
+
+**Décision 3 (mobile web) appliquée** : la `TabBar` du kit est branchée dans `src/web/components/AppHeader.tsx` (qui remplace `TopNav`). Sous 768 px : bandeau étroit (marque + photo de profil) et barre d'onglets opaque fixée en bas (4 onglets, cibles ≥ 44 px, zone de sécurité iOS) ; à partir de 768 px : pilule de navigation dans l'en-tête. Le profil reste accessible par la pastille (photo ou initiale) ; la déconnexion est dans Profil > Paramètres (comme avant et comme dans l'app). Tablette 768–1023 : la marque se réduit au logo et la pastille de profil à la photo (noms lus par les lecteurs d'écran). Le contenu, les messages (toasts) et les barres collantes réservent la hauteur de la barre (`--tabbar-offset`, `--header-offset`).
+
+**Contraste (décision 4)**
+- Couleur de marque `#BC6C25` **inchangée** pour les fonds de boutons (décision de l'utilisateur, parité avec l'app).
+- Textes d'accent sur fond clair : `--color-accent-strong` (`#8B4513`, ≥ 6:1) partout (liens, « Se connecter », lien actif de la barre, messages, étiquettes). Argile (2,38:1) retirée des **textes** (sauge à la place) ; elle reste pour les éléments décoratifs.
+- Texte atténué sur fonds teintés : jeton `--text-muted-strong` (promu dans `tokens.css`, ~4,5:1 minimum).
+- **Bouton principal (blanc sur `#BC6C25` = 3,74:1 à 3,95:1 selon le fond)** : aucun changement de couleur. Le libellé est en **19 px gras** (`--text-button-lg`, ≥ 18,66 px gras = « grand texte » WCAG 1.4.3), seuil de 3:1 : conforme AA. Il n'y a plus **aucune exception** dans les tests (les filtres de contraste des lots 7 à 9 sont supprimés ; `e2e/helpers/axe.ts` ne tolère rien). **Écart de design à valider** : le libellé des boutons principaux passe de 16 px à 19 px (app : 16 px), y compris pour les petits boutons principaux (hauteur 40 px au lieu de 36). Si le design préfère 16 px, il faut alors soit un fond plus foncé pour ce bouton (hors décision actuelle), soit accepter l'échec AA : l'une ou l'autre se règle en un seul endroit (`--text-button-lg` dans `src/tokens.css`).
+- Les boutons peuvent désormais passer à la ligne (plus de `nowrap`) : un libellé long ne déborde plus de sa carte sur mobile.
+
+**Autres corrections** : titre `h1` de la landing de nouveau visible sous 1020 px (il était masqué, la page n'avait plus de titre visible sur mobile et tablette) ; page de connexion et landing coupées horizontalement (les halos décoratifs faisaient défiler la page de 541 px sur un écran de 375 px) ; pastilles décoratives « S J M » stylées (initiales nues auparavant) ; focus clavier visible global ; `prefers-reduced-motion` (défilement animé et animations d'entrée) ; bandeau d'en-tête opaque pour que la page qui défile ne traverse pas la marque ni les onglets.
+
+**Points laissés ouverts** : contraste de texte non mesurable par axe sur des images (couvertures de recettes : aucune légende en surimpression aujourd'hui) ; lecteurs d'écran réels (VoiceOver, NVDA) non essayés, seulement axe-core et les rôles ARIA ; Safari et Firefox non essayés (Chromium seulement).

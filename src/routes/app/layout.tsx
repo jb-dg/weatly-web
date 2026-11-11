@@ -7,7 +7,7 @@ import { useOnboardingGate } from "@/lib/auth/useOnboardingGate";
 import { onboardingPath } from "@/lib/onboarding";
 import { Footer } from "@/web/components/Footer";
 import { LoadingScreen } from "@/web/components/LoadingScreen";
-import { TopNav } from "@/web/components/TopNav";
+import { AppHeader } from "@/web/components/AppHeader";
 import { AVATAR_CHANGED_EVENT } from "@/lib/profileActions";
 import { fetchProfileAvatar } from "@/web/utils/profile";
 
@@ -67,9 +67,9 @@ export default function PrivateLayout() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell app-shell--tabs">
       <div className="grain-overlay" />
-      <TopNav session={auth.session} avatarUrl={avatarUrl} />
+      <AppHeader session={auth.session} avatarUrl={avatarUrl} />
       <main className="app-main">
         <Outlet />
       </main>

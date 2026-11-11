@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, type MetaFunction } from "react-router"
 import { useT } from "@/lib/i18n/useT";
 import { FiBookOpen, FiRefreshCw, FiShoppingCart, FiUsers } from "react-icons/fi";
 
-import bookIcon from "@/assets/images/book-icon.png";
+import brandMark from "@/assets/images/brand-mark.png";
 import { APP_NAME } from "@/lib/appConfig";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { publicPageMeta } from "@/seo/meta";
@@ -44,7 +44,7 @@ export default function LandingRoute() {
       <header className="auth-topbar">
         <div className="brand large">
           <span className="brand-mark">
-            <img src={bookIcon} alt="" />
+            <img src={brandMark} alt="" width="30" height="30" />
           </span>
           <span>{APP_NAME}</span>
         </div>
@@ -64,10 +64,10 @@ export default function LandingRoute() {
             <p>{t("web:landing.intro")}</p>
           </div>
           <div className="household-strip" aria-label={t("web:landing.householdStripLabel")}>
-            <div className="avatar-stack" aria-hidden="true">
-              <span>S</span>
-              <span>J</span>
-              <span>M</span>
+            <div className="avatar-stack avatar-stack--decor" aria-hidden="true">
+              <span className="member-avatar">S</span>
+              <span className="member-avatar">J</span>
+              <span className="member-avatar">M</span>
             </div>
             <p>{t("web:landing.householdStrip")}</p>
           </div>

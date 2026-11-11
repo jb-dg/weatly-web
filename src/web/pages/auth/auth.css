@@ -24,7 +24,7 @@
 }
 
 .auth-heading__script {
-  color: var(--hearth-accent);
+  color: var(--color-accent-strong);
   font-size: var(--text-h2);
 }
 
@@ -221,6 +221,10 @@
   border: 1px solid var(--hearth-border);
   border-radius: var(--radius-large);
   background: var(--color-surface-alt);
+}
+
+.auth-mail__help .auth-heading__text {
+  color: var(--text-muted-strong);
 }
 
 .auth-mail__help-title {

@@ -195,3 +195,20 @@ La liste de courses web est maintenant en temps réel (abonnement à `shopping_l
 - Écart à signaler : `profile:householdScreen.intro` dit « en temps réel » pour le planning, les recettes et les courses ; sur le web (comme dans l'app) seuls le planning et les courses sont en temps réel. À reformuler pour les deux si marketing le souhaite.
 - Écart à signaler : si le renouvellement de la session échoue parce qu'elle est expirée, supabase-js met fin à la session et le web renvoie aussitôt à la connexion : `auth:errors.deleteSessionExpired` (« Ta session a expiré. Reconnecte-toi… ») n'a pas le temps d'être lu. Le message hors ligne (`auth:errors.deleteOffline`) s'affiche bien dans la seconde confirmation.
 - Pas de texte pour le bouton « Retour » de la vue détail sur mobile : réutilise `common:actions.back`.
+
+## 17. Lot 10 : FAQ mise à jour (à valider par marketing)
+*Ajouté par `web-dev` (lot 10).* Le web a atteint la parité fonctionnelle avec l'app (lots 5 à 9). Modification faite dans `src/content/support.fr.ts` et `support.en.ts` (réponse « Sur quels appareils… »), **suppression d'une proposition, aucun mot ajouté** :
+
+| Langue | Avant | Après |
+|---|---|---|
+| FR | « …depuis un navigateur, mais avec moins de fonctions que l'app. » | « …depuis un navigateur. » |
+| EN | « …from a browser, but with fewer features than the app. » | « …from a browser. » |
+
+**Autres phrases de la FAQ vérifiées contre le web** (aucune modifiée, à trancher par marketing) :
+- Vrai sur le web comme dans l'app : foyer (créer, rejoindre par code, invitations reçues, choix « garder pour moi / ajouter au foyer »), invitation (code ou e-mail enregistré, **aucun e-mail envoyé**, admin seulement), sources d'import (Lien web, Copier-coller, Manuel, photos non importées, « Lien source »), courses (3 façons de remplir, additions de quantités, 6 rayons, temps réel, « Vider les articles cochés »), suppression des données et du compte (zone sensible, double confirmation, photos de recettes non supprimées), gratuité, livres (privé / partagé, déplacer, supprimer un livre garde ses recettes), planning (déjeuner / dîner, note ou recette, vues Jour / Semaine, enregistrement automatique, foyer en direct, « Ajouter au planning »), quitter le foyer, connexion Google (Apple masqué sur le web par défaut).
+- **Libellés qui diffèrent sur le web** (la FAQ décrit l'app mobile) : (1) « touche le bouton **+** (« Ajouter une recette »)» : sur le web le bouton s'appelle « Nouvelle recette » ; (2) « crée-en un avec **Nouveau livre** » : sur le web la liste des livres propose « Créer un livre » (clé `recipes:splitView.createBook`, vue tablette de l'app) ; (3) « Dans l'app, ouvre l'onglet **Profil** » : sur le web il n'y a pas d'onglet Profil, on y va par la pastille (photo) en haut à droite ; (4) langue : « **Téléphone** » (l'app) devient « Navigateur » sur le web (texte provisoire de `web:settings.languageSystem`, §9) ; (5) « Si ton téléphone n'est ni en français ni en anglais, l'app s'affiche en anglais » : vrai aussi pour le navigateur.
+- **Phrase fausse pour un compte créé sur le web** : « Ouvre le lien **sur le téléphone où l'app est installée** : il rouvre l'app » (réponse sur l'e-mail de confirmation). Sur le web, le lien ramène sur le site (`/auth/callback`). Déjà signalé aux §10 (modèles d'e-mails). À reformuler : par exemple « ouvre le lien sur l'appareil où tu as créé ton compte ».
+- La date de publication de l'Aide reste `[À COMPLÉTER]` (§8).
+
+## 18. Lot 10 : aucun texte nouveau
+La barre d'onglets réutilise `common:tabs.*`, `web:nav.mainLabel` et `home:header.openProfile` ; aucune clé ajoutée aux locales. Le libellé du logo (« Weatly », texte masqué visuellement sur tablette) vient de `APP_NAME`.

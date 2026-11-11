@@ -28,7 +28,7 @@
 
 .pf-list {
   position: sticky;
-  top: var(--space-xl);
+  top: var(--header-offset, var(--space-xl));
 }
 
 .pf-title {

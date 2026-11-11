@@ -1,4 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { expect, test } from "@playwright/test";
+
+import { axeViolations } from "./helpers/axe";
 
 // Pages publiques pré-rendues : lisibles sans JavaScript, dans la bonne langue,
 // avec leurs balises SEO.
@@ -124,5 +129,54 @@ test.describe("avec JavaScript", () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("h1")).toContainText("Le planning de repas");
+  });
+});
+
+// Accessibilité (WCAG 2.2 AA, axe-core en navigateur réel) et responsive des pages publiques.
+test.describe("accessibilité et responsive des pages publiques", () => {
+  const paths = ["/", "/en", "/privacy", "/en/privacy", "/support", "/en/support", "/nimporte-quoi"];
+  const sizes = [
+    { name: "mobile 375", width: 375, height: 812 },
+    { name: "tablette 768", width: 768, height: 1024 },
+    { name: "bureau 1440", width: 1440, height: 900 },
+  ];
+  for (const size of sizes) {
+    for (const path of paths) {
+      test(`${path} (${size.name}) : axe-core sans violation, pas de défilement horizontal`, async ({ page }) => {
+        await page.setViewportSize({ width: size.width, height: size.height });
+        await page.goto(path);
+        await expect(page.locator("h1, h2").first()).toBeVisible();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+        expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+  }
+});
+
+// Rien de développement dans le build de production (dist/client) : la page de
+// démonstration du kit (/__ui) n'existe que sous `npm run dev`.
+test.describe("build de production", () => {
+  test("/__ui n'est pas servie : page introuvable", async ({ page }) => {
+    await page.goto("/__ui");
+    await expect(page.getByRole("heading", { name: /Page introuvable|Page not found/ })).toBeVisible();
+    await expect(page.locator(".ui-demo")).toHaveCount(0);
+  });
+
+  test("dist/client ne contient ni la démo du kit, ni carte de sources, ni /__ui dans le sitemap", async ({ request }) => {
+    const root = path.resolve("dist/client");
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(dir).flatMap((name) => {
+        const file = path.join(dir, name);
+        return fs.statSync(file).isDirectory() ? walk(file) : [file];
+      });
+    const files = walk(root);
+    expect(files.filter((file) => file.endsWith(".map"))).toEqual([]);
+    for (const file of files.filter((f) => /\.(js|css|html|xml|txt)$/.test(f))) {
+      const text = fs.readFileSync(file, "utf8");
+      expect(text, file).not.toMatch(/ui-demo|UiKitDemo|routes\/dev\/ui-kit/);
+    }
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).not.toContain("__ui");
   });
 });

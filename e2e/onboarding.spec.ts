@@ -1,5 +1,6 @@
 import fs from "node:fs";
 
+import { axeViolations } from "./helpers/axe";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 // Onboarding : garde d'authentification, parcours en 4 étapes, écriture unique de
@@ -297,5 +298,39 @@ test.describe("mise en page", () => {
     const title = await page.getByRole("heading", { name: /Comment on t.appelle/ }).boundingBox();
     const field = await page.getByLabel("Pseudo").boundingBox();
     expect(title!.x + title!.width).toBeLessThanOrEqual(field!.x);
+  });
+});
+
+test.describe("accessibilité (axe-core, WCAG 2.2 AA)", () => {
+  test("les quatre étapes (pseudo, photo, foyer, invitation), bureau et mobile", async ({ page }) => {
+    await install(page, newBackend());
+    await page.goto("/onboarding");
+    await expect(page.getByText("Étape 1 sur 4")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await expect(page.getByText("Étape 2 sur 4")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "Passer cette étape" }).click();
+    await expect(page.getByText("Étape 3 sur 4")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.getByPlaceholder(/^Nom du foyer/).fill("Famille Durand");
+    await page.getByRole("button", { name: "Créer le foyer" }).click();
+    await expect(page.getByText("Étape 4 sur 4")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("pseudo déjà pris (message d'erreur) sans violation", async ({ page }) => {
+    await install(page, newBackend({ takenPseudos: ["lucie"] }));
+    await page.goto("/onboarding");
+    await page.getByLabel("Pseudo").fill("lucie");
+    await expect(page.getByText("Ce pseudo est déjà pris.")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
   });
 });

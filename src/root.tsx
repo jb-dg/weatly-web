@@ -14,7 +14,7 @@ import {
 import { I18nextProvider } from "react-i18next";
 import { useT } from "@/lib/i18n/useT";
 
-import faviconUrl from "@/assets/images/favicon.png";
+import faviconUrl from "@/assets/images/brand-mark.png";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import i18n from "@/lib/i18n";
 import { usePrivateLanguage, useApplyLanguagePreference } from "@/lib/i18n/usePrivateLanguage";
@@ -30,11 +30,15 @@ export const links: LinksFunction = () => [
   { rel: "icon", type: "image/png", href: faviconUrl },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Inter:wght@300;400;500;600;700;800;900&display=swap",
-  },
 ];
+
+// Polices Hearth (Inter pour l'interface, Covered By Your Grace pour l'accent
+// manuscrit) : feuille Google Fonts chargée SANS bloquer le premier rendu
+// (media="print" puis "all" au chargement ; <noscript> pour les navigateurs sans
+// JavaScript), avec font-display: swap. Seules les graisses utilisées (400 à 800).
+const FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Inter:wght@400;500;600;700;800&display=swap";
+const SHOW_FONTS = `(function(){var l=document.getElementById("weatly-fonts");if(!l)return;function f(){l.media="all"}if(l.sheet){f()}else{l.addEventListener("load",f)}})();`;
 
 // Par défaut (pages privées, repli SPA, 404) : pas d'indexation. Les pages
 // publiques remplacent ces balises par les leurs.
@@ -61,6 +65,11 @@ export function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: HIDE_LANDING_WHEN_SIGNED_IN }} />
         <Meta />
         <Links />
+        <link id="weatly-fonts" rel="stylesheet" href={FONTS_HREF} media="print" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: SHOW_FONTS }} />
+        <noscript>
+          <link rel="stylesheet" href={FONTS_HREF} />
+        </noscript>
       </head>
       <body>
         {children}

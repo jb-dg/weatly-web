@@ -3,12 +3,6 @@
  * Uniquement des tokens de src/tokens.css (tests/tokens.test.mjs). Préfixe `hm-`.
  */
 
-/* Texte secondaire : la sauge seule n'atteint que 4,3 à 4,5:1 sur les fonds chauds
-   (--color-surface-warm / -alt, --tint-badge-cream) ; on la fonce un peu (AA). */
-:root {
-  --text-muted-strong: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
-}
-
 .hm-grid {
   display: grid;
   gap: var(--space-lg);

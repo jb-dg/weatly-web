@@ -89,15 +89,15 @@
   justify-content: center;
   gap: var(--space-xs);
   min-height: var(--control-height);
-  padding: 0 var(--space-card);
+  padding: var(--space-xs) var(--space-card);
   border: 2px solid transparent;
   border-radius: var(--radius-medium);
   font-family: inherit;
   font-size: var(--text-body);
   font-weight: var(--weight-bold);
-  line-height: 1;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
   cursor: pointer;
   transition:
     transform 0.18s ease,
@@ -108,15 +108,25 @@
 
 .ui-button--sm {
   min-height: 36px;
-  padding: 0 var(--space-md);
+  padding: var(--space-xxs) var(--space-md);
   font-size: var(--text-body-sm);
 }
 
+/* Libellé en « grand texte » WCAG (19 px gras) : la couleur de marque (#BC6C25)
+   reste inchangée pour le fond, et le contraste du blanc dessus (3,74:1) suffit
+   à partir de 3:1 pour du grand texte. Voir docs/audit-design-ux.md §6. */
 .ui-button--primary {
   border-color: var(--hearth-accent);
   background: var(--hearth-accent);
   color: var(--color-surface);
   box-shadow: var(--shadow-press-accent);
+  font-size: var(--text-button-lg);
+  font-weight: var(--weight-bold);
+}
+
+.ui-button--primary.ui-button--sm {
+  min-height: 40px;
+  font-size: var(--text-button-lg);
 }
 
 .ui-button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
@@ -688,8 +698,9 @@ button.ui-chip:hover:not(:disabled) {
     left: 0;
     padding: var(--space-xs) var(--space-xs) max(var(--space-xs), env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--hearth-cream) 92%, transparent);
-    backdrop-filter: blur(18px);
+    /* Opaque : un fond translucide laisserait passer les cartes foncées qui
+       défilent dessous et ferait chuter le contraste des libellés. */
+    background: var(--hearth-cream);
   }
 
   .ui-tabbar__item {
@@ -751,30 +762,4 @@ button.ui-chip:hover:not(:disabled) {
   .ui-button {
     transform: none !important;
   }
-}
-
-/* ---------- Page de démonstration (dev) ---------- */
-.ui-demo {
-  display: grid;
-  gap: var(--space-xl);
-  width: min(960px, calc(100% - var(--space-5xl)));
-  margin: 0 auto;
-  padding: var(--space-4xl) 0 120px;
-}
-
-.ui-demo__h1 {
-  margin: 0;
-  font-size: var(--text-h1);
-}
-
-.ui-demo__title {
-  margin: 0 0 var(--space-sm);
-  font-size: var(--text-h3);
-}
-
-.ui-demo__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-md);
 }

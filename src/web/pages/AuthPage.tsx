@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Trans } from "react-i18next";
 import { FiArrowLeft, FiKey, FiLock } from "react-icons/fi";
 
-import bookIcon from "@/assets/images/book-icon.png";
+import brandMark from "@/assets/images/brand-mark.png";
 import { Button, ErrorBanner, TextField } from "@/components/ui";
 import { APP_NAME } from "@/lib/appConfig";
 import { createAuthActions, type OAuthProvider } from "@/lib/auth/actions";
@@ -364,7 +364,7 @@ export function AuthPage({
       <header className="auth-topbar">
         <div className="brand large">
           <span className="brand-mark">
-            <img src={bookIcon} alt="" />
+            <img src={brandMark} alt="" width="30" height="30" />
           </span>
           <span>{APP_NAME}</span>
         </div>
@@ -384,10 +384,10 @@ export function AuthPage({
             <p>{t("web:auth.heroText")}</p>
           </div>
           <div className="household-strip" aria-label={t("web:landing.householdStripLabel")}>
-            <div className="avatar-stack" aria-hidden="true">
-              <span>S</span>
-              <span>J</span>
-              <span>M</span>
+            <div className="avatar-stack avatar-stack--decor" aria-hidden="true">
+              <span className="member-avatar">S</span>
+              <span className="member-avatar">J</span>
+              <span className="member-avatar">M</span>
             </div>
             <p>{t("web:landing.householdStrip")}</p>
           </div>

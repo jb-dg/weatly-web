@@ -1,0 +1,25 @@
+/* ---------- Page de démonstration (dev) ---------- */
+.ui-demo {
+  display: grid;
+  gap: var(--space-xl);
+  width: min(960px, calc(100% - var(--space-5xl)));
+  margin: 0 auto;
+  padding: var(--space-4xl) 0 120px;
+}
+
+.ui-demo__h1 {
+  margin: 0;
+  font-size: var(--text-h1);
+}
+
+.ui-demo__title {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-h3);
+}
+
+.ui-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
