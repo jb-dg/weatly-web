@@ -7,6 +7,14 @@ import type { BrowserContext, Route, WebSocketRoute } from "@playwright/test";
  *
  * - REST (PostgREST) : tables en mémoire, filtres `eq.` / `in.(…)`, `select`,
  *   `limit`, insertion, mise à jour, `HEAD` avec `count=exact`, RPC vides.
+ * - Recettes et livres (lot 7) : `recipes` et `recipe_books` se comportent comme
+ *   PostgREST pour l'insertion / la mise à jour / la suppression avec
+ *   `Prefer: return=representation` (et `.single()`), le tri `order=`, la
+ *   suppression d'un livre qui remet `recipes.book_id` à null (ON DELETE SET
+ *   NULL) et des colonnes « absentes » (`missingColumns` → 42703). Stockage :
+ *   l'envoi d'une photo (`/storage/v1/object/media/…`) est journalisé dans
+ *   `uploads` et l'URL publique répond par une image. Edge function
+ *   `recipe-html` : réponse pilotée par `recipeHtml`.
  * - Realtime : protocole Phoenix v1 de supabase-js (`phx_join`, `heartbeat`,
  *   événements `postgres_changes`) ; toute écriture sur `weekly_menus` est
  *   diffusée aux sockets abonnés, comme le ferait la base.
@@ -55,6 +63,12 @@ export const fakeSession = (userId: string, email = "test@example.test") => {
 
 export const storageKey = `sb-${projectRef}-auth-token`;
 
+// JPEG 1×1 (servi pour toute URL publique du stockage).
+const TINY_JPEG = Buffer.from(
+  "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+  "base64",
+);
+
 type Gate = { release: () => void; applied: Promise<void> };
 type InternalGate = Gate & { released: Promise<void>; applyDone: () => void };
 
@@ -65,6 +79,7 @@ export class FakeBackend {
     recipes: [],
     shopping_list_items: [],
     profiles: [],
+    recipe_books: [],
   };
   /** Journal des requêtes REST : `METHOD table`. */
   log: Array<{ method: string; table: string; query: string; body?: any; user: string }> = [];
@@ -77,6 +92,18 @@ export class FakeBackend {
   /** Les prochaines écritures de `weekly_menus` échouent (500), `n` fois. */
   failWeekWrites = 0;
   private holds: InternalGate[] = [];
+
+  /** Colonnes « absentes » de la base (migration pas encore passée) : 42703 si une requête les cite. */
+  missingColumns: Record<string, string[]> = {};
+  /** Photos envoyées dans le stockage (chemin, type, octets). */
+  uploads: Array<{ path: string; contentType: string; bytes: number }> = [];
+  /** Le prochain envoi de photo échoue (500) ; `"bucket"` : bucket introuvable. */
+  failNextUpload: false | true | "bucket" = false;
+  /** Réponse de l'edge function `recipe-html` : le HTML d'une page, ou null pour une erreur. */
+  recipeHtml: ((url: string) => string | null) | null = null;
+  /** URLs envoyées à `recipe-html`. */
+  recipeHtmlCalls: string[] = [];
+  private clock = Date.parse("2026-10-20T10:00:00Z");
 
   addMember(userId: string, householdId: string, pseudo?: string) {
     this.tables.household_members.push({ user_id: userId, household_id: householdId });
@@ -225,6 +252,10 @@ export class FakeBackend {
       }
     }
 
+    if (table === "recipes" || table === "recipe_books") {
+      return this.handleCookbookTable(route, table, method, url, body);
+    }
+
     if (method === "GET" || method === "HEAD") {
       const rows = this.filterRows(table, url.searchParams);
       if (method === "HEAD") {
@@ -263,6 +294,84 @@ export class FakeBackend {
     if (method === "POST" || method === "PATCH") {
       return route.fulfill({ status: 201, body: "" });
     }
+    return route.fulfill({ json: [] });
+  }
+
+  private nextTimestamp() {
+    this.clock += 1000;
+    return new Date(this.clock).toISOString();
+  }
+
+  /** `recipes` et `recipe_books` : PostgREST simplifié (voir l'en-tête du fichier). */
+  private async handleCookbookTable(route: Route, table: string, method: string, url: URL, body: any) {
+    const request = route.request();
+    const headers = request.headers();
+    const wantsObject = (headers["accept"] ?? "").includes("vnd.pgrst.object+json");
+    const wantsRepresentation = (headers["prefer"] ?? "").includes("return=representation");
+    const missing = this.missingColumns[table] ?? [];
+    const select = url.searchParams.get("select");
+    const cited = [
+      ...(select && select !== "*" ? select.split(",").map((column) => column.trim()) : []),
+      ...(body && !Array.isArray(body) ? Object.keys(body) : Array.isArray(body) ? Object.keys(body[0] ?? {}) : []),
+    ];
+    if (cited.some((column) => missing.includes(column))) {
+      return route.fulfill({ status: 400, json: { code: "42703", message: "column does not exist" } });
+    }
+
+    const respond = (rows: Row[], status: number) => {
+      const projected = this.project(rows, select);
+      if (wantsObject) {
+        if (projected.length !== 1) {
+          return route.fulfill({ status: 406, json: { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned" } });
+        }
+        return route.fulfill({ status, json: projected[0] });
+      }
+      return route.fulfill({ status, json: projected });
+    };
+
+    if (method === "GET" || method === "HEAD") {
+      let rows = [...this.filterRows(table, url.searchParams)];
+      const order = url.searchParams.get("order");
+      if (order) {
+        const [column, direction] = order.split(".");
+        rows.sort((a, b) => String(a[column] ?? "").localeCompare(String(b[column] ?? "")));
+        if (direction === "desc") rows.reverse();
+      }
+      if (method === "HEAD") return route.fulfill({ status: 200 });
+      return respond(rows, 200);
+    }
+
+    if (method === "POST") {
+      const created = (Array.isArray(body) ? body : [body]).map((entry) => {
+        const row: Row =
+          table === "recipes"
+            ? { is_favorite: false, book_id: null, image_urls: [], cover_image_url: null, ...entry }
+            : { emoji: null, household_id: null, ...entry };
+        row.id = row.id ?? `${table}-${this.nextId++}`;
+        row.created_at = row.created_at ?? this.nextTimestamp();
+        this.tables[table].push(row);
+        return row;
+      });
+      return wantsRepresentation ? respond(created, 201) : route.fulfill({ status: 201, body: "" });
+    }
+
+    if (method === "PATCH") {
+      const rows = this.filterRows(table, url.searchParams);
+      for (const row of rows) Object.assign(row, body);
+      return wantsRepresentation ? respond(rows, 200) : route.fulfill({ status: 204, body: "" });
+    }
+
+    if (method === "DELETE") {
+      const rows = this.filterRows(table, url.searchParams);
+      const ids = new Set(rows.map((row) => row.id));
+      this.tables[table] = this.tables[table].filter((row) => !ids.has(row.id));
+      // ON DELETE SET NULL : les recettes d'un livre supprimé reviennent au livre du foyer.
+      if (table === "recipe_books") {
+        for (const recipe of this.tables.recipes) if (ids.has(recipe.book_id)) recipe.book_id = null;
+      }
+      return route.fulfill({ status: 204, body: "" });
+    }
+
     return route.fulfill({ json: [] });
   }
 
@@ -312,11 +421,60 @@ export class FakeBackend {
     });
   }
 
+  // ---- Stockage et edge function ----
+
+  private async handleStorage(route: Route) {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204 });
+    // Photo déjà envoyée : l'URL publique répond par une image (JPEG 1×1).
+    if (url.pathname.includes("/object/public/")) {
+      return route.fulfill({ status: 200, contentType: "image/jpeg", body: TINY_JPEG });
+    }
+    if (request.method() === "POST" || request.method() === "PUT") {
+      if (this.failNextUpload) {
+        const bucket = this.failNextUpload === "bucket";
+        this.failNextUpload = false;
+        return route.fulfill({
+          status: bucket ? 404 : 500,
+          json: bucket
+            ? { statusCode: "404", error: "Bucket not found", message: "Bucket not found" }
+            : { statusCode: "500", error: "boom", message: "boom" },
+        });
+      }
+      const path = decodeURIComponent(url.pathname.split("/object/")[1] ?? "");
+      this.uploads.push({
+        path,
+        contentType: request.headers()["content-type"] ?? "",
+        bytes: request.postDataBuffer()?.length ?? 0,
+      });
+      return route.fulfill({ status: 200, json: { Id: `file-${this.nextId++}`, Key: path } });
+    }
+    return route.fulfill({ json: {} });
+  }
+
+  private async handleRecipeHtml(route: Route) {
+    const request = route.request();
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204 });
+    let target = "";
+    try {
+      target = String(request.postDataJSON()?.url ?? "");
+    } catch {
+      target = "";
+    }
+    this.recipeHtmlCalls.push(target);
+    const html = this.recipeHtml?.(target) ?? null;
+    if (html === null) return route.fulfill({ status: 502, json: { error: "unavailable" } });
+    return route.fulfill({ json: { html } });
+  }
+
   /** Branche REST + realtime d'un contexte de navigateur sur ce backend, connecté en tant que `userId`. */
   async install(context: BrowserContext, userId: string) {
     await context.route(`${SUPABASE_ORIGIN}/**`, (route) => {
       const url = route.request().url();
       if (url.includes("/rest/v1/")) return this.handleRest(route, userId);
+      if (url.includes("/storage/v1/object/")) return this.handleStorage(route);
+      if (url.includes("/functions/v1/recipe-html")) return this.handleRecipeHtml(route);
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204 });
       return route.fulfill({ json: {} });
     });

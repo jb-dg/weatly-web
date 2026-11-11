@@ -127,28 +127,12 @@ const en: typeof fr = {
   },
 
   recipes: {
-    // VALIDÉ
-    bookDeleteFailed: "Couldn't delete the cookbook. Try again later.",
-    // TODO(contenu)
-    thisBook: "this cookbook",
-    booksKicker: "Cookbooks",
-    booksIntro:
-      "Pick a cookbook to show its recipes on the right. The household cookbook has everything.",
-    systemEyebrow: "System",
-    bookRecipesKicker: "Recipes in this cookbook",
-    editBook: "Edit cookbook",
-    emptyBookText: "Create a recipe while this cookbook is selected to add it here directly.",
-    deleteBookHint:
-      "Deleting \"{{name}}\" only removes the cookbook. The recipes stay in the household cookbook.",
-    backTo: "Back to {{book}}",
-    preparationKicker: "Preparation",
-    detailsTitle: "Recipe details",
-    editingKicker: "Editing",
-    durationPlaceholder: "e.g. 40 min",
-    servingsPlaceholder: "Serv.",
-    reviewKicker: "Review and confirm",
-    rerunAnalysis: "Analyze again",
-    toComplete: "To complete: {{field}}",
+    // TODO(contenu) : noms accessibles du lot 7 (docs/demandes-contenu.md §13).
+    // L'app n'a pas ces clés (champ emoji sans libellé, boutons Privé / Partagé et
+    // filtres sans nom de groupe).
+    bookEmojiLabel: "Cookbook emoji",
+    visibilityAria: "Cookbook visibility",
+    filtersAria: "Recipe filters",
   },
 
   // TODO(contenu)

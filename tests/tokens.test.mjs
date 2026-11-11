@@ -21,7 +21,11 @@ test("le kit de composants (ui.css) n'utilise que des tokens", () => {
   assert.doesNotMatch(ui, /border(-[a-z]+)*-radius:\s*[^;]*\d+px/, "rayon brut");
 });
 
-for (const file of ["src/web/pages/PlannerPage/planner.css", "src/web/pages/HomePage/home.css"]) {
+for (const file of [
+  "src/web/pages/PlannerPage/planner.css",
+  "src/web/pages/HomePage/home.css",
+  "src/web/pages/RecipesPage/recipes.css",
+]) {
   test(`${file} n'utilise que des tokens`, () => {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}\b/, "couleur hexadécimale brute");

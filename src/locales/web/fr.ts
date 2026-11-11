@@ -149,30 +149,12 @@ const fr = {
   },
 
   recipes: {
-    // VALIDÉ (reponses-demandes-contenu.md, demande 3) : à remplacer par
-    // recipes:bookScreen.deleteFailed dès que la clé existe dans l'app.
-    bookDeleteFailed: "Impossible de supprimer le livre. Réessaie plus tard.",
-    // TODO(contenu) : repris des anciens écrans recettes du web.
-    thisBook: "ce livre",
-    booksKicker: "Carnets",
-    booksIntro:
-      "Choisis un livre pour afficher ses recettes à droite. Le livre du foyer regroupe tout.",
-    systemEyebrow: "Système",
-    bookRecipesKicker: "Recettes du livre",
-    editBook: "Modifier le livre",
-    emptyBookText:
-      "Crée une recette pendant que ce livre est sélectionné pour l'ajouter directement ici.",
-    deleteBookHint:
-      "Supprimer « {{name}} » retire seulement le livre. Les recettes restent dans le livre du foyer.",
-    backTo: "Retour à {{book}}",
-    preparationKicker: "Préparation",
-    detailsTitle: "Détails de la recette",
-    editingKicker: "Modification",
-    durationPlaceholder: "ex : 40 min",
-    servingsPlaceholder: "Pers.",
-    reviewKicker: "Révision et validation",
-    rerunAnalysis: "Relancer l'analyse",
-    toComplete: "À compléter : {{field}}",
+    // TODO(contenu) : noms accessibles du lot 7 (docs/demandes-contenu.md §13).
+    // L'app n'a pas ces clés (champ emoji sans libellé, boutons Privé / Partagé et
+    // filtres sans nom de groupe).
+    bookEmojiLabel: "Emoji du livre",
+    visibilityAria: "Visibilité du livre",
+    filtersAria: "Filtres des recettes",
   },
 
   // TODO(contenu) : repris de l'ancien ShoppingListPage.

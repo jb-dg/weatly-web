@@ -5,6 +5,10 @@ import type { AppT } from "@/lib/i18n/useT";
 // sont traduites qu'à l'affichage.
 const DIFFICULTY_KEYS = { Facile: "easy", Moyen: "medium", Expert: "expert" } as const;
 
+/** Clé courte d'une difficulté (easy / medium / expert) : sert aussi aux classes CSS de teinte. */
+export const difficultyKey = (difficulty: string): "easy" | "medium" | "expert" =>
+  DIFFICULTY_KEYS[difficulty as keyof typeof DIFFICULTY_KEYS] ?? "medium";
+
 export const difficultyLabel = (t: AppT, difficulty: string): string =>
   difficulty in DIFFICULTY_KEYS
     ? t(`recipes:difficulty.${DIFFICULTY_KEYS[difficulty as keyof typeof DIFFICULTY_KEYS]}`)

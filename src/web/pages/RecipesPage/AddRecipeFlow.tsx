@@ -1,18 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { useT } from "@/lib/i18n/useT";
-import type { AppT } from "@/lib/i18n/useT";
-import {
-  FiArrowLeft,
-  FiClipboard,
-  FiEdit3,
-  FiImage,
-  FiInfo,
-  FiLink,
-  FiRefreshCw,
-  FiSave,
-} from "react-icons/fi";
+import { FiArrowLeft, FiClipboard, FiEdit3, FiInfo, FiLink, FiRefreshCw, FiSave } from "react-icons/fi";
+import { Link, useNavigate } from "react-router";
 
+import { Button, ErrorBanner, SegmentedControl, Spinner, TextField } from "@/components/ui";
+import { cx } from "@/components/ui/cx";
+import { insertRecipe } from "@/features/recipes/api";
 import {
   canContinueFromReview,
   canContinueFromSource,
@@ -25,115 +17,145 @@ import {
   type DraftMissingField,
   type RecipeSourceType,
 } from "@/features/recipes/addFlow";
-import type { RecipeBook } from "@/lib/recipeBooks";
-import {
-  createIngredient,
-  createRecipeStep,
-  DIFFICULTIES,
-  INGREDIENT_UNITS,
-  type RecipeInput,
-} from "@/features/recipes/types";
+import { formatDurationLabel } from "@/features/recipes/types";
+import { fetchHouseholdScope } from "@/lib/households";
 import { getLocaleTag } from "@/lib/i18n/dates";
 import { difficultyLabel, unitLabel } from "@/lib/i18n/labels";
-import { pickAndUploadImage } from "@/lib/mediaUpload";
+import { useT } from "@/lib/i18n/useT";
+import { SYSTEM_BOOK_ID } from "@/lib/recipeBooks";
+
+import { BookPickerField } from "./BookPickerField";
+import { CreateBookModal } from "./CreateBookModal";
+import { RecipeFieldsEditor, type RecipeFieldsSection } from "./RecipeFieldsEditor";
+import { bookPath } from "./RecipeBooksView";
+import type { RecipesData } from "./useRecipesData";
 
 type Step = 1 | 2 | 3;
 
-type SourceOption = {
-  type: RecipeSourceType;
-  icon: typeof FiLink;
-  disabled?: boolean;
-};
-
-// Libellés : recipes:create.sources.{url,paste,manual}(Description).
-const SOURCE_OPTIONS: SourceOption[] = [
+// Libellés : recipes:create.sources.{url,paste,manual}(Description). Trois sources
+// seulement, comme l'app (RecipeSourceType) : ni photo, ni recherche.
+const SOURCE_OPTIONS = [
   { type: "url", icon: FiLink },
   { type: "paste", icon: FiClipboard },
   { type: "manual", icon: FiEdit3 },
-];
+] as const satisfies ReadonlyArray<{ type: RecipeSourceType; icon: unknown }>;
 
-const missingLabel = (t: AppT, field: DraftMissingField) =>
-  t(`recipes:create.missingLabels.${field}`);
+const STEP_TITLE_KEYS = { 1: "source", 2: "review", 3: "preview" } as const;
 
-const stepTitle = (t: AppT, step: Step) => {
-  if (step === 1) return t("recipes:create.steps.source");
-  if (step === 2) return t("recipes:create.steps.review");
-  return t("recipes:create.steps.preview");
+const draftStorageKeyFor = (userId: string, householdId: string | null) =>
+  `recipe-add-flow:${householdId ?? `user-${userId}`}`;
+
+// Le brouillon est un confort : un stockage indisponible ne doit jamais casser l'ajout.
+const readDraft = (key: string | null): string | null => {
+  if (!key) return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const writeDraft = (key: string, value: string | null) => {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // ignoré
+  }
 };
 
+/**
+ * Ajout d'une recette (app/(tabs)/recipes/create.tsx) : 1. source (Lien web,
+ * Copier-coller, Manuel), 2. vérification (onglets Infos / Ingrédients / Étapes),
+ * 3. aperçu et enregistrement. Brouillon conservé dans le navigateur
+ * (`recipe-add-flow:<foyer>`), repris à la réouverture.
+ */
 export function AddRecipeFlow({
-  session,
-  books,
-  initialBookId,
-  draftStorageKey,
-  onCancel,
-  onSubmit,
+  data,
+  userId,
+  routeBookId,
 }: {
-  session: Session;
-  books: RecipeBook[];
-  initialBookId: string;
-  draftStorageKey: string | null;
-  onCancel: () => void;
-  onSubmit: (input: RecipeInput, bookId: string) => Promise<void>;
+  data: RecipesData;
+  userId: string;
+  /** Livre demandé par l'URL (?book=), ou null. */
+  routeBookId: string | null;
 }) {
+  const { t } = useT();
+  // Brouillon lu une fois le foyer connu (la clé en dépend) et les livres chargés.
+  if (data.loading || data.booksLoading) {
+    return (
+      <section className="rb-screen">
+        <div className="rb-center">
+          <Spinner label={t("recipes:create.loadingDraft")} />
+        </div>
+      </section>
+    );
+  }
+  return <Wizard data={data} userId={userId} routeBookId={routeBookId} />;
+}
+
+function Wizard({ data, userId, routeBookId }: { data: RecipesData; userId: string; routeBookId: string | null }) {
   const { t, i18n } = useT();
+  const navigate = useNavigate();
+  const { books, scope } = data;
+  const draftKey = scope ? draftStorageKeyFor(userId, scope.householdId) : null;
+
   const [draft, setDraft] = useState<AddRecipeDraft>(() => {
-    const stored = draftStorageKey
-      ? parseStoredAddRecipeDraft(localStorage.getItem(draftStorageKey), initialBookId)
-      : null;
-    return stored ?? createEmptyAddRecipeDraft(initialBookId);
+    const stored = parseStoredAddRecipeDraft(readDraft(draftKey), routeBookId);
+    const base = stored ? { ...stored, bookId: routeBookId ?? stored.bookId } : createEmptyAddRecipeDraft(routeBookId);
+    const known = (id: string | null) => !!id && books.some((book) => book.id === id);
+    return known(base.bookId) ? base : { ...base, bookId: books[0]?.id ?? SYSTEM_BOOK_ID };
   });
   const [step, setStep] = useState<Step>(1);
+  const [tab, setTab] = useState<RecipeFieldsSection>("infos");
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
-
-  const extractionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [createBookOpen, setCreateBookOpen] = useState(false);
+  const extractionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const alive = useRef(true);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    alive.current = true;
     return () => {
-      if (extractionTimerRef.current) clearTimeout(extractionTimerRef.current);
+      alive.current = false;
+      if (extractionTimer.current) clearTimeout(extractionTimer.current);
     };
   }, []);
 
   useEffect(() => {
-    if (!books.length) return;
-    if (books.some((book) => book.id === draft.bookId)) return;
-    setDraft((prev) => ({ ...prev, bookId: books[0].id }));
-  }, [books, draft.bookId]);
-
-  useEffect(() => {
-    if (!draftStorageKey) return;
+    if (!draftKey) return;
     const timeoutId = setTimeout(() => {
-      const payload = { ...draft, updatedAt: new Date().toISOString() };
-      localStorage.setItem(draftStorageKey, JSON.stringify(payload));
+      writeDraft(draftKey, JSON.stringify({ ...draft, updatedAt: new Date().toISOString() }));
       setLastSavedAt(Date.now());
     }, 500);
     return () => clearTimeout(timeoutId);
-  }, [draft, draftStorageKey]);
+  }, [draft, draftKey]);
 
   const missingFields = useMemo(() => getMissingFields(draft), [draft]);
   const canGoToReview = canContinueFromSource(draft);
   const canGoToFinalize = canContinueFromReview(draft);
-  const selectedBook = useMemo(
-    () => books.find((book) => book.id === draft.bookId) ?? books[0] ?? null,
-    [books, draft.bookId],
-  );
+  const selectedBook = books.find((book) => book.id === draft.bookId) ?? books[0] ?? null;
 
-  const updateDraft = (updater: (prev: AddRecipeDraft) => AddRecipeDraft) => {
+  const updateDraft = (updater: (prev: AddRecipeDraft) => AddRecipeDraft) =>
     setDraft((prev) => ({ ...updater(prev), updatedAt: new Date().toISOString() }));
+
+  const goToStep = (next: Step) => {
+    if (next === 2) setTab("infos");
+    setStep(next);
+    // Chaque étape est un autre contenu : on y arrive par le haut, le focus sur son titre.
+    window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => headingRef.current?.focus());
   };
 
-  const handleSourceTypeChange = (sourceType: RecipeSourceType) => {
+  const changeSourceType = (sourceType: RecipeSourceType) =>
     updateDraft((prev) => ({
       ...prev,
       sourceType,
-      sourceValue: sourceType === "manual" ? "" : prev.sourceValue,
+      sourceValue: sourceType === prev.sourceType ? prev.sourceValue : "",
       extractionStatus: "idle",
       extractionMessage: null,
     }));
-  };
 
   const runExtraction = async () => {
     if (draft.sourceType !== "url" && draft.sourceType !== "paste") {
@@ -146,35 +168,36 @@ export function AddRecipeFlow({
     }
 
     updateDraft((prev) => ({ ...prev, extractionStatus: "loading", extractionMessage: null }));
-
     try {
       await new Promise<void>((resolve) => {
-        extractionTimerRef.current = setTimeout(() => resolve(), 650);
+        extractionTimer.current = setTimeout(() => resolve(), 650);
       });
-
       const extracted = await getExtractionFromSource(draft.sourceType, draft.sourceValue);
+      if (!alive.current) return;
 
       updateDraft((prev) => {
-        const shouldReplaceIngredients = extracted.ingredients.some(
+        const replaceIngredients = extracted.ingredients.some(
           (ingredient) => ingredient.name.trim() || ingredient.quantity.trim(),
         );
-
         return {
           ...prev,
           title: extracted.title || prev.title,
           duration: extracted.duration || prev.duration,
           servings: extracted.servings || prev.servings,
           difficulty: extracted.difficulty,
-          ingredients: shouldReplaceIngredients ? extracted.ingredients : prev.ingredients,
+          ingredients: replaceIngredients ? extracted.ingredients : prev.ingredients,
           description: extracted.description || prev.description,
           steps: extracted.steps.some((item) => item.text.trim()) ? extracted.steps : prev.steps,
           sourceUrl: extracted.sourceUrl || prev.sourceUrl,
+          imageUrls: extracted.imageUrls?.length ? extracted.imageUrls : prev.imageUrls,
+          coverImageUrl: extracted.coverImageUrl || extracted.imageUrls?.[0] || prev.coverImageUrl,
           extractionStatus: "done",
           extractionMessage: extracted.message,
         };
       });
     } catch (error) {
       console.error("extract recipe", error);
+      if (!alive.current) return;
       updateDraft((prev) => ({
         ...prev,
         extractionStatus: "error",
@@ -183,113 +206,34 @@ export function AddRecipeFlow({
     }
   };
 
-  const handleContinueFromSource = () => {
-    if (!canGoToReview) return;
-    setStep(2);
-    void runExtraction();
-  };
+  const missingLabels = (fields: DraftMissingField[]) =>
+    fields.map((field) => t(`recipes:create.missingLabels.${field}`)).join(", ");
 
-  const handleContinueFromReview = () => {
-    if (!canGoToFinalize) return;
-    setStep(3);
-  };
-
-  const handleIngredientChange = (
-    ingredientId: string,
-    field: "name" | "quantity" | "unit",
-    value: string,
-  ) => {
-    updateDraft((prev) => ({
-      ...prev,
-      ingredients: prev.ingredients.map((ingredient) =>
-        ingredient.id === ingredientId ? { ...ingredient, [field]: value } : ingredient,
-      ),
-    }));
-  };
-
-  const handleAddIngredient = () => {
-    updateDraft((prev) => ({ ...prev, ingredients: [...prev.ingredients, createIngredient()] }));
-  };
-
-  const handleRemoveIngredient = (ingredientId: string) => {
-    updateDraft((prev) => ({
-      ...prev,
-      ingredients:
-        prev.ingredients.length > 1
-          ? prev.ingredients.filter((ingredient) => ingredient.id !== ingredientId)
-          : prev.ingredients,
-    }));
-  };
-
-  const handleStepChange = (stepId: string, value: string) => {
-    updateDraft((prev) => ({
-      ...prev,
-      steps: prev.steps.map((item) => (item.id === stepId ? { ...item, text: value } : item)),
-    }));
-  };
-
-  const handleAddStep = () => {
-    updateDraft((prev) => ({ ...prev, steps: [...prev.steps, createRecipeStep(prev.steps.length + 1)] }));
-  };
-
-  const handleRemoveStep = (stepId: string) => {
-    updateDraft((prev) => {
-      const nextSteps =
-        prev.steps.length > 1 ? prev.steps.filter((item) => item.id !== stepId) : prev.steps;
-      return {
-        ...prev,
-        steps: nextSteps.map((item, index) => ({ ...item, order: index + 1 })),
-      };
-    });
-  };
-
-  const handleAddRecipeImage = async () => {
-    if (uploadingImage) return;
-    setUploadingImage(true);
-    try {
-      const url = await pickAndUploadImage({
-        pathPrefix: `recipes/${session.user.id}`,
-        fileNamePrefix: "recipe",
-        aspect: [4, 3],
-      });
-      if (!url) return;
-
-      updateDraft((prev) => ({
-        ...prev,
-        imageUrls: [...prev.imageUrls, url],
-        coverImageUrl: prev.coverImageUrl || url,
-      }));
-    } catch (error) {
-      console.error("upload recipe image", error);
-      setSaveError(
-        error instanceof Error && error.message === "media-bucket-not-found"
-          ? t("recipes:editor.photoUnavailable")
-          : t("recipes:editor.photoFailed"),
-      );
-    } finally {
-      setUploadingImage(false);
+  const save = async () => {
+    const missing = getMissingFields(draft);
+    if (missing.length) {
+      setSaveError(`${t("recipes:create.missingFieldsTitle")} ${t("recipes:create.missingFieldsMessage", { fields: missingLabels(missing) })}`);
+      goToStep(2);
+      return;
     }
-  };
 
-  const handleRemoveRecipeImage = (url: string) => {
-    updateDraft((prev) => {
-      const nextUrls = prev.imageUrls.filter((item) => item !== url);
-      return {
-        ...prev,
-        imageUrls: nextUrls,
-        coverImageUrl: prev.coverImageUrl === url ? nextUrls[0] ?? "" : prev.coverImageUrl,
-      };
-    });
-  };
-
-  const handleSaveRecipe = async () => {
-    if (!canGoToFinalize || saving) return;
     setSaving(true);
-    setSaveError("");
+    setSaveError(null);
     try {
-      const targetBookId = selectedBook?.id ?? draft.bookId;
-      await onSubmit(toRecipeInput(draft), targetBookId);
-      if (draftStorageKey) localStorage.removeItem(draftStorageKey);
+      const activeScope = scope ?? (await fetchHouseholdScope(userId));
+      const targetBookId = selectedBook?.id ?? SYSTEM_BOOK_ID;
+      const recipeId = await insertRecipe({
+        userId,
+        scope: activeScope,
+        input: toRecipeInput(draft),
+        bookId: targetBookId !== SYSTEM_BOOK_ID ? targetBookId : null,
+      });
+      if (draftKey) writeDraft(draftKey, null);
+      void data.refresh();
+
+      if (targetBookId !== SYSTEM_BOOK_ID) navigate(bookPath(targetBookId), { replace: true });
+      else if (recipeId) navigate(`/recipes/${encodeURIComponent(recipeId)}`, { replace: true });
+      else navigate("/recipes", { replace: true });
     } catch (error) {
       console.error("create recipe", error);
       setSaveError(t("recipes:create.saveFailed"));
@@ -298,433 +242,234 @@ export function AddRecipeFlow({
     }
   };
 
-  const saveLabel =
-    selectedBook && !selectedBook.isSystem
-      ? t("recipes:create.saveInBook")
-      : t("recipes:create.saveRecipe");
+  const sourceHint = canGoToReview ? null : t("recipes:create.sourceHint");
+  const reviewHint = missingFields.length
+    ? t("recipes:create.reviewHint", {
+        fields: missingFields.map((field) => t(`recipes:create.missingHints.${field}`)).join(", "),
+      })
+    : null;
+  const backTo = bookPath(routeBookId && books.some((book) => book.id === routeBookId) ? routeBookId : SYSTEM_BOOK_ID);
 
   return (
-    <section className="recipe-reader-page recipe-editor-page">
-      <button className="reader-back-button" type="button" onClick={onCancel}>
-        <FiArrowLeft aria-hidden="true" /> {t("common:actions.cancel")}
-      </button>
-      <header className="recipe-reader-hero">
-        <div className="recipe-reader-title">
-          <p className="kicker">{stepTitle(t, step)}</p>
-          <h1>{t("recipes:create.title")}</h1>
-          <div className="wizard-progress">
-            {([1, 2, 3] as Step[]).map((item) => (
-              <span
-                key={item}
-                className={`wizard-dot ${item === step ? "is-active" : ""} ${item < step ? "is-complete" : ""}`}
-              />
-            ))}
-          </div>
+    <section className="rb-screen rb-wizard">
+      <Link to={backTo} className="rb-back">
+        <FiArrowLeft aria-hidden="true" /> {t("common:actions.back")}
+      </Link>
+
+      <header className="rb-wizard__head">
+        <h1 ref={headingRef} tabIndex={-1}>
+          {t("recipes:create.title")}
+        </h1>
+        <p className="rb-wizard__step" aria-live="polite">
+          {t(`recipes:create.steps.${STEP_TITLE_KEYS[step]}`)}
+        </p>
+        <div className="rb-wizard__dots" aria-hidden="true">
+          {[1, 2, 3].map((item) => (
+            <span key={item} className={cx("rb-wizard__dot", item === step && "is-active", item < step && "is-done")} />
+          ))}
         </div>
       </header>
 
-      <section className="editor-panel recipe-editor-panel full-page-editor">
-        <div className="form-stack">
-          <div>
-            <p className="kicker">{t("recipes:create.destinationBook")}</p>
-            <div className="book-chip-row">
-              {books.map((book) => (
-                <button
-                  key={book.id}
-                  type="button"
-                  className={`book-chip ${draft.bookId === book.id ? "is-active" : ""}`}
-                  onClick={() => updateDraft((prev) => ({ ...prev, bookId: book.id }))}
-                >
-                  {book.name}
-                </button>
+      {saveError ? <ErrorBanner message={saveError} onDismiss={() => setSaveError(null)} /> : null}
+
+      {step === 1 ? (
+        <div className="rb-wizard__body">
+          <fieldset className="rb-sources">
+            <legend className="rb-display__label">{t("recipes:create.chooseSource")}</legend>
+            <div className="rb-sources__grid">
+              {SOURCE_OPTIONS.map(({ type, icon: Icon }) => (
+                <label key={type} className={cx("rb-source", draft.sourceType === type && "is-selected")}>
+                  <input
+                    type="radio"
+                    name="rb-source"
+                    value={type}
+                    checked={draft.sourceType === type}
+                    onChange={() => changeSourceType(type)}
+                  />
+                  <Icon aria-hidden="true" />
+                  <strong>{t(`recipes:create.sources.${type}`)}</strong>
+                  <span>{t(`recipes:create.sources.${type}Description`)}</span>
+                </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          {step === 1 ? (
-            <>
-              <p className="kicker">{t("recipes:create.chooseSource")}</p>
-              <div className="source-grid">
-                {SOURCE_OPTIONS.map((option) => {
-                  const Icon = option.icon;
-                  const selected = draft.sourceType === option.type;
-                  return (
-                    <button
-                      key={option.type}
-                      type="button"
-                      className={`source-card ${selected ? "is-active" : ""}`}
-                      onClick={() => handleSourceTypeChange(option.type)}
-                      disabled={option.disabled}
-                    >
-                      <Icon />
-                      <strong>{t(`recipes:create.sources.${option.type}`)}</strong>
-                      <span>{t(`recipes:create.sources.${option.type}Description`)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {draft.sourceType === "url" ? (
-                <input
-                  placeholder={t("recipes:create.urlPlaceholder")}
-                  aria-label={t("recipes:create.sources.url")}
-                  value={draft.sourceValue}
-                  onChange={(event) =>
-                    updateDraft((prev) => ({ ...prev, sourceValue: event.target.value }))
-                  }
-                  autoCapitalize="none"
-                />
-              ) : null}
-
-              {draft.sourceType === "paste" ? (
-                <textarea
-                  placeholder={t("recipes:create.pastePlaceholder")}
-                  aria-label={t("recipes:create.sources.paste")}
-                  value={draft.sourceValue}
-                  onChange={(event) =>
-                    updateDraft((prev) => ({ ...prev, sourceValue: event.target.value }))
-                  }
-                  rows={8}
-                />
-              ) : null}
-
-              {draft.sourceType === "manual" ? (
-                <p className="inline-hint">
-                  <FiEdit3 aria-hidden="true" />
-                  <span>{t("recipes:create.manualHint")}</span>
-                </p>
-              ) : null}
-
-              <div className="section-actions">
-                <button
-                  className="primary-button"
-                  type="button"
-                  onClick={handleContinueFromSource}
-                  disabled={!canGoToReview}
-                >
-                  {t("common:actions.continue")}
-                </button>
-              </div>
-            </>
+          {draft.sourceType === "url" ? (
+            <TextField
+              type="url"
+              label={t("recipes:create.sources.url")}
+              placeholder={t("recipes:create.urlPlaceholder")}
+              autoCapitalize="none"
+              value={draft.sourceValue}
+              onChange={(event) => updateDraft((prev) => ({ ...prev, sourceValue: event.target.value }))}
+            />
           ) : null}
-
-          {step === 2 ? (
-            <>
-              <div className="item-card-header">
-                <p className="kicker">{t("web:recipes.reviewKicker")}</p>
-                {draft.sourceType === "url" || draft.sourceType === "paste" ? (
-                  <button className="text-button" type="button" onClick={() => void runExtraction()}>
-                    <FiRefreshCw aria-hidden="true" /> {t("web:recipes.rerunAnalysis")}
-                  </button>
-                ) : null}
-              </div>
-
-              {draft.extractionStatus === "loading" ? (
-                <p className="loader-card">
-                  <span className="spinner small" />
-                  {t("recipes:create.reading")}
-                </p>
-              ) : null}
-
-              {draft.extractionMessage ? (
-                <p className="inline-hint">
-                  <FiInfo />
-                  <span>{draft.extractionMessage}</span>
-                </p>
-              ) : null}
-
-              {missingFields.length ? (
-                <div className="missing-badge-row">
-                  {missingFields.map((field) => (
-                    <span key={field} className="missing-badge">
-                      {t("web:recipes.toComplete", { field: missingLabel(t, field) })}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              <label>
-                {t("recipes:editor.title")}
-                <input
-                  value={draft.title}
-                  onChange={(event) => updateDraft((prev) => ({ ...prev, title: event.target.value }))}
-                />
-              </label>
-
-              <div>
-                <div className="item-card-header">
-                  <p className="kicker">{t("recipes:editor.photos")}</p>
-                  <button
-                    className="text-button"
-                    type="button"
-                    onClick={handleAddRecipeImage}
-                    disabled={uploadingImage}
-                  >
-                    <FiImage aria-hidden="true" /> {uploadingImage ? t("common:sending") : t("recipes:editor.addPhoto")}
-                  </button>
-                </div>
-                {draft.imageUrls.length ? (
-                  <div className="photo-grid">
-                    {draft.imageUrls.map((url) => {
-                      const isCover = (draft.coverImageUrl || draft.imageUrls[0]) === url;
-                      return (
-                        <div className="photo-tile" key={url}>
-                          <img src={url} alt="" />
-                          <div className="photo-actions">
-                            <button
-                              type="button"
-                              className={`photo-action ${isCover ? "is-active" : ""}`}
-                              onClick={() =>
-                                updateDraft((prev) => ({ ...prev, coverImageUrl: url }))
-                              }
-                            >
-                              {isCover ? t("recipes:editor.cover") : t("recipes:editor.setCover")}
-                            </button>
-                            <button
-                              type="button"
-                              className="photo-action"
-                              onClick={() => handleRemoveRecipeImage(url)}
-                            >
-                              {t("recipes:editor.removePhoto")}
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="photo-empty">{t("recipes:editor.noPhoto")}</p>
-                )}
-              </div>
-
-              <div className="form-row">
-                <label>
-                  {t("recipes:editor.duration")}
-                  <input
-                    placeholder={t("web:recipes.durationPlaceholder")}
-                    value={draft.duration}
-                    onChange={(event) =>
-                      updateDraft((prev) => ({ ...prev, duration: event.target.value }))
-                    }
-                  />
-                </label>
-                <label>
-                  {t("recipes:editor.servings")}
-                  <input
-                    placeholder={t("web:recipes.servingsPlaceholder")}
-                    value={draft.servings}
-                    onChange={(event) =>
-                      updateDraft((prev) => ({ ...prev, servings: event.target.value }))
-                    }
-                  />
-                </label>
-              </div>
-
-              <div className="choice-chip-row">
-                {DIFFICULTIES.map((difficulty) => (
-                  <button
-                    key={difficulty}
-                    type="button"
-                    className={`choice-chip ${draft.difficulty === difficulty ? "is-active" : ""}`}
-                    onClick={() => updateDraft((prev) => ({ ...prev, difficulty }))}
-                  >
-                    {difficultyLabel(t, difficulty)}
-                  </button>
-                ))}
-              </div>
-
-              <div>
-                <p className="kicker">{t("recipes:editor.ingredients")}</p>
-                <div className="form-stack">
-                  {draft.ingredients.map((ingredient, index) => (
-                    <div className="item-card" key={ingredient.id}>
-                      <div className="item-card-header">
-                        <strong>{t("recipes:editor.ingredientNumber", { number: index + 1 })}</strong>
-                        {draft.ingredients.length > 1 ? (
-                          <button
-                            type="button"
-                            className="item-remove-link"
-                            onClick={() => handleRemoveIngredient(ingredient.id)}
-                          >
-                            {t("recipes:editor.remove")}
-                          </button>
-                        ) : null}
-                      </div>
-                      <input
-                        placeholder={t("recipes:editor.ingredientPlaceholder")}
-                        aria-label={t("recipes:editor.ingredientName")}
-                        value={ingredient.name}
-                        onChange={(event) =>
-                          handleIngredientChange(ingredient.id, "name", event.target.value)
-                        }
-                      />
-                      <div className="form-row">
-                        <input
-                          placeholder={t("recipes:editor.quantity")}
-                          aria-label={t("recipes:editor.quantity")}
-                          value={ingredient.quantity}
-                          onChange={(event) =>
-                            handleIngredientChange(ingredient.id, "quantity", event.target.value)
-                          }
-                        />
-                        <div className="choice-chip-row">
-                          {INGREDIENT_UNITS.map((unit) => (
-                            <button
-                              key={unit}
-                              type="button"
-                              className={`choice-chip compact ${ingredient.unit === unit ? "is-active" : ""}`}
-                              onClick={() => handleIngredientChange(ingredient.id, "unit", unit)}
-                            >
-                              {unitLabel(t, unit)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  <button className="add-item-button" type="button" onClick={handleAddIngredient}>
-                    {t("recipes:editor.addIngredient")}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <p className="kicker">{t("recipes:editor.steps")}</p>
-                <div className="form-stack">
-                  {draft.steps.map((recipeStep, index) => (
-                    <div className="item-card" key={recipeStep.id}>
-                      <div className="item-card-header">
-                        <strong>{t("recipes:editor.stepNumber", { number: index + 1 })}</strong>
-                        {draft.steps.length > 1 ? (
-                          <button
-                            type="button"
-                            className="item-remove-link"
-                            onClick={() => handleRemoveStep(recipeStep.id)}
-                          >
-                            {t("recipes:editor.remove")}
-                          </button>
-                        ) : null}
-                      </div>
-                      <textarea
-                        placeholder={t("recipes:editor.stepPlaceholder")}
-                        value={recipeStep.text}
-                        onChange={(event) => handleStepChange(recipeStep.id, event.target.value)}
-                        rows={3}
-                      />
-                    </div>
-                  ))}
-                  <button className="add-item-button" type="button" onClick={handleAddStep}>
-                    {t("recipes:editor.addStep")}
-                  </button>
-                </div>
-              </div>
-
-              <label>
-                {t("recipes:editor.note")}
-                <textarea
-                  placeholder={t("recipes:editor.notePlaceholder")}
-                  value={draft.description}
-                  onChange={(event) =>
-                    updateDraft((prev) => ({ ...prev, description: event.target.value }))
-                  }
-                  rows={6}
-                />
-              </label>
-
-              <div className="section-actions">
-                <button className="secondary-button" type="button" onClick={() => setStep(1)}>
-                  {t("common:actions.back")}
-                </button>
-                <button
-                  className="primary-button"
-                  type="button"
-                  onClick={handleContinueFromReview}
-                  disabled={!canGoToFinalize}
-                >
-                  {t("common:actions.continue")}
-                </button>
-              </div>
-            </>
+          {draft.sourceType === "paste" ? (
+            <TextField
+              multiline
+              rows={10}
+              label={t("recipes:create.sources.paste")}
+              placeholder={t("recipes:create.pastePlaceholder")}
+              value={draft.sourceValue}
+              onChange={(event) => updateDraft((prev) => ({ ...prev, sourceValue: event.target.value }))}
+            />
           ) : null}
-
-          {step === 3 ? (
-            <>
-              <p className="kicker">{t("recipes:create.finalPreview")}</p>
-              <article className="soft-panel preview-card">
-                {draft.coverImageUrl || draft.imageUrls[0] ? (
-                  <div className="preview-cover">
-                    <img src={draft.coverImageUrl || draft.imageUrls[0]} alt="" />
-                  </div>
-                ) : null}
-                <h2>{draft.title.trim() || t("recipes:create.untitled")}</h2>
-                <div className="chip-row">
-                  <span>{difficultyLabel(t, draft.difficulty)}</span>
-                  <span>{t("recipes:card.servings", { count: Number(draft.servings) || 1 })}</span>
-                  {draft.duration.trim() ? <span>{draft.duration}</span> : null}
-                </div>
-
-                <p className="preview-label">{t("recipes:create.book")}</p>
-                <p className="preview-body">{selectedBook?.name ?? t("recipes:create.noBook")}</p>
-
-                <p className="preview-label">{t("recipes:create.ingredientsLabel")}</p>
-                <p className="preview-body">
-                  {draft.ingredients
-                    .filter((ingredient) => ingredient.name.trim() && ingredient.quantity.trim())
-                    .slice(0, 4)
-                    .map((ingredient) => `${ingredient.quantity} ${unitLabel(t, ingredient.unit)} ${ingredient.name}`)
-                    .join("\n") || t("recipes:create.noIngredient")}
-                </p>
-
-                <p className="preview-label">{t("recipes:create.stepsLabel")}</p>
-                <p className="preview-body">
-                  {draft.steps
-                    .filter((recipeStep) => recipeStep.text.trim())
-                    .slice(0, 4)
-                    .map((recipeStep, index) => `${index + 1}. ${recipeStep.text.trim()}`)
-                    .join("\n") || t("recipes:create.noStep")}
-                </p>
-
-                {draft.sourceUrl.trim() ? (
-                  <>
-                    <p className="preview-label">{t("recipes:create.source")}</p>
-                    <p className="preview-body">{draft.sourceUrl.trim()}</p>
-                  </>
-                ) : null}
-              </article>
-
-              <p className="inline-hint">
-                <FiSave />
-                <span>
-                  {lastSavedAt
-                    ? t("recipes:create.draftSavedAt", {
-                        time: new Date(lastSavedAt).toLocaleTimeString(getLocaleTag(i18n.language), {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        }),
-                      })
-                    : t("recipes:create.draftSaved")}
-                </span>
-              </p>
-
-              {saveError ? <p className="form-message">{saveError}</p> : null}
-
-              <div className="section-actions">
-                <button className="secondary-button" type="button" onClick={() => setStep(2)}>
-                  {t("common:actions.back")}
-                </button>
-                <button
-                  className="primary-button"
-                  type="button"
-                  onClick={() => void handleSaveRecipe()}
-                  disabled={saving}
-                >
-                  {saving ? t("common:saving") : saveLabel}
-                </button>
-              </div>
-            </>
+          {draft.sourceType === "manual" ? (
+            <p className="rb-inlinehint">
+              <FiEdit3 aria-hidden="true" /> {t("recipes:create.manualHint")}
+            </p>
           ) : null}
         </div>
-      </section>
+      ) : null}
+
+      {step === 2 ? (
+        <div className="rb-wizard__body">
+          <SegmentedControl
+            className="rb-screen__sections"
+            ariaLabel={t("recipes:create.steps.review")}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "infos", label: t("recipes:editor.sections.infos") },
+              { value: "ingredients", label: t("recipes:editor.sections.ingredients") },
+              { value: "steps", label: t("recipes:editor.sections.steps") },
+            ]}
+          />
+          {draft.extractionStatus === "loading" ? (
+            <div className="rb-loadercard">
+              <Spinner decorative />
+              <span role="status">{t("recipes:create.reading")}</span>
+            </div>
+          ) : null}
+          {tab === "infos" && draft.extractionMessage ? (
+            <p className="rb-inlinehint" role="status">
+              <FiInfo aria-hidden="true" /> {draft.extractionMessage}
+            </p>
+          ) : null}
+          {tab === "infos" && (draft.sourceType === "url" || draft.sourceType === "paste") ? (
+            <div>
+              <Button variant="secondary" size="sm" onClick={() => void runExtraction()}>
+                <FiRefreshCw aria-hidden="true" /> {t("common:actions.retry")}
+              </Button>
+            </div>
+          ) : null}
+          <RecipeFieldsEditor
+            value={draft}
+            onChange={updateDraft}
+            uploadPathPrefix={`recipes/${userId}`}
+            section={tab}
+            infosHeader={
+              <div className="rb-fieldgroup">
+                <span className="ui-field__label">{t("recipes:create.destinationBook")}</span>
+                <BookPickerField
+                  books={books}
+                  selectedBookId={draft.bookId ?? SYSTEM_BOOK_ID}
+                  onSelect={(id) => updateDraft((prev) => ({ ...prev, bookId: id }))}
+                  onCreateBook={() => setCreateBookOpen(true)}
+                />
+              </div>
+            }
+          />
+        </div>
+      ) : null}
+
+      {step === 3 ? (
+        <div className="rb-wizard__body">
+          <h2 className="rb-display__label">{t("recipes:create.finalPreview")}</h2>
+          <article className="rb-preview">
+            {draft.coverImageUrl || draft.imageUrls[0] ? (
+              <img className="rb-preview__cover" src={draft.coverImageUrl || draft.imageUrls[0]} alt="" />
+            ) : null}
+            <h3>{draft.title.trim() || t("recipes:create.untitled")}</h3>
+            <div className="rb-preview__meta">
+              <span className="rb-chip">{difficultyLabel(t, draft.difficulty)}</span>
+              <span className="rb-chip">{t("recipes:card.servings", { count: Number(draft.servings) || 1 })}</span>
+              {draft.duration.trim() ? <span className="rb-chip">{formatDurationLabel(draft.duration)}</span> : null}
+            </div>
+            <dl>
+              <dt>{t("recipes:create.book")}</dt>
+              <dd>{selectedBook?.name ?? t("recipes:create.noBook")}</dd>
+              <dt>{t("recipes:create.ingredientsLabel")}</dt>
+              <dd className="rb-preview__lines">
+                {draft.ingredients
+                  .filter((ingredient) => ingredient.name.trim() && ingredient.quantity.trim())
+                  .slice(0, 4)
+                  .map((ingredient) => `${ingredient.quantity} ${unitLabel(t, ingredient.unit)} ${ingredient.name}`)
+                  .join("\n") || t("recipes:create.noIngredient")}
+              </dd>
+              <dt>{t("recipes:create.stepsLabel")}</dt>
+              <dd className="rb-preview__lines">
+                {draft.steps
+                  .filter((item) => item.text.trim())
+                  .slice(0, 4)
+                  .map((item, index) => `${index + 1}. ${item.text.trim()}`)
+                  .join("\n") || t("recipes:create.noStep")}
+              </dd>
+              {draft.sourceUrl.trim() ? (
+                <>
+                  <dt>{t("recipes:create.source")}</dt>
+                  <dd className="rb-preview__lines">{draft.sourceUrl.trim()}</dd>
+                </>
+              ) : null}
+            </dl>
+          </article>
+          <p className="rb-inlinehint" role="status">
+            <FiSave aria-hidden="true" />{" "}
+            {lastSavedAt
+              ? t("recipes:create.draftSavedAt", {
+                  time: new Date(lastSavedAt).toLocaleTimeString(getLocaleTag(i18n.language), {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                })
+              : t("recipes:create.draftSaved")}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="rb-savebar">
+        {step === 1 && sourceHint ? <p className="rb-savebar__hint">{sourceHint}</p> : null}
+        {step === 2 && reviewHint ? <p className="rb-savebar__hint">{reviewHint}</p> : null}
+        <div className="rb-savebar__actions">
+          {step > 1 ? (
+            <Button variant="secondary" onClick={() => goToStep((step - 1) as Step)}>
+              {t("common:actions.back")}
+            </Button>
+          ) : null}
+          {step === 1 ? (
+            <Button
+              disabled={!canGoToReview}
+              onClick={() => {
+                goToStep(2);
+                void runExtraction();
+              }}
+            >
+              {t("common:actions.continue")}
+            </Button>
+          ) : null}
+          {step === 2 ? (
+            <Button disabled={!canGoToFinalize} onClick={() => goToStep(3)}>
+              {t("common:actions.continue")}
+            </Button>
+          ) : null}
+          {step === 3 ? (
+            <Button loading={saving} loadingLabel={t("common:saving")} onClick={() => void save()}>
+              {selectedBook && !selectedBook.isSystem ? t("recipes:create.saveInBook") : t("recipes:create.saveRecipe")}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      <CreateBookModal
+        open={createBookOpen}
+        hasHousehold={data.hasHousehold}
+        onClose={() => setCreateBookOpen(false)}
+        onCreate={async (values) => {
+          const result = await data.createBook(values);
+          if (result.ok) updateDraft((prev) => ({ ...prev, bookId: result.value.id }));
+          return result;
+        }}
+      />
     </section>
   );
 }

@@ -11,9 +11,8 @@
 - Le bouton copie maintenant le message complet de l'app (`profile:household.shareMessage`, avec `APP_NAME` de `src/lib/appConfig.ts`). Le web utilise les libellés existants `common:actions.copy` (« Copier ») puis `common:actions.copied` (« Copié »).
 - Demande : un libellé plus précis que « Copier » (le bouton copie le message, pas seulement le code), p. ex. « Copier l'invitation », et sa clé `locales`. Le texte « Code copié. » a été retiré.
 
-## 3. Échec de suppression d'un livre de recettes
-- Fichier : `src/web/pages/RecipesPage/index.tsx`.
-- Provisoire : « Impossible de supprimer le livre. Réessaie plus tard. ». `recipes:books.errors` n'a pas de clé de suppression (il existe `bookScreen.renameFailed` et `bookScreen.sharingFailed`).
+## 3. Échec de suppression d'un livre de recettes : RÉSOLU (lot 7)
+- L'app a maintenant `recipes:bookScreen.deleteFailed` (« Impossible de supprimer le livre. Réessaie plus tard. »), même texte que la réponse de marketing : le web l'utilise (`src/web/pages/RecipesPage/useRecipesData.ts`) et la clé provisoire `web:recipes.bookDeleteFailed` est supprimée.
 
 ## 4. Panneau foyer : affirmations « Synchronisé » / « En temps réel »
 - Fichier : `src/web/pages/ProfilePage/HouseholdPanel.tsx`.
@@ -30,7 +29,7 @@
 - Les écrans du web passent par i18next (`useT()`), avec les locales de l'app copiées dans `src/locales/app/` (`npm run sync:locales`) et un namespace `web` (`src/locales/web/{fr,en}.ts`) pour les textes propres au site. `src/web/copy.ts` est supprimé.
 - Réponses de `marketing/site-web/reponses-demandes-contenu.md` appliquées : demande 2 (« Copier l'invitation » / « Invitation copiée », clé provisoire `web:household.copyInvite` / `inviteCopied`), demande 3 (`web:recipes.bookDeleteFailed`), demandes 4 et 4 bis (« Synchronisé » / « En temps réel » retirés du panneau foyer ; `profile:householdScreen.sharedWith` dans le panneau et sous la pile d'avatars ; `web:planner.membersAria` pour la pile). Ces clés `web:` sont à supprimer quand les clés proposées existent dans `cook-planner/locales` (la synchro les apportera).
 - Correction : la clé utilisée pour l'échec de chargement sur l'accueil est `home:week.loadError` (la clé `home:loadError` citée en 4 ter n'existe pas dans l'app).
-- Restent en dur, hors périmètre du lot 2 : les messages d'extraction de `src/features/recipes/addFlow.ts` (copie ancienne du module de l'app, remplacée au lot 7 par la version synchronisée, qui utilise déjà `i18n.t`), et le contenu des pages Confidentialité / Aide (`src/content/*.fr.ts`, lot 3).
+- Restent en dur, hors périmètre du lot 2 : les messages d'extraction de `src/features/recipes/addFlow.ts` (TRAITÉ au lot 7 : le module est maintenant la copie de celui de l'app, qui passe par `i18n.t("recipes:create.messages.*")`), et le contenu des pages Confidentialité / Aide (`src/content/*.fr.ts`, lot 3).
 
 ## 6. Lot 2 : textes provisoires du namespace `web` (à valider)
 Fichiers : `src/locales/web/fr.ts` et `en.ts` (mêmes clés, vérifiées par `tests/i18n.test.ts`). Chaque bloc y est marqué `VALIDÉ` (texte fourni par marketing) ou `TODO(contenu)`. Pour l'anglais, tout ce qui est `TODO(contenu)` est une traduction provisoire du web, à relire selon `glossaire-en.md`.
@@ -45,7 +44,7 @@ Fichiers : `src/locales/web/fr.ts` et `en.ts` (mêmes clés, vérifiées par `te
 | `web:home.*` | Accueil connecté | Ancien `HomePage.tsx` | Valider (lot 6 : réduit à `notebookKicker`, voir §11) |
 | `web:planner.seasonNote`, `weekRange` | Planning | Ancien `PlannerPage.tsx` | Retirées au lot 6 (voir §11) |
 | `web:household.activeKicker`, `web:profile.*` | Profil (menu, panneaux foyer) | Ancien `ProfilePage` / `HouseholdPanel` | Valider |
-| `web:recipes.*` (sauf `bookDeleteFailed`) | Livres et recettes | Anciens écrans recettes du web | Valider |
+| `web:recipes.*` (`bookEmojiLabel`, `visibilityAria`, `filtersAria`) | Livres et recettes | Lot 7 : seuls trois noms accessibles manquent à l'app (voir §13) ; les anciens textes du web (`thisBook`, `booksKicker`, `booksIntro`, `editBook`…) sont supprimés | Valider (§13) |
 | `web:shopping.*` | Courses | Ancien `ShoppingListPage` | Valider (« À doser » / « To taste », « Marché ») |
 
 ## 7. Décisions du 26/10/2026 : « temps réel » adouci, « Cuisine de {{name}} » (à valider par marketing)
@@ -156,3 +155,14 @@ Le planning web est maintenant en temps réel (abonnement à `weekly_menus`, rat
 **Laissés adoucis** (faux sur le web tant que les lots 7 et 8 ne sont pas faits : recettes et courses ne se mettent pas à jour en direct, alors que l'app le fait pour les courses via `useShoppingListRealtime`) : `landing.intro` (promesse sur recettes + planning + courses), `landing.householdStrip` (« toute la cuisine »), `landing.features.sync.*` (article coché aussitôt chez les autres : courses), `auth.heroText`. À rétablir au lot 8 si la liste de courses web passe en temps réel.
 
 **FAQ** (`src/content/support.{fr,en}.ts`) : aucune affirmation à retirer. La réponse « Planning » dit « les membres de ton foyer voient les changements » : vraie pour le web depuis ce lot. Restent à traiter hors lot 6 : « Dès qu'un membre du foyer coche un article, les autres le voient » (courses : vrai dans l'app, pas encore sur le web, lot 8) et « avec moins de fonctions que l'app » (lot 10). Contenu non modifié.
+
+## 13. Lot 7 : recettes et livres
+*Ajouté par `web-dev` (lot 7).* Les écrans reprennent les clés synchronisées de l'app (`recipes:*`, `common:*`) sans modification, y compris les messages d'extraction de `addFlow.ts` (`recipes:create.messages.*`) et les libellés de difficulté et d'unités (`recipes:difficulty.*`, `recipes:units.*`, les 9 unités). Trois noms accessibles manquent dans l'app ; provisoires dans `src/locales/web/{fr,en}.ts` (bloc `recipes`, marqué `TODO(contenu)`) :
+- `TODO(contenu)` `web:recipes.bookEmojiLabel` : nom accessible du champ emoji d'un livre (l'app n'a qu'un exemple « 🍰 » en placeholder, sans libellé). Provisoire FR : « Emoji du livre » ; EN : « Cookbook emoji ».
+- `TODO(contenu)` `web:recipes.visibilityAria` : nom accessible du choix Privé / Partagé avec le foyer (livre : création et en-tête). Provisoire FR : « Visibilité du livre » ; EN : « Cookbook visibility ».
+- `TODO(contenu)` `web:recipes.filtersAria` : nom accessible du groupe de filtres (Tous, Facile, Moyen, Expert, Rapide, Favoris). Provisoire FR : « Filtres des recettes » ; EN : « Recipe filters ».
+- Noms accessibles obtenus sans nouveau texte : l'icône « options » et le cœur d'une carte ajoutent le titre de la recette après le libellé de l'app (« Ajouter aux favoris, Gratin dauphinois »), les boutons « Retirer » des ingrédients et étapes ajoutent leur numéro (`recipes:editor.ingredientNumber` / `stepNumber`), les groupes d'onglets réutilisent `recipes:view.kicker`, `recipes:detail.editTitle`, `recipes:create.steps.review` et `recipes:editor.difficulty`.
+- Écart assumé : `recipes:list.emptyFirst` dit « Ajoute ta première recette avec le bouton + en haut de l'écran. » ; sur le web le bouton est « Nouvelle recette » en haut de la page. À reformuler pour le web si marketing le souhaite (clé web dédiée).
+- Écart assumé : `recipes:create.sourceHint` et `reviewHint` (« Pour continuer, ajoute… ») sont affichés sous les boutons désactivés, comme l'app. Les alertes de l'app « Source incomplète » et « Champs manquants » n'ont pas d'équivalent (le bouton « Continuer » est désactivé tant qu'il manque quelque chose) ; `create.missingFieldsMessage` n'est utilisé que si l'enregistrement est tenté avec un brouillon incomplet.
+- Le recadrage 4:3 de la photo (sélecteur de l'app) n'existe pas dans le navigateur : aucun texte concerné.
+

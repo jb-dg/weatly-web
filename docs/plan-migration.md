@@ -116,7 +116,7 @@ Tests : Playwright — `curl /privacy` et `/en/privacy` renvoient du HTML conten
 6. `.htaccess` (weatly.fr et www vers `https://weatly.net`) : validé.
 7. `robots.txt` : on garde le `Disallow` des chemins privés (recommandé).
 8. « {{name}}'s Kitchen » supprimé de l'interface française : `web:nav.kitchen` FR = « Cuisine de {{name}} » (à valider) ; EN inchangé. L'app FR n'a pas d'équivalent (écart noté).
-9. Messages d'extraction de `src/features/recipes/addFlow.ts` : inchangés jusqu'au lot 7.
+9. Messages d'extraction de `src/features/recipes/addFlow.ts` : inchangés jusqu'au lot 7 (fait au lot 7 : passés par `i18n.t`, clés `recipes:create.messages.*` de l'app).
 
 ### Lot 2 bis — Onboarding « comme dans l'app » (4–5 jours) — décision utilisateur du 26/10/2026
 
@@ -194,8 +194,18 @@ Navigation de semaines + sélecteur, vue jour / semaine, choix de recette (`reci
 
 ### Lot 7 — Recettes et livres (6–8 jours)
 
-Livres en base (`recipe_books`, `book_id`, emoji, renommer, supprimer, déplacer, ajouter des recettes), **reprise des livres `localStorage`** existants à la première ouverture (décision), favoris, recherche, URL par recette et par livre, ajout au planning, 9 unités, difficulté et unités traduites, ajout de recette (Lien web, Copier-coller, Manuel) avec `addFlow.ts` partagé ; retrait du repli `fetch(url)` direct (CORS).
+Livres en base (`recipe_books`, `book_id`, emoji, renommer, supprimer, déplacer, ajouter des recettes), favoris, recherche, URL par recette et par livre, ajout au planning, 9 unités, difficulté et unités traduites, ajout de recette (Lien web, Copier-coller, Manuel) avec `addFlow.ts` partagé ; retrait du repli `fetch(url)` direct (CORS). **Les livres `localStorage` du web ne sont pas repris** : abandon décidé au lot 0 (l'ancienne clé `recipe-books:<foyer>` n'est ni lue ni supprimée par le web ; ces livres n'existaient que dans ce navigateur).
 **Fin de lot** : un livre créé sur le web apparaît dans l'app et chez les autres membres.
+
+> **Statut (lot 7, fait côté code)** par l'agent `web-dev`, non commité, non déployé.
+> - **Code** : `src/features/recipes/{types,addFlow}.ts` sont désormais les copies de ceux de l'app (9 unités, `isFavorite`, durées ; messages d'extraction via `i18n.t("recipes:create.messages.*")`, repli `fetch(url)` retiré, seule l'edge function `recipe-html` lit la page) ; `src/features/recipes/api.ts` (lecture, insertion avec `book_id` en une requête, modification, suppression, favori, avec les replis `42703` de l'app) ; `form.ts` (règles du formulaire de modification) ; `search.ts` (recherche par titre, filtres Tous / difficulté / Rapide / Favoris) ; `src/features/planner/quickAdd.ts` (« Ajouter au planning » : semaine en cours, relue puis écrite par `fetchWeekDays` / `saveWeekDays` de `planner/api.ts`, `{ recipe, recipeId }` comme `quickAddToWeek` de l'app) ; `src/lib/recipeBooks.ts` (déjà la copie de `books.ts`). Écran : `src/web/pages/RecipesPage/` réécrit sur le kit `src/components/ui/` et `recipes.css` (tokens seulement, vérifié par `tests/tokens.test.mjs`).
+> - **URLs** : `/recipes` (livre du foyer), `/recipes/books/:bookId`, `/recipes/:recipeId` (`?mode=edit` pour modifier), `/recipes/new` (`?book=<id>`). Retour du navigateur, rechargement et liens directs fonctionnent ; livre ou recette inconnus : « Livre introuvable » / « Recette introuvable. ».
+> - **Fonctions** (toutes présentes dans l'app, aucune en plus) : livres (créer avec emoji, privé / partagé avec le foyer, renommer + emoji, supprimer avec confirmation, changer le partage, déplacer une recette, retirer du livre, ajouter des recettes existantes, créer un livre depuis le sélecteur d'une recette ou de l'assistant) ; favoris (cœur, optimiste, annulé en cas d'échec) ; recherche et filtres ; ajout au planning (confirmation avant de remplacer) ; lecture, modification (onglets Infos / Ingrédients / Étapes, durée par pas de 5 min, 9 unités, photos avec couverture, confirmation avant d'abandonner) et suppression ; assistant d'ajout en 3 étapes avec brouillon (`recipe-add-flow:<foyer>`).
+> - **Photo** : même envoi que l'app (`media/recipes/<userId>/recipe-<date>.jpg`, JPEG 0,86, aucune réduction de taille, mêmes messages). Écart : pas de recadrage 4:3 (sélecteur natif de l'app).
+> - **Textes** : uniquement les clés synchronisées, plus trois noms accessibles provisoires (`web:recipes.bookEmojiLabel`, `visibilityAria`, `filtersAria`, `docs/demandes-contenu.md` §13). `web:recipes.bookDeleteFailed` supprimée (l'app a `recipes:bookScreen.deleteFailed`).
+> - **Vérifié** : `npm run check` (typecheck, `check:native`, `check:locales`, Vitest : 288 tests dont 83 nouveaux : `recipeAddFlow`, `recipeTypes` (9 unités, durées, libellés FR / EN), `recipeSearch`, `recipeForm`, `recipeBooks`, `recipeApi`, `recipeQuickAdd`, `recipesData`), `npm run build`, Playwright `--workers=2` sur le build : 55 tests de `e2e/recipes.spec.ts` verts contre le Supabase simulé étendu (`e2e/helpers/fakeSupabase.ts` : `recipes` et `recipe_books` comme PostgREST, suppression d'un livre qui remet `book_id` à null, colonnes absentes, stockage, edge function `recipe-html`) : créer / renommer / supprimer / partager un livre, ajout d'une recette de chaque façon, favoris, recherche, filtres, ajout au planning, URLs directes, photo, FR / EN, mobile 375 px, axe-core (WCAG 2.2 AA).
+> - **Non testé** : de bout en bout contre un **vrai Supabase** : RLS de `recipe_books` (qui voit un livre partagé, qui peut le modifier), cascade réelle `ON DELETE SET NULL`, stockage réel, edge function `recipe-html` réelle (sites de recettes réels) ; **« un livre créé sur le web apparaît dans l'app et chez les autres membres » n'est vérifié qu'avec le simulateur** (le web écrit la même ligne `recipe_books` que l'app, avec `owner_id` et `household_id`), à confirmer à la main : même foyer, deux comptes, web puis app. Pas de test sur Safari / Firefox ; pas d'essai avec une base sans les colonnes récentes autrement qu'en Vitest (`recipeApi`).
+> - **Reste (lot 10)** : l'ancien CSS des recettes de `src/styles.css` n'est plus utilisé par cet écran mais n'est pas supprimé : classes devenues mortes (`.recipes-layout`, `.recipe-books-*`, `.book-*`, `.photo-*`, `.recipe-reader*`, `.recipe-grid`, `.editor-panel`, `.hero-surface`, `.count-chip`…) à retirer, classes encore utilisées ailleurs à garder (`.recipe-card` / `.recipe-cover` / `.recipe-slider` par l'accueil, `.recipe-picker-*` et `.modal-backdrop` par les courses, `.empty-recipes` par les courses) ; contraste du bouton principal (blanc sur `#BC6C25` = 3,74:1, point de design ouvert de `docs/audit-design-ux.md` §6) : `e2e/recipes.spec.ts` n'écarte que ce cas. Correction faite au passage : les liens d'icône de la barre du haut n'avaient plus de nom accessible sous 640 px (`link-name`), libellé maintenant masqué visuellement au lieu de `display: none`.
 
 ### Lot 8 — Courses (2–3 jours)
 
@@ -229,7 +239,7 @@ Passe responsive (bureau / tablette / mobile) inspirée des `SplitView` de l'app
 
 - Lots 0–1 : `git revert` des commits du lot ; aucune donnée migrée.
 - Lot 2 : garder l'ancien build déployable (dossier `dist` précédent) jusqu'à la validation sur l'hébergeur ; la règle de réécriture Apache se remet en une ligne.
-- Lot 7 (livres) : la reprise des livres locaux ne supprime pas la clé `localStorage` avant confirmation de l'écriture en base.
+- Lot 7 (livres) : `git revert` du lot ; aucune donnée migrée (les livres locaux sont abandonnés, l'ancienne clé `localStorage` n'est jamais lue ni supprimée). Les livres créés par le web depuis ce lot sont des lignes `recipe_books` ordinaires, qui restent en base après un retour arrière.
 
 ## 6. Décisions à prendre par l'utilisateur
 
@@ -237,7 +247,7 @@ Passe responsive (bureau / tablette / mobile) inspirée des `SplitView` de l'app
 2. **Partage du code** : copie synchronisée S1 (recommandé maintenant) ou paquet partagé S2 (impose une restructuration de `cook-planner`).
 3. **Autoriser l'installation** des dépendances listées au §2 au moment du lot 2.
 4. **Langue des pages privées** : bilingue dès le lot 2 (recommandé, les locales existent) ou plus tard.
-5. **Livres locaux** : reprise automatique en base, ou abandon.
+5. ~~**Livres locaux**~~ décidé (lot 0) : **abandon**, pas de reprise (voir lot 7).
 6. ~~**Onboarding web**~~ décidé le 26/10/2026 : « comme dans l'app » (lot 2 bis). Reste **Apple sur le web** (voir l'audit de parité).
 7. **Environnement de test** : Supabase local (recommandé) ou projet Supabase de préproduction.
 

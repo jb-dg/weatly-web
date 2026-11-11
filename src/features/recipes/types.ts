@@ -1,5 +1,21 @@
+// Copie de cook-planner/features/recipes/types.ts. Ne pas modifier sans aligner sur l'app.
+// Écarts voulus : pas de couleurs ni de libellés ici (React Native / thème de l'app) ;
+// les libellés traduits sont dans src/lib/i18n/labels.ts (difficultyLabel, unitLabel)
+// et les teintes de difficulté en CSS (recipes.css, classe rb-tone--<clé>).
+// Difficulté et unités sont enregistrées en français (recipes.difficulty, JSON des
+// ingrédients) : ce sont des identifiants, traduits seulement à l'affichage.
+
 export type Difficulty = "Facile" | "Moyen" | "Expert";
-export type IngredientUnit = "pièce" | "unité" | "ml" | "gr";
+export type IngredientUnit =
+  | "pièce"
+  | "unité"
+  | "ml"
+  | "gr"
+  | "kg"
+  | "l"
+  | "càs"
+  | "càc"
+  | "pincée";
 
 export type Ingredient = {
   id: string;
@@ -27,6 +43,7 @@ export type Recipe = {
   imageUrls: string[];
   coverImageUrl: string;
   bookId: string | null;
+  isFavorite: boolean;
 };
 
 export type RecipeFormState = {
@@ -56,7 +73,18 @@ export type RecipeInput = {
 };
 
 export const DIFFICULTIES: Difficulty[] = ["Facile", "Moyen", "Expert"];
-export const INGREDIENT_UNITS: IngredientUnit[] = ["pièce", "unité", "ml", "gr"];
+
+export const INGREDIENT_UNITS: IngredientUnit[] = [
+  "pièce",
+  "unité",
+  "gr",
+  "kg",
+  "ml",
+  "l",
+  "càs",
+  "càc",
+  "pincée",
+];
 
 export const createIngredient = (): Ingredient => ({
   id: String(Date.now() + Math.random()),
@@ -70,6 +98,44 @@ export const createRecipeStep = (order = 1): RecipeStep => ({
   order,
   text: "",
 });
+
+// `duration` is free text: recipes imported from a URL get a normalized
+// "30 min"/"1 h 30" label, but manual entry (RecipeForm) has no unit
+// enforcement, so older/manually-typed values can be a bare number like
+// "30". Anything that already has a unit (a letter) is left untouched.
+export const formatDurationLabel = (duration: string): string => {
+  const trimmed = duration.trim();
+  if (!trimmed || /[a-zA-Z]/.test(trimmed)) return trimmed;
+  return `${trimmed} min`;
+};
+
+// Best-effort read of any stored duration shape — "1 h 30 min", "1 h 30",
+// "1h30", "2 h", "45 min", a bare "30" — into minutes, so the hour/minute
+// picker can open on the recipe's current value. 0 means "no duration".
+export const parseDurationToMinutes = (duration: string): number => {
+  const text = duration.trim().toLowerCase();
+  if (!text) return 0;
+  const hourMatch = text.match(/(\d+)\s*h(?:eures?|rs?)?\s*(\d+)?/);
+  if (hourMatch) {
+    const hours = Number(hourMatch[1]);
+    if (hourMatch[2]) return hours * 60 + Number(hourMatch[2]);
+    const minuteMatch = text.slice(hourMatch.index! + hourMatch[0].length).match(/(\d+)/);
+    return hours * 60 + (minuteMatch ? Number(minuteMatch[1]) : 0);
+  }
+  const minuteMatch = text.match(/(\d+)/);
+  return minuteMatch ? Number(minuteMatch[1]) : 0;
+};
+
+// Same "1 h 30 min" / "2 h" / "45 min" shape the URL import already writes,
+// so picker-entered and imported durations read the same everywhere.
+export const formatDurationFromMinutes = (minutes: number): string => {
+  if (minutes <= 0) return "";
+  const hours = Math.floor(minutes / 60);
+  const remaining = minutes % 60;
+  if (hours && remaining) return `${hours} h ${remaining} min`;
+  if (hours) return `${hours} h`;
+  return `${remaining} min`;
+};
 
 const cleanStepText = (value: string): string =>
   value
@@ -153,9 +219,9 @@ export const mapRecipe = (row: {
   cover_image_url?: string | null;
   coverImageUrl?: string | null;
   book_id?: string | null;
+  is_favorite?: boolean | null;
 }): Recipe => ({
   id: String(row.id),
-  bookId: row.book_id ?? null,
   title: row.title,
   duration: row.duration ?? "",
   difficulty: (row.difficulty as Difficulty) ?? "Facile",
@@ -170,6 +236,8 @@ export const mapRecipe = (row: {
     row.coverImageUrl ??
     sanitizeImageUrls(row.image_urls ?? row.imageUrls)[0] ??
     "",
+  bookId: row.book_id ?? null,
+  isFavorite: row.is_favorite ?? false,
 });
 
 export const createEmptyFormState = (): RecipeFormState => ({

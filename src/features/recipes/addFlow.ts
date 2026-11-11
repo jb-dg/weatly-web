@@ -1,3 +1,8 @@
+// Copie de cook-planner/features/recipes/addFlow.ts. Ne pas modifier sans aligner sur l'app.
+// Écart voulu : le repli `fetch(url)` direct vers la page de la recette est retiré
+// (le navigateur le bloque par CORS) ; seule l'edge function `recipe-html` lit la page.
+// Les messages d'extraction passent par i18n (recipes:create.messages.*), comme dans l'app.
+import i18n from "@/lib/i18n";
 import {
   createEmptyFormState,
   createIngredient,
@@ -9,8 +14,8 @@ import {
   RecipeStep,
   sanitizeImageUrls,
   sanitizeRecipeSteps,
-} from "./types";
-import { supabase } from "../../lib/supabase";
+} from "@/features/recipes/types";
+import { supabase } from "@/lib/supabase";
 
 export type RecipeSourceType = "url" | "paste" | "manual";
 export type ExtractionStatus = "idle" | "loading" | "done" | "error";
@@ -44,6 +49,8 @@ export type SourceExtractionResult = {
   description: string;
   steps: RecipeStep[];
   sourceUrl: string;
+  imageUrls?: string[];
+  coverImageUrl?: string;
   message: string;
 };
 
@@ -320,27 +327,6 @@ const inferDurationFromText = (value: string): { label: string; minutes: number 
   }
 
   return { label: `${minutes} min`, minutes: totalMinutes };
-};
-
-const withTimeout = async <T>(
-  promise: Promise<T>,
-  timeoutMs: number
-): Promise<T> => {
-  let timeoutId: ReturnType<typeof setTimeout> | null = null;
-
-  const timeoutPromise = new Promise<never>((_, reject) => {
-    timeoutId = setTimeout(() => {
-      reject(new Error("timeout"));
-    }, timeoutMs);
-  });
-
-  try {
-    return await Promise.race([promise, timeoutPromise]);
-  } finally {
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-    }
-  }
 };
 
 const decodeHtmlEntities = (value: string): string =>
@@ -682,7 +668,7 @@ const extractRecipeFromWprm = (
     sourceUrl: source,
     message:
       ingredients.length > 0
-        ? "Ingrédients extraits avec quantités/unités depuis la page."
+        ? i18n.t("recipes:create.messages.ingredientsFromPage")
         : fallback.message,
   };
 };
@@ -751,8 +737,8 @@ const extractRecipeFromHtml = (
     sourceUrl: source,
     message:
       ingredients.length || steps.length
-        ? "Recette extraite depuis la page: vérifie puis ajuste."
-        : "Extraction partielle depuis la page: complète les champs manquants.",
+        ? i18n.t("recipes:create.messages.fromPageAdjust")
+        : i18n.t("recipes:create.messages.partialRecipe"),
   };
 };
 
@@ -767,7 +753,7 @@ const parseTextRecipe = (source: string): SourceExtractionResult => {
   if (!lines.length) {
     return {
       ...baseForm,
-      message: "Texte vide: complète les champs manuellement.",
+      message: i18n.t("recipes:create.messages.emptyText"),
     };
   }
 
@@ -826,8 +812,8 @@ const parseTextRecipe = (source: string): SourceExtractionResult => {
     sourceUrl: "",
     message:
       parsedIngredients.length || steps.length
-        ? "Recette pré-remplie: vérifie les ingrédients et les étapes." 
-        : "Extraction partielle: certains champs restent à compléter.",
+        ? i18n.t("recipes:create.messages.prefilled")
+        : i18n.t("recipes:create.messages.notAllFound"),
   };
 };
 
@@ -850,8 +836,8 @@ const parseUrlRecipeFallback = (source: string): SourceExtractionResult => {
     sourceUrl: source,
     message:
       titleFromUrl || inferredDuration.label
-        ? "Lien analysé localement: complète les champs manquants."
-        : "Analyse limitée du lien: complète la recette manuellement.",
+        ? i18n.t("recipes:create.messages.pagePartlyRead")
+        : i18n.t("recipes:create.messages.linkTooThin"),
   };
 };
 
@@ -865,24 +851,10 @@ const fetchRecipeHtml = async (source: string): Promise<string | null> => {
       return data.html;
     }
   } catch {
-    // Fall back to direct fetch when the Edge Function is not deployed yet.
+    // Pas de repli par un `fetch` direct : CORS le bloque dans un navigateur.
   }
 
-  try {
-    const response = await withTimeout(
-      fetch(source, {
-        headers: {
-          Accept: "text/html,application/xhtml+xml",
-        },
-      }),
-      9000
-    );
-
-    if (!response.ok) return null;
-    return await response.text();
-  } catch {
-    return null;
-  }
+  return null;
 };
 
 const parseUrlRecipe = async (source: string): Promise<SourceExtractionResult> => {
@@ -915,7 +887,7 @@ const parseUrlRecipe = async (source: string): Promise<SourceExtractionResult> =
       : {}),
     message:
       wprmExtraction && jsonLdExtraction
-        ? "Recette extraite depuis la page (quantités/unités + étapes)."
+        ? i18n.t("recipes:create.messages.fromPageCheck")
         : wprmExtraction?.message ?? jsonLdExtraction?.message ?? fallback.message,
   };
 
@@ -987,6 +959,8 @@ export const parseStoredAddRecipeDraft = (
   try {
     const parsed = JSON.parse(rawValue) as Partial<AddRecipeDraft>;
 
+    // A draft saved back when "photo" or "search" were offered as sources
+    // (both since removed) falls back to manual entry like any unknown value.
     const sourceType =
       parsed.sourceType === "url" ||
       parsed.sourceType === "paste" ||
@@ -1090,7 +1064,7 @@ export const getExtractionFromSource = async (
   const baseForm = createEmptyFormState();
   return {
     ...baseForm,
-    message: "Saisie manuelle activée.",
+    message: i18n.t("recipes:create.messages.manualEnabled"),
   };
 };
 
