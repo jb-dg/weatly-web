@@ -25,6 +25,7 @@ for (const file of [
   "src/web/pages/PlannerPage/planner.css",
   "src/web/pages/HomePage/home.css",
   "src/web/pages/RecipesPage/recipes.css",
+  "src/web/pages/ShoppingListPage/shopping.css",
 ]) {
   test(`${file} n'utilise que des tokens`, () => {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");

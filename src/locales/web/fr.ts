@@ -41,9 +41,11 @@ const fr = {
   // tant que le web ne l'a pas ; formulations adoucies, à valider par marketing
   // (docs/demandes-contenu.md §7). Lot 6 : le planning est en temps réel sur le
   // web, donc « en temps réel » est rétabli pour le menu de la semaine
-  // seulement (features.household.description). Les recettes et la liste de
-  // courses ne le sont pas encore sur le web : intro, householdStrip et
-  // features.sync restent adoucis (voir §12 du même document).
+  // (features.household.description). Lot 8 : la liste de courses l'est aussi,
+  // donc features.sync est rétabli (« Synchronisé en direct »). intro,
+  // householdStrip et auth.heroText restent adoucis : ils parlent aussi des
+  // recettes, qui ne se mettent pas à jour en direct (ni sur le web ni dans
+  // l'app) — voir §15 du même document.
   landing: {
     note: "On mange quoi cette semaine ?",
     title: "Le planning de repas qu'on organise à plusieurs.",
@@ -70,8 +72,9 @@ const fr = {
           "Générée depuis le planning, avec fusion automatique des ingrédients en double.",
       },
       sync: {
-        title: "Toujours à jour",
-        description: "Ta liste de courses est partagée avec ton foyer : chacun retrouve la même, à jour.",
+        // RÉTABLI au lot 8 (marketing à valider) : la liste de courses web est en temps réel.
+        title: "Synchronisé en direct",
+        description: "Un ingrédient coché par un membre du foyer apparaît aussitôt chez les autres.",
       },
     },
     ctaSignUp: "Créer mon compte gratuitement",
@@ -157,11 +160,11 @@ const fr = {
     filtersAria: "Filtres des recettes",
   },
 
-  // TODO(contenu) : repris de l'ancien ShoppingListPage.
+  // TODO(contenu) : courses (lot 8), voir docs/demandes-contenu.md §14.
   shopping: {
-    kicker: "Marché",
-    toMeasure: "À doser",
-    noMatchingRecipes: "Aucune recette du planning ne correspond à tes recettes.",
+    // TODO(contenu) : nom accessible du groupe de puces « rayon » de la barre d'ajout
+    // (l'app n'a pas de libellé). Provisoire, à valider (docs/demandes-contenu.md §14).
+    categoryAria: "Rayon",
   },
 };
 

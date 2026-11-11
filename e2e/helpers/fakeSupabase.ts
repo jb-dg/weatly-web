@@ -15,9 +15,14 @@ import type { BrowserContext, Route, WebSocketRoute } from "@playwright/test";
  *   l'envoi d'une photo (`/storage/v1/object/media/…`) est journalisé dans
  *   `uploads` et l'URL publique répond par une image. Edge function
  *   `recipe-html` : réponse pilotée par `recipeHtml`.
+ * - Courses (lot 8) : `shopping_list_items` se comporte comme PostgREST (tri
+ *   `order=`, insertion unitaire ou multiple avec `Prefer: return=representation`,
+ *   mise à jour et suppression par filtre, `created_at` croissant), avec des
+ *   méthodes pour écrire « comme quelqu'un d'autre » (`externalShopping*`).
  * - Realtime : protocole Phoenix v1 de supabase-js (`phx_join`, `heartbeat`,
- *   événements `postgres_changes`) ; toute écriture sur `weekly_menus` est
- *   diffusée aux sockets abonnés, comme le ferait la base.
+ *   événements `postgres_changes`) ; toute écriture sur `weekly_menus` et sur
+ *   `shopping_list_items` est diffusée aux sockets abonnés à la table, comme le
+ *   ferait la base (REPLICA IDENTITY FULL : un DELETE porte la ligne entière).
  * - Un même `FakeBackend` peut servir plusieurs contextes de navigateur (deux
  *   utilisateurs du même foyer) ou plusieurs pages d'un contexte (deux onglets).
  *
@@ -83,7 +88,7 @@ export class FakeBackend {
   };
   /** Journal des requêtes REST : `METHOD table`. */
   log: Array<{ method: string; table: string; query: string; body?: any; user: string }> = [];
-  private sockets = new Set<{ userId: string; ws: WebSocketRoute; joins: Map<string, number> }>();
+  private sockets = new Set<{ userId: string; ws: WebSocketRoute; joins: Map<string, { id: number; table: string }> }>();
   private nextId = 1;
   private nextBindingId = 1;
 
@@ -91,6 +96,10 @@ export class FakeBackend {
   failWeekReads = false;
   /** Les prochaines écritures de `weekly_menus` échouent (500), `n` fois. */
   failWeekWrites = 0;
+  /** Les prochaines écritures de `shopping_list_items` échouent (500), `n` fois. */
+  failShoppingWrites = 0;
+  /** Les prochaines lectures de `shopping_list_items` échouent (500), `n` fois. */
+  failShoppingReads = 0;
   private holds: InternalGate[] = [];
 
   /** Colonnes « absentes » de la base (migration pas encore passée) : 42703 si une requête les cite. */
@@ -170,22 +179,25 @@ export class FakeBackend {
     return gate;
   }
 
-  broadcast(type: "INSERT" | "UPDATE" | "DELETE", row: Row) {
+  broadcast(type: "INSERT" | "UPDATE" | "DELETE", row: Row, table = "weekly_menus") {
     for (const socket of this.sockets) {
-      for (const [topic, bindingId] of socket.joins) {
+      for (const [topic, binding] of socket.joins) {
+        if (binding.table !== table) continue;
+        // weekly_menus : un DELETE ne porte que l'id ; shopping_list_items (REPLICA IDENTITY FULL) : la ligne.
+        const oldRecord = type !== "DELETE" ? {} : table === "weekly_menus" ? { id: row.id } : row;
         socket.ws.send(
           JSON.stringify({
             topic,
             event: "postgres_changes",
             payload: {
-              ids: [bindingId],
+              ids: [binding.id],
               data: {
                 schema: "public",
-                table: "weekly_menus",
+                table,
                 commit_timestamp: new Date().toISOString(),
                 type,
                 record: type === "DELETE" ? {} : row,
-                old_record: type === "DELETE" ? { id: row.id } : {},
+                old_record: oldRecord,
                 columns: [],
                 errors: null,
               },
@@ -254,6 +266,10 @@ export class FakeBackend {
 
     if (table === "recipes" || table === "recipe_books") {
       return this.handleCookbookTable(route, table, method, url, body);
+    }
+
+    if (table === "shopping_list_items") {
+      return this.handleShoppingTable(route, method, url, body);
     }
 
     if (method === "GET" || method === "HEAD") {
@@ -375,6 +391,127 @@ export class FakeBackend {
     return route.fulfill({ json: [] });
   }
 
+  // ---- Courses (lot 8) ----
+
+  /** Ligne de `shopping_list_items` complétée comme le ferait la base. */
+  private newShoppingRow(entry: Row): Row {
+    const row: Row = {
+      quantity: null,
+      unit: null,
+      is_checked: false,
+      source: "manual",
+      recipe_id: null,
+      category: null,
+      household_id: null,
+      ...entry,
+    };
+    row.id = row.id ?? `shop-${this.nextId++}`;
+    row.created_at = row.created_at ?? this.nextTimestamp();
+    return row;
+  }
+
+  shoppingRows(): Row[] {
+    return this.tables.shopping_list_items;
+  }
+
+  /** Ajout fait « par quelqu'un d'autre » (l'app, un autre membre) : insertion + diffusion. */
+  externalShoppingInsert(entry: Row, broadcast = true) {
+    const row = this.newShoppingRow(entry);
+    this.tables.shopping_list_items.push(row);
+    if (broadcast) this.broadcast("INSERT", row, "shopping_list_items");
+    return row;
+  }
+
+  externalShoppingUpdate(id: string, patch: Row, broadcast = true) {
+    const row = this.tables.shopping_list_items.find((entry) => entry.id === id);
+    if (!row) throw new Error(`shopping_list_items ${id} introuvable`);
+    Object.assign(row, patch);
+    if (broadcast) this.broadcast("UPDATE", row, "shopping_list_items");
+    return row;
+  }
+
+  externalShoppingDelete(id: string, broadcast = true) {
+    const row = this.tables.shopping_list_items.find((entry) => entry.id === id);
+    if (!row) throw new Error(`shopping_list_items ${id} introuvable`);
+    this.tables.shopping_list_items = this.tables.shopping_list_items.filter((entry) => entry.id !== id);
+    if (broadcast) this.broadcast("DELETE", row, "shopping_list_items");
+  }
+
+  private async handleShoppingTable(route: Route, method: string, url: URL, body: any) {
+    const request = route.request();
+    const headers = request.headers();
+    const wantsObject = (headers["accept"] ?? "").includes("vnd.pgrst.object+json");
+    const wantsRepresentation = (headers["prefer"] ?? "").includes("return=representation");
+    const select = url.searchParams.get("select");
+
+    const respond = (rows: Row[], status: number) => {
+      const projected = this.project(rows, select);
+      if (wantsObject) {
+        if (projected.length !== 1) {
+          return route.fulfill({ status: 406, json: { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned" } });
+        }
+        return route.fulfill({ status, json: projected[0] });
+      }
+      return route.fulfill({ status, json: projected });
+    };
+
+    if (method === "GET" || method === "HEAD") {
+      if (this.failShoppingReads > 0) {
+        this.failShoppingReads -= 1;
+        return route.fulfill({ status: 500, json: { code: "XX000", message: "boom" } });
+      }
+      const rows = [...this.filterRows("shopping_list_items", url.searchParams)];
+      // Plusieurs `order=` successifs (is_checked.asc, created_at.asc) : tri stable par colonne, dans l'ordre inverse.
+      const orders = url.searchParams.getAll("order");
+      for (const order of [...orders].reverse()) {
+        const [column, direction] = order.split(".");
+        rows.sort((a, b) => String(a[column] ?? "").localeCompare(String(b[column] ?? "")));
+        if (direction === "desc") rows.reverse();
+      }
+      if (method === "HEAD") {
+        return route.fulfill({
+          status: 200,
+          headers: { "content-range": `*/${rows.length}`, "access-control-expose-headers": "Content-Range" },
+        });
+      }
+      return respond(rows, 200);
+    }
+
+    if (this.failShoppingWrites > 0) {
+      this.failShoppingWrites -= 1;
+      return route.fulfill({ status: 500, json: { code: "XX000", message: "boom" } });
+    }
+
+    if (method === "POST") {
+      const created = (Array.isArray(body) ? body : [body]).map((entry) => {
+        const row = this.newShoppingRow(entry);
+        this.tables.shopping_list_items.push(row);
+        this.broadcast("INSERT", row, "shopping_list_items");
+        return row;
+      });
+      return wantsRepresentation ? respond(created, 201) : route.fulfill({ status: 201, body: "" });
+    }
+
+    if (method === "PATCH") {
+      const rows = this.filterRows("shopping_list_items", url.searchParams);
+      for (const row of rows) {
+        Object.assign(row, body);
+        this.broadcast("UPDATE", row, "shopping_list_items");
+      }
+      return wantsRepresentation ? respond(rows, 200) : route.fulfill({ status: 204, body: "" });
+    }
+
+    if (method === "DELETE") {
+      const rows = this.filterRows("shopping_list_items", url.searchParams);
+      const ids = new Set(rows.map((row) => row.id));
+      this.tables.shopping_list_items = this.tables.shopping_list_items.filter((row) => !ids.has(row.id));
+      for (const row of rows) this.broadcast("DELETE", row, "shopping_list_items");
+      return route.fulfill({ status: 204, body: "" });
+    }
+
+    return route.fulfill({ json: [] });
+  }
+
   private async maybeHold() {
     const gate = this.holds.shift();
     if (!gate) return;
@@ -385,7 +522,7 @@ export class FakeBackend {
   // ---- Realtime (protocole Phoenix v1) ----
 
   handleSocket(ws: WebSocketRoute, userId: string) {
-    const socket = { userId, ws, joins: new Map<string, number>() };
+    const socket = { userId, ws, joins: new Map<string, { id: number; table: string }>() };
     this.sockets.add(socket);
     ws.onClose(() => this.sockets.delete(socket));
     ws.onMessage((raw) => {
@@ -410,7 +547,7 @@ export class FakeBackend {
       if (message.event === "phx_join") {
         const bindings: any[] = message.payload?.config?.postgres_changes ?? [];
         const answered = bindings.map((binding) => ({ ...binding, id: this.nextBindingId++ }));
-        if (answered[0]) socket.joins.set(message.topic, answered[0].id);
+        if (answered[0]) socket.joins.set(message.topic, { id: answered[0].id, table: String(answered[0].table ?? "") });
         return reply({ status: "ok", response: { postgres_changes: answered } });
       }
       if (message.event === "phx_leave") {

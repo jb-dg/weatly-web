@@ -962,17 +962,6 @@ h2 {
   white-space: nowrap;
 }
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--hearth-warm-black) 32%, transparent);
-  padding: var(--space-2xl);
-  backdrop-filter: blur(8px);
-}
-
 .book-editor-modal {
   display: grid;
   width: min(440px, 100%);
@@ -1536,129 +1525,12 @@ h2 {
   font-weight: var(--weight-bold);
 }
 
-.empty-recipes {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.empty-recipes > svg {
-  flex: 0 0 auto;
-  color: var(--hearth-accent);
-  font-size: var(--text-h1);
-}
-
-.empty-recipes p {
-  margin-top: var(--space-xxs);
-  color: var(--hearth-sage);
-}
-
-.add-bar {
-  display: grid;
-  grid-template-columns: 1fr 130px 110px auto;
-  gap: var(--space-base);
-}
-
-.shopping-subtitle {
-  margin-top: var(--space-xs);
-  color: var(--hearth-sage);
-  font-weight: var(--weight-bold);
-}
-
-.shopping-list {
-  display: grid;
-  gap: var(--space-sm);
-}
-
-.shopping-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--space-md);
-  align-items: center;
-  border: 1px solid color-mix(in srgb, var(--color-surface) 85%, transparent);
-  border-radius: var(--radius-large);
-  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-  padding: var(--space-md);
-}
-
-.shopping-row.is-checked strong {
-  color: var(--hearth-clay);
-  text-decoration: line-through;
-}
-
-.shopping-row div {
-  display: grid;
-  gap: 3px;
-}
-
-.shopping-row span {
-  color: var(--hearth-sage);
-  font-size: var(--text-body-sm);
-}
-
-.clear-checked-button {
-  justify-self: start;
-}
-
-.recipe-picker-modal {
-  max-height: min(760px, calc(100vh - 48px));
-  overflow: hidden;
-}
-
-.recipe-picker-list {
-  display: grid;
-  gap: var(--space-base);
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: var(--space-xxs);
-}
-
-.recipe-picker-option {
-  display: grid;
-  gap: var(--space-xxs);
-  width: 100%;
-  border: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
-  color: var(--hearth-warm-black);
-  padding: var(--space-md);
-  text-align: left;
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease;
-}
-
-.recipe-picker-option:hover {
-  border-color: color-mix(in srgb, var(--hearth-accent) 32%, transparent);
-  background: color-mix(in srgb, var(--hearth-cream) 70%, transparent);
-}
-
-.recipe-picker-option span,
-.recipe-picker-empty {
-  color: var(--hearth-sage);
-  font-size: var(--text-label);
-  font-weight: var(--weight-bold);
-}
-
-.recipe-picker-empty {
-  border: 1px dashed var(--hearth-border);
-  border-radius: var(--radius-medium);
-  background: color-mix(in srgb, var(--hearth-cream) 72%, transparent);
-  padding: var(--space-md);
-  text-align: center;
-}
-
-.check-button,
 .icon-button {
   width: 36px;
   height: 36px;
   border: 1px solid var(--hearth-border);
   background: var(--color-surface);
   color: var(--hearth-accent);
-}
-
-.check-button {
-  border-radius: var(--radius-medium);
 }
 
 .profile-card {
@@ -2117,10 +1989,6 @@ h2 {
   .recipe-reader-hero,
   .recipe-reader-header {
     flex-direction: column;
-  }
-
-  .add-bar {
-    grid-template-columns: 1fr;
   }
 
   .footer nav {

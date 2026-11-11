@@ -19,17 +19,6 @@ export type DayPlan = {
   [extra: string]: unknown;
 };
 
-export type ShoppingItem = {
-  id: string;
-  name: string;
-  quantity: string | null;
-  unit: string | null;
-  isChecked: boolean;
-  source: "manual" | "recipe" | "planner";
-  recipeId: string | null;
-  createdAt: string;
-};
-
 export type ProfilePanel =
   | "profile"
   | "settings"

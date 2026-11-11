@@ -56,8 +56,9 @@ const en: typeof fr = {
         description: "Generated from the planner, with duplicate ingredients merged automatically.",
       },
       sync: {
-        title: "Always up to date",
-        description: "Your shopping list is shared with your household: everyone gets the same one, up to date.",
+        // RESTORED in lot 8 (marketing to validate): the web shopping list is real time.
+        title: "Synced live",
+        description: "An item checked off by one household member shows up instantly for the others.",
       },
     },
     ctaSignUp: "Create my free account",
@@ -137,9 +138,9 @@ const en: typeof fr = {
 
   // TODO(contenu)
   shopping: {
-    kicker: "Market",
-    toMeasure: "To taste",
-    noMatchingRecipes: "None of the planner's meals match your recipes.",
+    // TODO(contenu): accessible name of the aisle chips group in the add bar
+    // (the app has no label). Provisional, to validate (docs/demandes-contenu.md §14).
+    categoryAria: "Aisle",
   },
 };
 
