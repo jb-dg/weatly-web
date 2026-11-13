@@ -27,12 +27,12 @@ describe("publication des conditions d'utilisation", () => {
   it("liste les champs que l'éditeur doit fournir", () => {
     const fields = findPlaceholders(TERMS.fr);
     for (const expected of [
-      "[À COMPLÉTER : nom ou raison sociale]",
-      "[À COMPLÉTER : nom et coordonnées du médiateur]",
+      "[À COMPLÉTER : SIRET]",
+      "[À COMPLÉTER : date]",
     ]) {
       expect(fields).toContain(expected);
     }
-    expect(fields.filter((f) => f === "[À COMPLÉTER]")).toHaveLength(3); // statut/SIRET, adresse, directeur
+    expect(fields.filter((f) => f === "[À COMPLÉTER]")).toHaveLength(1); // adresse (en attente de confirmation de publication)
   });
 });
 

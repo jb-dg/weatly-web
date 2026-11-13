@@ -27,8 +27,12 @@ const builder = (table: string, op: string, payload?: unknown, select?: string) 
   return chain;
 };
 
+// Edge function `recipe-media` simulée : jamais de vrai appel.
+const invoke = vi.fn();
+
 vi.mock("@/lib/supabase", () => ({
   supabase: {
+    functions: { invoke: (...args: unknown[]) => invoke(...args) },
     from: (table: string) => ({
       select: (columns: string) => builder(table, "select", undefined, columns),
       insert: (payload: unknown) => builder(table, "insert", payload),
@@ -161,11 +165,29 @@ describe("updateRecipe / deleteRecipe / favori", () => {
     expect(calls[1].payload).not.toHaveProperty("image_urls");
   });
 
-  it("supprime la recette, limitée au foyer ; l'erreur est remontée", async () => {
+  it("supprime la recette via recipe-media (JWT de l'utilisateur), sans toucher à la table", async () => {
+    invoke.mockResolvedValueOnce({ data: { deleted: 1, removed: 2 }, error: null });
+    await deleteRecipe({ id: "r-1", userId: "u-1", scope: household });
+    expect(invoke).toHaveBeenCalledWith("recipe-media", { body: { action: "deleteRecipe", recipeId: "r-1" } });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("repli 404 (fonction non déployée) : supprime la ligne, limitée au foyer ; l'erreur est remontée", async () => {
+    invoke.mockResolvedValue({ data: null, error: { context: { status: 404 } } });
     await deleteRecipe({ id: "r-1", userId: "u-1", scope: household });
     expect(calls[0]).toMatchObject({ op: "delete", filters: { id: "r-1", household_id: "h-1" } });
+    await deleteRecipe({ id: "r-2", userId: "u-1", scope: solo });
+    expect(calls[1]).toMatchObject({ op: "delete", filters: { id: "r-2", user_id: "u-1" } });
     responses = [{ error: { code: "42501" } }];
     await expect(deleteRecipe({ id: "r-1", userId: "u-1", scope: household })).rejects.toMatchObject({ code: "42501" });
+  });
+
+  it("une autre erreur de la fonction est remontée, sans repli", async () => {
+    invoke.mockResolvedValueOnce({ data: null, error: { context: { status: 500 } } });
+    await expect(deleteRecipe({ id: "r-1", userId: "u-1", scope: household })).rejects.toMatchObject({
+      context: { status: 500 },
+    });
+    expect(calls).toHaveLength(0);
   });
 
   it("écrit le favori ; l'erreur est remontée pour que l'écran annule", async () => {

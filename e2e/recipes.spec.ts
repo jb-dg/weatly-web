@@ -707,8 +707,52 @@ test.describe("modifier et supprimer une recette", () => {
     await context.close();
   });
 
-  test("échec de suppression : message de l'app, la recette reste", async ({ browser }) => {
+  test("suppression via recipe-media (jeton de l'utilisateur) : la recette part, ses photos non utilisées aussi", async ({ browser }) => {
     const backend = newBackend();
+    const photo = "https://example.supabase.co/storage/v1/object/public/media/recipes/u/a.jpg";
+    const shared = "https://example.supabase.co/storage/v1/object/public/media/recipes/u/b.jpg";
+    const r2 = row(backend, "recipes", "r-2")!;
+    r2.image_urls = [photo, shared];
+    r2.cover_image_url = photo;
+    row(backend, "recipes", "r-1")!.image_urls = [shared];
+    const { page, context } = await open(backend, browser, "/recipes/r-2?mode=edit");
+    await page.getByRole("button", { name: "Supprimer la recette" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    expect(backend.functionCalls.filter((call) => call.name === "recipe-media")).toEqual([
+      expect.objectContaining({ method: "POST", authorized: true, body: { action: "deleteRecipe", recipeId: "r-2" } }),
+    ]);
+    expect(row(backend, "recipes", "r-2")).toBeUndefined();
+    expect(backend.removedMedia).toEqual([photo]);
+    await context.close();
+  });
+
+  test("recipe-media non déployée (404) : repli sur la suppression directe de la ligne", async ({ browser }) => {
+    const backend = newBackend();
+    backend.recipeMediaMode = "missing";
+    const { page, context } = await open(backend, browser, "/recipes/r-2?mode=edit");
+    await page.getByRole("button", { name: "Supprimer la recette" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    expect(backend.functionCalls.map((call) => call.name)).toEqual(["recipe-media"]);
+    expect(row(backend, "recipes", "r-2")).toBeUndefined();
+    await context.close();
+  });
+
+  test("échec de recipe-media (500) : message de l'app, la recette reste", async ({ browser }) => {
+    const backend = newBackend();
+    backend.recipeMediaMode = "fail";
+    const { page, context } = await open(backend, browser, "/recipes/r-2?mode=edit");
+    await page.getByRole("button", { name: "Supprimer la recette" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Impossible de supprimer la recette. Réessaie plus tard." })).toBeVisible();
+    expect(row(backend, "recipes", "r-2")).toBeTruthy();
+    await context.close();
+  });
+
+  test("échec de suppression en repli 404 : message de l'app, la recette reste", async ({ browser }) => {
+    const backend = newBackend();
+    backend.recipeMediaMode = "missing";
     const { page, context } = await open(backend, browser, "/recipes/r-2?mode=edit");
     await context.route("**/rest/v1/recipes?*", (route) =>
       route.request().method() === "DELETE" ? route.fulfill({ status: 500, json: { code: "XX000", message: "boom" } }) : route.fallback(),

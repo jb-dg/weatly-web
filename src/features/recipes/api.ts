@@ -4,6 +4,7 @@
 // Mêmes requêtes, mêmes repli sur une base sans les colonnes récentes (42703 =
 // colonne absente : `is_favorite`, puis `image_urls` / `cover_image_url` / `book_id`).
 import type { HouseholdScope } from "@/lib/households";
+import { deleteRecipeWithMedia } from "@/lib/recipeMedia";
 import { supabase } from "@/lib/supabase";
 
 import { mapRecipe, type Recipe, type RecipeInput } from "./types";
@@ -168,7 +169,11 @@ export const updateRecipe = async ({
   if (error) throw error;
 };
 
-/** Supprime une recette (limitée à l'utilisateur ou à son foyer, comme l'app). */
+/**
+ * Supprime une recette (limitée à l'utilisateur ou à son foyer, comme l'app) via
+ * l'edge function `recipe-media`, qui retire aussi ses photos du stockage. Repli
+ * sur la suppression directe de la ligne si la fonction n'est pas déployée (404).
+ */
 export const deleteRecipe = async ({
   id,
   userId,
@@ -178,6 +183,7 @@ export const deleteRecipe = async ({
   userId: string;
   scope: HouseholdScope;
 }): Promise<void> => {
+  if (await deleteRecipeWithMedia(id)) return;
   const column = scope.householdId ? "household_id" : "user_id";
   const value = scope.householdId ?? userId;
   const { error } = await supabase.from("recipes").delete().eq("id", id).eq(column, value);

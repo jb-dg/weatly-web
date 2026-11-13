@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-// Tout fichier CSS de src/ (sauf tokens.css, qui définit les valeurs) ne doit
+// Tout fichier CSS de src/ (sauf tokens.css, qui définit les valeurs, et fonts.css, qui
+// ne contient que des @font-face : la graisse y décrit le fichier de police) ne doit
 // utiliser que des tokens pour les couleurs, tailles de texte, graisses et rayons.
 // La liste est parcourue : un nouveau fichier CSS est contrôlé sans rien ajouter ici.
 const root = new URL("../", import.meta.url).pathname;
@@ -12,7 +13,7 @@ const cssFiles = (dir) =>
     const path = join(dir, name);
     return statSync(path).isDirectory() ? cssFiles(path) : path.endsWith(".css") ? [path] : [];
   });
-const files = cssFiles(join(root, "src")).filter((file) => !file.endsWith("/tokens.css"));
+const files = cssFiles(join(root, "src")).filter((file) => !file.endsWith("/tokens.css") && !file.endsWith("/fonts.css"));
 
 test("la liste des feuilles de style est complète (rien d'oublié)", () => {
   const names = files.map((file) => relative(root, file)).sort();

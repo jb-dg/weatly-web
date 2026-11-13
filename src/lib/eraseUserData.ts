@@ -1,4 +1,5 @@
 import i18n from "./i18n";
+import { purgeMyRecipeMedia } from "./recipeMedia";
 import { supabase } from "./supabase";
 
 // Local-only state that isn't stored in the database: in-progress "add a
@@ -18,8 +19,9 @@ export type EraseResult = { success: boolean; message?: string };
 // admin role, if they were the owner) to another member, and only deletes the
 // household when the user is alone in it. The remaining deletes then only hit
 // personal rows, under the caller's own RLS permissions.
-// Recipe photos (media/recipes/<userId>) are NOT cleaned up: this is a
-// product decision, stated in the privacy policy.
+// Recipe photos (media/recipes/<userId>) are removed afterwards by the
+// recipe-media edge function (purgeMine), best effort: a failure never blocks
+// the erase. Photos of household recipes kept for the other members stay.
 export async function eraseUserData(userId: string): Promise<EraseResult> {
   try {
     {
@@ -39,6 +41,8 @@ export async function eraseUserData(userId: string): Promise<EraseResult> {
         .eq("user_id", userId);
       if (error) throw error;
     }
+
+    await purgeMyRecipeMedia();
 
     // Drop the avatar reference and its stored files (storage has no
     // FK cascade). The profiles row itself is kept so the account stays

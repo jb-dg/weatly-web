@@ -135,7 +135,13 @@ export class FakeBackend {
   rpcFailures: Record<string, { code: string; status?: number; message?: string; once?: boolean }> = {};
   /** RPC « pas encore déployées » (PGRST202). */
   missingRpc = new Set<string>();
-  functionCalls: Array<{ name: string; method: string; user: string; authorized: boolean }> = [];
+  functionCalls: Array<{ name: string; method: string; user: string; authorized: boolean; body?: any }> = [];
+  /** Fausse edge function `recipe-media` : ok, en échec (500) ou non déployée (404). */
+  recipeMediaMode: "ok" | "fail" | "missing" = "ok";
+  /** Photos (URL) retirées du stockage par `recipe-media`, qu'aucune recette n'utilise plus. */
+  removedMedia: string[] = [];
+  /** Fichiers présents dans le stockage (URL publiques) : `purgeMine` retire ceux de recipes/<userId>/ qu'aucune recette n'utilise. */
+  storedMedia: string[] = [];
   /** Réponse de la fausse edge function `delete-account`. */
   deleteAccountMode: "ok" | "fail" | "unauthorized" = "ok";
   /** Renouvellement de la session : ok, réseau coupé, ou session expirée. */
@@ -886,12 +892,46 @@ export class FakeBackend {
     this.tables.household_members = this.tables.household_members.filter((row) => row.user_id !== userId);
   }
 
+  /** Comme `recipe-media` : suppression avec les droits de l'appelant, puis photos devenues inutiles. */
+  private async handleRecipeMedia(route: Route, userId: string, authorized: boolean, body: any) {
+    if (this.recipeMediaMode === "missing") return route.fulfill({ status: 404, json: { code: "NOT_FOUND", message: "Requested function was not found" } });
+    if (!authorized) return route.fulfill({ status: 401, json: { error: "invalid_session" } });
+    if (this.recipeMediaMode === "fail") return route.fulfill({ status: 500, json: { error: "delete_failed" } });
+    const photosOf = (row: Row) => [...(row.image_urls ?? []), row.cover_image_url].filter(Boolean) as string[];
+    const removeUnused = (urls: string[]) => {
+      const inUse = new Set(this.tables.recipes.flatMap(photosOf));
+      const unused = [...new Set(urls)].filter((url) => !inUse.has(url));
+      this.removedMedia.push(...unused);
+      return unused.length;
+    };
+    if (body?.action === "deleteRecipe") {
+      const mine = this.membershipOf(userId);
+      const [column, value] = mine ? ["household_id", mine.household_id] : ["user_id", userId];
+      const deleted = this.tables.recipes.filter((row) => row.id === body.recipeId && row[column] === value);
+      this.tables.recipes = this.tables.recipes.filter((row) => !deleted.includes(row));
+      return route.fulfill({ json: { deleted: deleted.length, removed: removeUnused(deleted.flatMap(photosOf)) } });
+    }
+    if (body?.action === "purgeMine") {
+      const marker = `/recipes/${userId}/`;
+      const urls = new Set(this.storedMedia.filter((url) => url.includes(marker)));
+      return route.fulfill({ json: { removed: removeUnused([...urls]) } });
+    }
+    return route.fulfill({ status: 400, json: { error: "invalid_action" } });
+  }
+
   private async handleFunction(route: Route, name: string, userId: string) {
     const request = route.request();
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204 });
     const authorized = (request.headers()["authorization"] ?? "").startsWith("Bearer ");
-    this.functionCalls.push({ name, method: request.method(), user: userId, authorized });
+    let body: any;
+    try {
+      body = request.postDataJSON() ?? undefined;
+    } catch {
+      body = undefined;
+    }
+    this.functionCalls.push({ name, method: request.method(), user: userId, authorized, body });
     this.events.push(`function:${name}`);
+    if (name === "recipe-media") return this.handleRecipeMedia(route, userId, authorized, body);
     if (name !== "delete-account") return route.fulfill({ json: {} });
     if (!authorized || this.deleteAccountMode === "unauthorized") {
       return route.fulfill({ status: 401, json: { error: "invalid_session" } });

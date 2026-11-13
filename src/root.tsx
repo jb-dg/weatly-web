@@ -14,6 +14,7 @@ import {
 import { I18nextProvider } from "react-i18next";
 import { useT } from "@/lib/i18n/useT";
 
+import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import faviconUrl from "@/assets/images/brand-mark.png";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import i18n from "@/lib/i18n";
@@ -23,22 +24,19 @@ import { privatePageMeta } from "@/seo/meta";
 import { APP_NAME } from "@/lib/appConfig";
 import { LoadingScreen } from "@/web/components/LoadingScreen";
 
+import "./fonts.css";
 import "./styles.css";
 import "./components/ui/ui.css";
 
 export const links: LinksFunction = () => [
   { rel: "icon", type: "image/png", href: faviconUrl },
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  // Police principale (sous-ensemble latin, utilisé par toutes les pages) : préchargée
+  // pour éviter un saut de mise en page ; l'attribut crossorigin est obligatoire pour les polices.
+  { rel: "preload", href: interLatinUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];
 
-// Polices Hearth (Inter pour l'interface, Covered By Your Grace pour l'accent
-// manuscrit) : feuille Google Fonts chargée SANS bloquer le premier rendu
-// (media="print" puis "all" au chargement ; <noscript> pour les navigateurs sans
-// JavaScript), avec font-display: swap. Seules les graisses utilisées (400 à 800).
-const FONTS_HREF =
-  "https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Inter:wght@400;500;600;700;800&display=swap";
-const SHOW_FONTS = `(function(){var l=document.getElementById("weatly-fonts");if(!l)return;function f(){l.media="all"}if(l.sheet){f()}else{l.addEventListener("load",f)}})();`;
+// Polices Hearth (Inter, Covered By Your Grace) : hébergées avec le site, déclarées
+// dans fonts.css (font-display: swap). Aucun appel à un service de polices tiers.
 
 // Par défaut (pages privées, repli SPA, 404) : pas d'indexation. Les pages
 // publiques remplacent ces balises par les leurs.
@@ -65,11 +63,6 @@ export function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: HIDE_LANDING_WHEN_SIGNED_IN }} />
         <Meta />
         <Links />
-        <link id="weatly-fonts" rel="stylesheet" href={FONTS_HREF} media="print" suppressHydrationWarning />
-        <script dangerouslySetInnerHTML={{ __html: SHOW_FONTS }} />
-        <noscript>
-          <link rel="stylesheet" href={FONTS_HREF} />
-        </noscript>
       </head>
       <body>
         {children}

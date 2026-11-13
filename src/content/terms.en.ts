@@ -96,7 +96,7 @@ const termsEn: LegalDoc = {
       id: "ip",
       title: `Intellectual property of the app`,
       blocks: [
-        { p: `The app's name, logo, illustrations, texts, design, and code belong to [TO COMPLETE: publisher's name] or its licensors. You may use it for your personal use and your household's. You may not copy, resell, or modify it, or use its name or logo, without written permission. Third-party fonts and components remain subject to their own licenses.` },
+        { p: `The app's name, logo, illustrations, texts, design, and code belong to Jean-Baptiste DE GENNARO or its licensors. You may use it for your personal use and your household's. You may not copy, resell, or modify it, or use its name or logo, without written permission. Third-party fonts and components remain subject to their own licenses.` },
       ],
     },
     {
@@ -118,7 +118,7 @@ const termsEn: LegalDoc = {
       id: "law",
       title: `Governing law`,
       blocks: [
-        { p: `These terms are governed by **French law**. In case of a dispute, we'll first try to find an amicable solution. If you're a consumer, you can also turn to a consumer mediator: [TO COMPLETE: mediator's name and contact details]. Failing an agreement, the competent courts are those determined by law. [TO COMPLETE: to be confirmed by a lawyer, including for users outside France.]` },
+        { p: `These terms are governed by **French law**. In case of a dispute, we'll first try to find an amicable solution. Since the service is free for now, no consumer mediator applies at this time. Failing an agreement, the competent courts are those determined by law. [TO COMPLETE: to be confirmed by a lawyer, including for users outside France.]` },
       ],
     },
     {
@@ -127,10 +127,10 @@ const termsEn: LegalDoc = {
       blocks: [
         {
           ul: [
-            `Publisher: [TO COMPLETE: name or company name]`,
-            `Status and number (SIRET or equivalent): [TO COMPLETE]`,
+            `Publisher: Jean-Baptiste DE GENNARO`,
+            `Status and number (SIRET or equivalent): private individual (non-professional); SIRET: [TO COMPLETE: SIRET]`,
             `Address: [TO COMPLETE]`,
-            `Publication director: [TO COMPLETE]`,
+            `Publication director: Jean-Baptiste DE GENNARO`,
             `Website host: O2switch, SAS, Chemin des Pardiaux, 63000 Clermont-Ferrand, France [TO COMPLETE: street number, if you want to include it, from O2switch's legal notice]. The app also uses Supabase for its data (see the [Privacy Policy](/en/privacy)).`,
             `Contact: ${contact} or the [Help and contact](/en/support) page`,
           ],

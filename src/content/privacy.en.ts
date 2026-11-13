@@ -25,7 +25,7 @@ const privacyEn: LegalDoc = {
       id: "controller",
       title: `Who is responsible for your data`,
       blocks: [
-        { p: `${APP_NAME} is an app and a website (${APP_DOMAIN}; ${APP_ALIAS_DOMAIN} redirects to ${APP_DOMAIN}) published by [TO COMPLETE: publisher's name, status, and address — the previous version read "JB-DG, as an individual"], "we". We are responsible for processing the personal data described in this document, within the meaning of the General Data Protection Regulation (GDPR).` },
+        { p: `${APP_NAME} is an app and a website (${APP_DOMAIN}; ${APP_ALIAS_DOMAIN} redirects to ${APP_DOMAIN}) published by Jean-Baptiste DE GENNARO, a private individual (non-professional), [TO COMPLETE: address], "we". We are responsible for processing the personal data described in this document, within the meaning of the General Data Protection Regulation (GDPR).` },
         { p: `For any question or request about your data, write to us at ${SUPPORT_EMAIL}.` },
       ],
     },
@@ -47,15 +47,15 @@ const privacyEn: LegalDoc = {
             `**Profile**: a username, which you choose; until you do, ${APP_NAME} creates one from the part of your email before the "@". An optional profile photo. A copy of your email address is also kept in your profile. Your household members see your username and your photo.`,
             `**Logging in with Google or Apple**: if you choose this method, we receive your email address and, depending on what the service shares, your name [TO COMPLETE: check in Supabase Auth what is kept, for Google and for Apple]. We never receive or store your Google or Apple password.`,
             `**What you create**: your recipes (title, ingredients, steps, time, difficulty, number of servings, note, source link, photos), your cookbooks, your favorites, your meal plan (lunches, dinners, free notes), and your shopping list.`,
-            `**Household**: the household's name, its invite code, the list of its members and their roles, and the email addresses of the people you invite. An invite is kept until it's accepted, declined, or canceled [TO COMPLETE: retention period for invites that have been handled].`,
-            `**Importing a recipe from a link**: the address you paste is sent to a function hosted at Supabase, which downloads the page and sends it back to your phone. Your phone reads the page and pulls the recipe text from it. We only keep the recipe you save, with its source link [TO COMPLETE: check that the function's logs don't keep the imported addresses]. The site you point to receives a request from our servers (or from your phone, if the function isn't available).`,
+            `**Household**: the household's name, its invite code, the list of its members and their roles, and the email addresses of the people you invite. An invite is kept with its status, the date of your reply, and the invited person's email address, including once it has been handled, as long as the household exists and the person who sent it has an account; it is deleted with the household or with that person's account. We don't purge them automatically.`,
+            `**Importing a recipe from a link**: the address you paste is sent to a function hosted at Supabase, which downloads the page and sends it back to your phone. Your phone reads the page and pulls the recipe text from it. We only keep the recipe you save, with its original address (the source link). The function logs nothing and stores neither the address nor the page. The Supabase platform's own logs do, however, keep technical metadata about the request (time, status, headers, probably including your IP address), without the imported address or the page content, for a period that depends on the Supabase plan, on the order of a few days at most. The site you point to sees Supabase's servers, not your IP address. If the function fails, the app (the website has no such fallback) downloads the page directly from your phone: the site then sees your IP address. The photos the page offers are not copied to our storage: they stay links to that site.`,
             `**Importing a recipe from pasted text**: the text is read on your phone. It only reaches our servers if you save the recipe.`,
-            `**Photos**: the ones you pick from your photo library (the app uses neither the camera nor the microphone): your profile photo and your recipe photos. They're stored at Supabase (a file storage service, separate from the database), and each one has an unlisted web address: anyone who knows that exact address can open it. **Recipe photos are not deleted automatically with your account** (see sections 7 and 8).`,
+            `**Photos**: the ones you pick from your photo library (the app uses neither the camera nor the microphone): your profile photo and your recipe photos. They're stored at Supabase (a file storage service, separate from the database), and each one has an unlisted web address: anyone who knows that exact address can open it. Recipe photos are deleted from storage along with their recipe (see sections 7 and 8).`,
             `**On your device**: your language, the draft of a recipe in progress, and your login session.`,
-            `**App updates**: when it starts, the app asks Expo whether an update is available, which sends it some technical information [TO COMPLETE: specify which, from Expo's documentation].`,
+            `**App updates**: when it starts, the mobile app asks Expo (u.expo.dev) whether an update is available. Expo then receives a random ID specific to your installation of the app, the platform (iOS or Android), the app's runtime version, the update channel, update IDs, and your IP address. After a crash at startup, the (truncated) error message may also be sent to it.`,
           ],
         },
-        { p: `We don't collect your location, your contacts, or any payment, health, or browsing data. Camera and microphone access is turned off in the app. No advertising ID is collected, and no third-party analytics or advertising tool is built into ${APP_NAME} [TO COMPLETE: confirm against the full list of dependencies before publishing].` },
+        { p: `We don't collect your location, your contacts, or any payment, health, or browsing data. Camera and microphone access is turned off in the app. No advertising ID is collected, and no third-party analytics, advertising, or crash-tracking tool is built into ${APP_NAME}, in the app or on the website. The app doesn't send push notifications. The website hosts its own fonts: your browser contacts no third-party font service.` },
       ],
     },
     {
@@ -82,13 +82,13 @@ const privacyEn: LegalDoc = {
         { p: `${APP_NAME} relies on technical providers that process your data on our behalf, only to run the service:` },
         {
           ul: [
-            `**Supabase**: database, authentication, photo storage, and functions (importing a recipe from a link, account deletion). Exchanges with Supabase are encrypted (HTTPS/TLS).`,
+            `**Supabase**: database, authentication, photo storage, and functions (importing a recipe from a link, account deletion, deleting recipe photos). Exchanges with Supabase are encrypted (HTTPS/TLS).`,
             `**O2switch** (a simplified joint-stock company, Chemin des Pardiaux, 63000 Clermont-Ferrand, France): hosting the ${APP_DOMAIN} website, and sending the confirmation and password reset emails from noreply@${APP_DOMAIN}. For sending, O2switch sees the recipient's address and the content of the email.`,
-            `**Expo**: app updates.`,
+            `**Expo**: updates of the mobile app (see section 3).`,
             `**Google and Apple**: only if you use "Continue with Google" or "Continue with Apple". They then act as identity providers, under their own privacy rules.`,
           ],
         },
-        { p: `Your household members see your username, your photo, and what you share with the household. When you import a recipe from a link, the site you point to receives a request.` },
+        { p: `Your household members see your username, your photo, and what you share with the household. When you import a recipe from a link, the site you point to receives a request from our servers (see section 3).` },
         { p: `We don't share your data with any other third party, and in particular with no advertising network. [TO COMPLETE: confirm the data processing agreements with each provider.]` },
       ],
     },
@@ -96,7 +96,7 @@ const privacyEn: LegalDoc = {
       id: "hosting",
       title: `Where your data is hosted`,
       blocks: [
-        { p: `Your database and photos are hosted at Supabase, in the [TO COMPLETE: confirm in the Supabase dashboard — the project configuration shows AWS eu-north-1 (Stockholm, Sweden), within the European Union] region. The ${APP_DOMAIN} website is hosted at O2switch, a company headquartered in France [TO COMPLETE: server location, to confirm with O2switch]. The authentication emails also go through O2switch's servers.` },
+        { p: `Your database and photos are hosted at Supabase, in the AWS eu-north-1 region (Stockholm, Sweden), within the European Union. The ${APP_DOMAIN} website is hosted at O2switch, a company headquartered in France, with its servers in France. The authentication emails also go through O2switch's servers.` },
         { p: `Some providers (Expo, Google, Apple, and Supabase as a company) are based outside the European Union [TO COMPLETE: exact list and applicable safeguards, for example standard contractual clauses or the EU-US data privacy framework — to be validated by a lawyer]. If this changes, this policy will be updated.` },
       ],
     },
@@ -104,16 +104,16 @@ const privacyEn: LegalDoc = {
       id: "retention",
       title: `How long we keep your data`,
       blocks: [
-        { p: `Your data is kept as long as your account exists. If you erase your data or delete your account (see the next section), your personal data is deleted right away, **with one exception: your recipe photos**. Three caveats:` },
+        { p: `Your data is kept as long as your account exists. If you erase your data or delete your account (see the next section), your personal data is deleted right away, including your recipe photos. Three points:` },
         {
           ul: [
             `What you added in a household with other members stays available to them.`,
-            `Copies may remain for a while in our providers' technical backups [TO COMPLETE: Supabase backup retention, to check against the plan in use].`,
-            { text: `**Your recipe photos are not deleted automatically.** Here is exactly what that means:`, ul: [
-                `*Where they are:* in Supabase's file storage, each with an unlisted web address.`,
-                `*What is deleted with your account (or with "Erase all my data"):* your profile photo and its files, and the text of your recipes. The recipes therefore disappear from the app and the website.`,
-                `*What is not:* the files of the recipe photos you uploaded. They stay in storage, and anyone who knows a photo's exact address can still open it until we delete it. If you added a photo to a recipe shared with your household, the recipe (and its photo) stays visible to the other members anyway.`,
-                `*How to have them deleted:* write to ${SUPPORT_EMAIL} from your account's email address and ask for your recipe photos to be deleted, **preferably before you delete your account**: afterwards, it will be harder for us to find your files. We delete them within [TO COMPLETE: time frame, within one month like your other rights] and confirm by email.`,
+            `As of today, we don't run any scheduled backup of the database. If this changes, this policy will be updated.`,
+            { text: `**Your recipe photos** are kept in Supabase's file storage, each with an unlisted web address. They are deleted from storage:`, ul: [
+                `when you delete the recipe;`,
+                `when you delete your account;`,
+                `when you use "Erase all my data".`,
+                `*One exception:* a photo still used by another recipe isn't deleted as long as that recipe exists. This is the case for photos of recipes kept for the other members of your household: they are deleted along with those recipes. If a recipe photo seems to remain anyway, write to ${SUPPORT_EMAIL} from your account's email address: we delete it within [TO COMPLETE: time frame, within one month like your other rights] and confirm by email.`,
             ] },
           ],
         },
@@ -126,12 +126,12 @@ const privacyEn: LegalDoc = {
         { p: `You stay in control of your data, in the app (**Profile → Settings → Danger zone**) as on the website (**Profile** page, same buttons [TO COMPLETE: exact path on the website, to align with the app in lot 9 of the web migration plan]):` },
         {
           ul: [
-            `**"Erase all my data"** deletes your recipes, meal plan, shopping list, drafts, and profile photo, and removes you from your household. Your account stays active: your email address and username are kept.`,
-            `**"Delete my account"** deletes your account, your profile (username, email, photo), and your personal data. It can't be undone.`,
+            `**"Erase all my data"** deletes your recipes and their photos, meal plan, shopping list, drafts, and profile photo, and removes you from your household. Your account stays active: your email address and username are kept.`,
+            `**"Delete my account"** deletes your account, your profile (username, email, photo), your recipes with their photos, and your other personal data. It can't be undone.`,
           ],
         },
         { p: `Either way, you leave your household: what you added to it stays available to the other members, and if you were the admin, the role passes to another member. The household is only deleted if you're alone in it.` },
-        { p: `**What is not deleted automatically:** the files of your recipe photos (see section 7 for how to have them deleted).` },
+        { p: `**Recipe photos:** they are deleted along with their recipes. Only the photos of recipes kept for the other members of your household remain, until those recipes are deleted (see section 7).` },
         { p: `You can also ask us to delete your account by email at ${SUPPORT_EMAIL}, without installing the app.` },
       ],
     },
@@ -154,7 +154,7 @@ const privacyEn: LegalDoc = {
       id: "cookies",
       title: `Cookies and local storage`,
       blocks: [
-        { p: `The ${APP_DOMAIN} website only uses the local storage the service needs, in particular to keep your login session. The app keeps your session, your language, and the draft of a recipe in progress on your device. We use no analytics or advertising cookies, and no third-party trackers.` },
+        { p: `The ${APP_DOMAIN} website only uses the local storage the service needs, in particular to keep your login session. The app keeps your session, your language, and the draft of a recipe in progress on your device. We use no analytics or advertising cookies, and no third-party trackers. The website's fonts are served by the website itself: no call to a third-party font service, so no data is sent to a third party for this.` },
       ],
     },
     {

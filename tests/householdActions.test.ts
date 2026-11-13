@@ -36,8 +36,11 @@ const builder = (table: string, op: string, payload?: unknown, select?: string) 
   return chain;
 };
 
+const invoke = vi.fn();
+
 vi.mock("@/lib/supabase", () => ({
   supabase: {
+    functions: { invoke: (...args: unknown[]) => invoke(...args) },
     from: (table: string) => ({
       select: (columns: string) => builder(table, "select", undefined, columns),
       insert: (payload: unknown) => builder(table, "insert", payload),
@@ -77,6 +80,11 @@ import { acceptHouseholdInvite, joinHouseholdByCode } from "@/lib/households";
 beforeEach(() => {
   calls.length = 0;
   responses = [];
+  invoke.mockReset();
+  invoke.mockImplementation(async (name: string) => {
+    calls.push({ kind: "rpc", name: `fn:${name}`, filters: [] });
+    return { data: null, error: null };
+  });
 });
 
 describe("foyer de l'utilisateur", () => {
@@ -283,10 +291,31 @@ describe("effacer mes données", () => {
     expect(calls.some((call) => call.name === "household_members")).toBe(false);
   });
 
+  it("appelle recipe-media purgeMine après la suppression des recettes", async () => {
+    const result = await eraseUserData("u-1");
+    expect(result).toEqual({ success: true });
+    expect(invoke).toHaveBeenCalledWith("recipe-media", { body: { action: "purgeMine" } });
+    const order = calls.map((call) => `${call.name}:${call.op ?? ""}`);
+    expect(order.indexOf("fn:recipe-media:")).toBeGreaterThan(order.indexOf("recipes:delete"));
+  });
+
+  it("ne bloque pas l'effacement si purgeMine échoue (erreur, 404 ou exception)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    invoke.mockResolvedValueOnce({ data: null, error: { context: { status: 500 } } });
+    expect(await eraseUserData("u-1")).toEqual({ success: true });
+    expect(warn).toHaveBeenCalled();
+    invoke.mockResolvedValueOnce({ data: null, error: { context: { status: 404 } } });
+    expect(await eraseUserData("u-1")).toEqual({ success: true });
+    invoke.mockRejectedValueOnce(new Error("réseau"));
+    expect(await eraseUserData("u-1")).toEqual({ success: true });
+    warn.mockRestore();
+  });
+
   it("s'arrête au détachement en échec : rien du contenu n'est supprimé", async () => {
     responses = [{ error: { code: "XX000" } }];
     const result = await eraseUserData("u-1");
     expect(result.success).toBe(false);
     expect(calls.filter((call) => call.op === "delete")).toHaveLength(0);
+    expect(invoke).not.toHaveBeenCalled();
   });
 });

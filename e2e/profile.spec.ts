@@ -838,7 +838,11 @@ test.describe("paramètres", () => {
 
   test("effacer mes données : double confirmation, detach_me_from_household avant les suppressions, foyer des autres intact", async ({ browser }) => {
     const backend = familyBackend();
-    backend.tables.recipes.push(soloRecipe("r-h", { household_id: H }), soloRecipe("r-solo"));
+    const photoUrl = (name: string) => `https://example.supabase.co/storage/v1/object/public/media/recipes/${ME}/${name}`;
+    const MY_PHOTO = photoUrl("mine.jpg");
+    const KEPT_PHOTO = photoUrl("household.jpg");
+    backend.tables.recipes.push(soloRecipe("r-h", { household_id: H, image_urls: [KEPT_PHOTO] }), soloRecipe("r-solo", { image_urls: [MY_PHOTO] }));
+    backend.storedMedia.push(MY_PHOTO, KEPT_PHOTO);
     backend.tables.shopping_list_items.push({ id: "s-1", user_id: ME, household_id: null, name: "Lait" });
     const { page, context } = await open(backend, browser);
     await page.getByRole("button", { name: /Paramètres/ }).click();
@@ -868,12 +872,34 @@ test.describe("paramètres", () => {
     expect(rpcNames(backend)).toContain("detach_me_from_household");
     expect(backend.tables.recipes.map((r) => r.id)).toEqual(["r-h"]);
     expect(backend.tables.recipes[0].user_id).not.toBe(ME);
+    // purgeMine part après la suppression des recettes ; la photo de la recette gardée pour le foyer reste.
+    expect(backend.functionCalls).toEqual([
+      expect.objectContaining({ name: "recipe-media", authorized: true, body: { action: "purgeMine" } }),
+    ]);
+    expect(backend.removedMedia).toEqual([MY_PHOTO]);
     expect(backend.tables.shopping_list_items).toHaveLength(0);
     // Le foyer et ses autres membres sont intacts, l'admin est passé à Léa, le profil reste.
     expect(membersOf(backend)).toEqual([LEA, TOM]);
     expect(backend.tables.households[0].owner_id).toBe(LEA);
     expect(profileOf(backend, ME)).toBeTruthy();
     await context.close();
+  });
+
+  test("effacer mes données : l'échec de recipe-media (500) ou son absence (404) ne bloque pas l'effacement", async ({ browser }) => {
+    for (const mode of ["fail", "missing"] as const) {
+      const backend = familyBackend();
+      backend.recipeMediaMode = mode;
+      backend.tables.recipes.push(soloRecipe("r-solo"));
+      const { page, context } = await open(backend, browser);
+      await page.getByRole("button", { name: /Paramètres/ }).click();
+      await page.getByRole("button", { name: "Effacer toutes mes données" }).click();
+      await dialog(page, "Effacer toutes mes données ?").getByRole("button", { name: "Effacer", exact: true }).click();
+      await dialog(page, "Confirmer l'effacement").getByRole("button", { name: "Tout effacer" }).click();
+      await expect(page.getByText("Données effacées")).toBeVisible();
+      expect(backend.tables.recipes).toHaveLength(0);
+      expect(backend.functionCalls.map((call) => call.name)).toEqual(["recipe-media"]);
+      await context.close();
+    }
   });
 
   test("effacer mes données : si le détachement échoue, rien n'est supprimé et le message de l'app s'affiche", async ({ browser }) => {
@@ -888,6 +914,7 @@ test.describe("paramètres", () => {
     await final.getByRole("button", { name: "Tout effacer" }).click();
     await expect(final.getByText("Impossible d'effacer toutes les données pour le moment. Réessaie plus tard.")).toBeVisible();
     expect(backend.tables.recipes).toHaveLength(1);
+    expect(backend.functionCalls).toHaveLength(0);
     expect(membersOf(backend)).toEqual([ME, LEA, TOM]);
     await context.close();
   });

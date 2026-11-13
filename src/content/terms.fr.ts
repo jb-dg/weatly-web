@@ -96,7 +96,7 @@ const termsFr: LegalDoc = {
       id: "ip",
       title: `Propriété intellectuelle de l'app`,
       blocks: [
-        { p: `Le nom de l'app, son logo, ses illustrations, ses textes, son design et son code appartiennent à [À COMPLÉTER : nom de l'éditeur] ou à ses concédants. Tu as le droit de l'utiliser pour ton usage personnel et celui de ton foyer. Tu ne peux pas la copier, la revendre, la modifier ni utiliser son nom ou son logo sans accord écrit. Les polices et composants tiers restent soumis à leurs propres licences.` },
+        { p: `Le nom de l'app, son logo, ses illustrations, ses textes, son design et son code appartiennent à Jean-Baptiste DE GENNARO ou à ses concédants. Tu as le droit de l'utiliser pour ton usage personnel et celui de ton foyer. Tu ne peux pas la copier, la revendre, la modifier ni utiliser son nom ou son logo sans accord écrit. Les polices et composants tiers restent soumis à leurs propres licences.` },
       ],
     },
     {
@@ -118,7 +118,7 @@ const termsFr: LegalDoc = {
       id: "law",
       title: `Droit applicable`,
       blocks: [
-        { p: `Ces conditions sont régies par le **droit français**. En cas de litige, nous essaierons d'abord de trouver une solution amiable. Si tu es consommateur, tu peux aussi recourir à un médiateur de la consommation : [À COMPLÉTER : nom et coordonnées du médiateur]. À défaut d'accord, les tribunaux compétents sont ceux déterminés par la loi. [À COMPLÉTER : à confirmer par le juriste, y compris pour les utilisateurs hors de France.]` },
+        { p: `Ces conditions sont régies par le **droit français**. En cas de litige, nous essaierons d'abord de trouver une solution amiable. Le service étant gratuit pour l'instant, aucun médiateur de la consommation n'est applicable pour le moment. À défaut d'accord, les tribunaux compétents sont ceux déterminés par la loi. [À COMPLÉTER : à confirmer par le juriste, y compris pour les utilisateurs hors de France.]` },
       ],
     },
     {
@@ -127,10 +127,10 @@ const termsFr: LegalDoc = {
       blocks: [
         {
           ul: [
-            `Éditeur : [À COMPLÉTER : nom ou raison sociale]`,
-            `Statut et numéro (SIRET ou équivalent) : [À COMPLÉTER]`,
+            `Éditeur : Jean-Baptiste DE GENNARO`,
+            `Statut et numéro (SIRET ou équivalent) : particulier (non professionnel) ; SIRET : [À COMPLÉTER : SIRET]`,
             `Adresse : [À COMPLÉTER]`,
-            `Directeur de la publication : [À COMPLÉTER]`,
+            `Directeur de la publication : Jean-Baptiste DE GENNARO`,
             `Hébergeur du site : O2switch, SAS, Chemin des Pardiaux, 63000 Clermont-Ferrand, France [À COMPLÉTER : numéro de voie, si tu veux l'indiquer, d'après les mentions légales d'O2switch]. L'app utilise aussi Supabase pour ses données (voir la [politique de confidentialité](/privacy)).`,
             `Contact : ${contact} ou la page [Aide et contact](/support)`,
           ],

@@ -25,7 +25,7 @@ const privacyFr: LegalDoc = {
       id: "controller",
       title: `Qui est responsable de tes données`,
       blocks: [
-        { p: `${APP_NAME} est une application et un site (${APP_DOMAIN} ; ${APP_ALIAS_DOMAIN} redirige vers ${APP_DOMAIN}) édités par [À COMPLÉTER : nom de l'éditeur, statut et adresse — l'ancienne version indiquait « JB-DG, à titre individuel »], ci-après « nous ». Nous sommes responsables du traitement des données personnelles décrites dans ce document, au sens du Règlement général sur la protection des données (RGPD).` },
+        { p: `${APP_NAME} est une application et un site (${APP_DOMAIN} ; ${APP_ALIAS_DOMAIN} redirige vers ${APP_DOMAIN}) édités par Jean-Baptiste DE GENNARO, particulier (non professionnel), [À COMPLÉTER : adresse], ci-après « nous ». Nous sommes responsables du traitement des données personnelles décrites dans ce document, au sens du Règlement général sur la protection des données (RGPD).` },
         { p: `Pour toute question ou demande concernant tes données, écris-nous à ${SUPPORT_EMAIL}.` },
       ],
     },
@@ -47,15 +47,15 @@ const privacyFr: LegalDoc = {
             `**Profil** : un pseudo, que tu choisis ; tant que tu n'en as pas choisi, ${APP_NAME} en crée un à partir de la partie de ton email avant le « @ ». Une photo de profil, facultative. Une copie de ton adresse email est aussi gardée dans ton profil. Les membres de ton foyer voient ton pseudo et ta photo.`,
             `**Connexion avec Google ou Apple** : si tu choisis cette méthode, nous recevons ton adresse email et, selon ce que le service transmet, ton nom [À COMPLÉTER : vérifier dans Supabase Auth ce qui est conservé, pour Google et pour Apple]. Nous ne recevons ni ne stockons ton mot de passe Google ou Apple.`,
             `**Ce que tu crées** : tes recettes (titre, ingrédients, étapes, durée, difficulté, nombre de personnes, note, lien source, photos), tes livres de recettes, tes favoris, ton planning (déjeuners, dîners, notes libres) et ta liste de courses.`,
-            `**Foyer** : le nom du foyer, son code d'invitation, la liste de ses membres et de leurs rôles, et les adresses email des personnes que tu invites. Une invitation est conservée tant qu'elle n'est pas acceptée, refusée ou annulée [À COMPLÉTER : durée de conservation des invitations déjà traitées].`,
-            `**Import d'une recette par lien** : l'adresse que tu colles est envoyée à une fonction hébergée chez Supabase, qui télécharge la page et la renvoie à ton téléphone. C'est ton téléphone qui lit la page et en tire le texte de la recette. Nous ne gardons que la recette que tu enregistres, avec son lien source [À COMPLÉTER : vérifier que les journaux de la fonction ne conservent pas les adresses importées]. Le site que tu indiques reçoit une requête de la part de nos serveurs (ou de ton téléphone, si la fonction n'est pas disponible).`,
+            `**Foyer** : le nom du foyer, son code d'invitation, la liste de ses membres et de leurs rôles, et les adresses email des personnes que tu invites. Une invitation est conservée avec son statut, la date de ta réponse et l'adresse email de la personne invitée, y compris une fois traitée, tant que le foyer existe et que la personne qui l'a envoyée a un compte ; elle est supprimée avec le foyer ou avec le compte de cette personne. Nous ne les purgeons pas automatiquement.`,
+            `**Import d'une recette par lien** : l'adresse que tu colles est envoyée à une fonction hébergée chez Supabase, qui télécharge la page et la renvoie à ton téléphone. C'est ton téléphone qui lit la page et en tire le texte de la recette. Nous ne gardons que la recette que tu enregistres, avec son adresse d'origine (le lien source). La fonction ne journalise rien et ne stocke ni l'adresse ni la page. Les journaux de la plateforme Supabase gardent en revanche des métadonnées techniques de la requête (heure, statut, en-têtes dont probablement ton adresse IP), sans l'adresse importée ni le contenu de la page, pendant une durée qui dépend de l'offre Supabase, de l'ordre de quelques jours au plus. Le site que tu indiques voit les serveurs de Supabase, pas ton adresse IP. Si la fonction échoue, l'app (le site web n'a pas ce repli) télécharge la page directement depuis ton téléphone : le site voit alors ton adresse IP. Les photos que la page propose ne sont pas copiées chez nous : elles restent des liens vers ce site.`,
             `**Import d'une recette par texte collé** : le texte est lu sur ton téléphone. Il n'est envoyé à nos serveurs que si tu enregistres la recette.`,
-            `**Photos** : celles que tu choisis dans ta photothèque (l'app n'utilise ni la caméra ni le micro) : ta photo de profil et les photos de tes recettes. Elles sont stockées chez Supabase (service de stockage de fichiers, séparé de la base de données) et chacune a une adresse web non listée : toute personne qui connaît cette adresse exacte peut l'ouvrir. **Les photos de recettes ne sont pas supprimées automatiquement avec ton compte** (voir les sections 7 et 8).`,
+            `**Photos** : celles que tu choisis dans ta photothèque (l'app n'utilise ni la caméra ni le micro) : ta photo de profil et les photos de tes recettes. Elles sont stockées chez Supabase (service de stockage de fichiers, séparé de la base de données) et chacune a une adresse web non listée : toute personne qui connaît cette adresse exacte peut l'ouvrir. Les photos de recettes sont supprimées du stockage avec leur recette (voir les sections 7 et 8).`,
             `**Sur ton appareil** : ta langue, le brouillon d'une recette en cours et ta session de connexion.`,
-            `**Mises à jour de l'app** : au démarrage, l'app interroge Expo pour savoir si une mise à jour est disponible, ce qui lui transmet des informations techniques [À COMPLÉTER : préciser lesquelles d'après la documentation d'Expo].`,
+            `**Mises à jour de l'app** : au démarrage, l'app mobile interroge Expo (u.expo.dev) pour savoir si une mise à jour est disponible. Expo reçoit alors un identifiant aléatoire propre à ton installation de l'app, la plateforme (iOS ou Android), la version d'exécution de l'app, le canal de mise à jour, les identifiants de mise à jour, et ton adresse IP. Après un plantage au démarrage, le message d'erreur (tronqué) peut aussi lui être transmis.`,
           ],
         },
-        { p: `Nous ne collectons ni ta localisation, ni tes contacts, ni de données de paiement, de santé ou de navigation. L'accès à la caméra et au micro est désactivé dans l'app. Aucun identifiant publicitaire n'est collecté, et aucun outil d'analyse d'audience ou de publicité tiers n'est intégré à ${APP_NAME} [À COMPLÉTER : à confirmer sur la liste complète des dépendances avant publication].` },
+        { p: `Nous ne collectons ni ta localisation, ni tes contacts, ni de données de paiement, de santé ou de navigation. L'accès à la caméra et au micro est désactivé dans l'app. Aucun identifiant publicitaire n'est collecté, et aucun outil d'analyse d'audience, de publicité ou de suivi des plantages n'est intégré à ${APP_NAME}, ni dans l'app ni sur le site. L'app n'envoie pas de notifications push. Le site héberge lui-même ses polices : ton navigateur ne contacte aucun service de polices tiers.` },
       ],
     },
     {
@@ -82,13 +82,13 @@ const privacyFr: LegalDoc = {
         { p: `${APP_NAME} s'appuie sur des prestataires techniques qui traitent tes données pour notre compte, uniquement pour faire fonctionner le service :` },
         {
           ul: [
-            `**Supabase** : base de données, authentification, stockage des photos et fonctions (import d'une recette par lien, suppression de compte). Les échanges avec Supabase sont chiffrés (HTTPS/TLS).`,
+            `**Supabase** : base de données, authentification, stockage des photos et fonctions (import d'une recette par lien, suppression de compte, suppression des photos de recettes). Les échanges avec Supabase sont chiffrés (HTTPS/TLS).`,
             `**O2switch** (société par actions simplifiée, Chemin des Pardiaux, 63000 Clermont-Ferrand, France) : hébergement du site ${APP_DOMAIN}, et envoi des emails de confirmation et de réinitialisation du mot de passe depuis noreply@${APP_DOMAIN}. Pour l'envoi, O2switch voit l'adresse du destinataire et le contenu de l'email.`,
-            `**Expo** : mises à jour de l'app.`,
+            `**Expo** : mises à jour de l'app mobile (voir la section 3).`,
             `**Google et Apple** : seulement si tu utilises « Continuer avec Google » ou « Continuer avec Apple ». Ils agissent alors comme fournisseurs d'identité, selon leurs propres règles de confidentialité.`,
           ],
         },
-        { p: `Les membres de ton foyer voient ton pseudo, ta photo et ce que tu partages avec le foyer. Quand tu importes une recette par lien, le site que tu indiques reçoit une requête.` },
+        { p: `Les membres de ton foyer voient ton pseudo, ta photo et ce que tu partages avec le foyer. Quand tu importes une recette par lien, le site que tu indiques reçoit une requête de nos serveurs (voir la section 3).` },
         { p: `Nous ne partageons tes données avec aucun autre tiers, et notamment aucune régie publicitaire. [À COMPLÉTER : confirmer les contrats de sous-traitance (DPA) avec chaque prestataire.]` },
       ],
     },
@@ -96,7 +96,7 @@ const privacyFr: LegalDoc = {
       id: "hosting",
       title: `Où sont hébergées tes données`,
       blocks: [
-        { p: `Ta base de données et tes photos sont hébergées chez Supabase, dans la région [À COMPLÉTER : confirmer dans le tableau de bord Supabase — la configuration du projet indique AWS eu-north-1 (Stockholm, Suède), dans l'Union européenne]. Le site ${APP_DOMAIN} est hébergé chez O2switch, société dont le siège est en France [À COMPLÉTER : lieu des serveurs, à confirmer auprès d'O2switch]. Les emails d'authentification passent aussi par les serveurs d'O2switch.` },
+        { p: `Ta base de données et tes photos sont hébergées chez Supabase, dans la région AWS eu-north-1 (Stockholm, Suède), dans l'Union européenne. Le site ${APP_DOMAIN} est hébergé chez O2switch, société dont le siège et les serveurs sont en France. Les emails d'authentification passent aussi par les serveurs d'O2switch.` },
         { p: `Certains prestataires (Expo, Google, Apple et Supabase en tant que société) sont établis hors de l'Union européenne [À COMPLÉTER : liste exacte et garanties applicables, par exemple clauses contractuelles types ou cadre de protection des données UE-États-Unis — à faire valider par un juriste]. Si cela change, cette politique sera mise à jour.` },
       ],
     },
@@ -104,16 +104,16 @@ const privacyFr: LegalDoc = {
       id: "retention",
       title: `Combien de temps nous conservons tes données`,
       blocks: [
-        { p: `Tes données sont conservées tant que ton compte existe. Si tu effaces tes données ou supprimes ton compte (voir la section suivante), tes données personnelles sont supprimées tout de suite, **à une exception près : les photos de tes recettes**. Trois précautions :` },
+        { p: `Tes données sont conservées tant que ton compte existe. Si tu effaces tes données ou supprimes ton compte (voir la section suivante), tes données personnelles sont supprimées tout de suite, y compris les photos de tes recettes. Trois précisions :` },
         {
           ul: [
             `Ce que tu as ajouté dans un foyer avec d'autres membres reste disponible pour eux.`,
-            `Des copies peuvent subsister un temps dans les sauvegardes techniques de nos prestataires [À COMPLÉTER : durée des sauvegardes Supabase, à vérifier selon l'offre souscrite].`,
-            { text: `**Les photos de tes recettes ne sont pas supprimées automatiquement.** Voici ce qu'il en est, précisément :`, ul: [
-                `*Où elles sont :* dans le stockage de fichiers de Supabase, chacune avec une adresse web non listée.`,
-                `*Ce qui est supprimé avec ton compte (ou avec « Effacer toutes mes données ») :* ta photo de profil et ses fichiers, et le texte de tes recettes. Les recettes disparaissent donc de l'app et du site.`,
-                `*Ce qui ne l'est pas :* les fichiers des photos de recettes que tu as envoyées. Ils restent dans le stockage, et toute personne qui connaît l'adresse exacte d'une photo peut encore l'ouvrir, jusqu'à ce que nous la supprimions. Si tu as ajouté une photo à une recette partagée avec ton foyer, la recette (et sa photo) reste de toute façon visible des autres membres.`,
-                `*Comment les faire supprimer :* écris à ${SUPPORT_EMAIL} depuis l'adresse de ton compte, en demandant la suppression de tes photos de recettes, **de préférence avant de supprimer ton compte** : après, nous aurons plus de mal à retrouver tes fichiers. Nous les supprimons dans un délai de [À COMPLÉTER : délai, dans la limite d'un mois comme pour tes autres droits] et nous te confirmons par email.`,
+            `À ce jour, nous ne faisons aucune sauvegarde planifiée de la base de données. Si cela change, cette politique sera mise à jour.`,
+            { text: `**Les photos de tes recettes** sont stockées dans le stockage de fichiers de Supabase, chacune avec une adresse web non listée. Elles sont supprimées du stockage :`, ul: [
+                `quand tu supprimes la recette ;`,
+                `quand tu supprimes ton compte ;`,
+                `quand tu utilises « Effacer toutes mes données ».`,
+                `*Une exception :* une photo encore utilisée par une autre recette n'est pas supprimée tant que cette recette existe. C'est le cas des photos de recettes gardées pour les autres membres de ton foyer : elles sont supprimées avec ces recettes. Si une photo de recette te semble subsister malgré tout, écris à ${SUPPORT_EMAIL} depuis l'adresse de ton compte : nous la supprimons dans un délai de [À COMPLÉTER : délai, dans la limite d'un mois comme pour tes autres droits] et nous te confirmons par email.`,
             ] },
           ],
         },
@@ -126,12 +126,12 @@ const privacyFr: LegalDoc = {
         { p: `Tu gardes la main sur tes données, dans l'app (**Profil → Paramètres → Zone sensible**) comme sur le site (page **Profil**, mêmes boutons [À COMPLÉTER : chemin exact sur le site, à aligner sur l'app au lot 9 du plan de migration web]) :` },
         {
           ul: [
-            `**« Effacer toutes mes données »** supprime tes recettes, ton planning, ta liste de courses, tes brouillons et ta photo de profil, et te retire de ton foyer. Ton compte reste actif : ton adresse email et ton pseudo sont conservés.`,
-            `**« Supprimer mon compte »** supprime ton compte, ton profil (pseudo, email, photo) et tes données personnelles. C'est irréversible.`,
+            `**« Effacer toutes mes données »** supprime tes recettes et leurs photos, ton planning, ta liste de courses, tes brouillons et ta photo de profil, et te retire de ton foyer. Ton compte reste actif : ton adresse email et ton pseudo sont conservés.`,
+            `**« Supprimer mon compte »** supprime ton compte, ton profil (pseudo, email, photo), tes recettes avec leurs photos et tes autres données personnelles. C'est irréversible.`,
           ],
         },
         { p: `Dans les deux cas, tu quittes ton foyer : ce que tu y as ajouté reste disponible pour les autres membres, et si tu en étais l'admin, le rôle passe à un autre membre. Le foyer n'est supprimé que si tu y es seul.` },
-        { p: `**Ce qui n'est pas supprimé automatiquement :** les fichiers des photos de tes recettes (voir la section 7 pour savoir comment les faire supprimer).` },
+        { p: `**Photos de recettes :** elles sont supprimées avec leurs recettes. Seules restent celles de recettes gardées pour les autres membres de ton foyer, jusqu'à la suppression de ces recettes (voir la section 7).` },
         { p: `Tu peux aussi demander la suppression de ton compte par email à ${SUPPORT_EMAIL}, sans installer l'app.` },
       ],
     },
@@ -154,7 +154,7 @@ const privacyFr: LegalDoc = {
       id: "cookies",
       title: `Cookies et stockage local`,
       blocks: [
-        { p: `Le site ${APP_DOMAIN} utilise uniquement le stockage local nécessaire au service, en particulier pour garder ta session de connexion. L'app garde sur ton appareil ta session, ta langue et le brouillon d'une recette en cours. Nous n'utilisons aucun cookie de mesure d'audience ni de publicité, et aucun traceur tiers.` },
+        { p: `Le site ${APP_DOMAIN} utilise uniquement le stockage local nécessaire au service, en particulier pour garder ta session de connexion. L'app garde sur ton appareil ta session, ta langue et le brouillon d'une recette en cours. Nous n'utilisons aucun cookie de mesure d'audience ni de publicité, et aucun traceur tiers. Les polices du site sont servies par le site lui-même : aucun appel à un service de polices tiers, donc aucune donnée transmise à un tiers pour cela.` },
       ],
     },
     {
