@@ -129,9 +129,9 @@ const termsEn: LegalDoc = {
           ul: [
             `Publisher: Jean-Baptiste DE GENNARO`,
             `Status and number (SIRET or equivalent): private individual (non-professional); SIRET: [TO COMPLETE: SIRET]`,
-            `Address: [TO COMPLETE]`,
             `Publication director: Jean-Baptiste DE GENNARO`,
-            `Website host: O2switch, SAS, Chemin des Pardiaux, 63000 Clermont-Ferrand, France [TO COMPLETE: street number, if you want to include it, from O2switch's legal notice]. The app also uses Supabase for its data (see the [Privacy Policy](/en/privacy)).`,
+            `The publisher is a non-professional private individual, so his personal address is not published; he has provided his identity to the website host, which can pass it on to the competent authorities.`,
+            `Website host: o2switch (SAS), Chemin des Pardiaux, 63000 Clermont-Ferrand, France; phone: 04 44 44 60 40. The app also uses Supabase for its data (see the [Privacy Policy](/en/privacy)).`,
             `Contact: ${contact} or the [Help and contact](/en/support) page`,
           ],
         },

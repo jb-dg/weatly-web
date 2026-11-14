@@ -25,7 +25,7 @@ const privacyEn: LegalDoc = {
       id: "controller",
       title: `Who is responsible for your data`,
       blocks: [
-        { p: `${APP_NAME} is an app and a website (${APP_DOMAIN}; ${APP_ALIAS_DOMAIN} redirects to ${APP_DOMAIN}) published by Jean-Baptiste DE GENNARO, a private individual (non-professional), [TO COMPLETE: address], "we". We are responsible for processing the personal data described in this document, within the meaning of the General Data Protection Regulation (GDPR).` },
+        { p: `${APP_NAME} is an app and a website (${APP_DOMAIN}; ${APP_ALIAS_DOMAIN} redirects to ${APP_DOMAIN}) published by Jean-Baptiste DE GENNARO, a private individual (non-professional) and publication director, "we". His personal address is not published: he has provided his identity to the website host, o2switch (SAS), Chemin des Pardiaux, 63000 Clermont-Ferrand, France, phone 04 44 44 60 40; contact is by email at ${SUPPORT_EMAIL}. We are responsible for processing the personal data described in this document, within the meaning of the General Data Protection Regulation (GDPR).` },
         { p: `For any question or request about your data, write to us at ${SUPPORT_EMAIL}.` },
       ],
     },

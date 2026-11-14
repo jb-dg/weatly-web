@@ -129,9 +129,9 @@ const termsFr: LegalDoc = {
           ul: [
             `Éditeur : Jean-Baptiste DE GENNARO`,
             `Statut et numéro (SIRET ou équivalent) : particulier (non professionnel) ; SIRET : [À COMPLÉTER : SIRET]`,
-            `Adresse : [À COMPLÉTER]`,
             `Directeur de la publication : Jean-Baptiste DE GENNARO`,
-            `Hébergeur du site : O2switch, SAS, Chemin des Pardiaux, 63000 Clermont-Ferrand, France [À COMPLÉTER : numéro de voie, si tu veux l'indiquer, d'après les mentions légales d'O2switch]. L'app utilise aussi Supabase pour ses données (voir la [politique de confidentialité](/privacy)).`,
+            `L'éditeur étant un particulier non professionnel, son adresse personnelle n'est pas publiée ; il a communiqué son identité à l'hébergeur du site, qui peut la transmettre aux autorités compétentes.`,
+            `Hébergeur du site : o2switch (SAS), Chemin des Pardiaux, 63000 Clermont-Ferrand, France ; téléphone : 04 44 44 60 40. L'app utilise aussi Supabase pour ses données (voir la [politique de confidentialité](/privacy)).`,
             `Contact : ${contact} ou la page [Aide et contact](/support)`,
           ],
         },

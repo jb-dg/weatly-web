@@ -25,7 +25,7 @@ const privacyFr: LegalDoc = {
       id: "controller",
       title: `Qui est responsable de tes données`,
       blocks: [
-        { p: `${APP_NAME} est une application et un site (${APP_DOMAIN} ; ${APP_ALIAS_DOMAIN} redirige vers ${APP_DOMAIN}) édités par Jean-Baptiste DE GENNARO, particulier (non professionnel), [À COMPLÉTER : adresse], ci-après « nous ». Nous sommes responsables du traitement des données personnelles décrites dans ce document, au sens du Règlement général sur la protection des données (RGPD).` },
+        { p: `${APP_NAME} est une application et un site (${APP_DOMAIN} ; ${APP_ALIAS_DOMAIN} redirige vers ${APP_DOMAIN}) édités par Jean-Baptiste DE GENNARO, particulier (non professionnel) et directeur de la publication, ci-après « nous ». Son adresse personnelle n'est pas publiée : il a communiqué son identité à l'hébergeur du site, o2switch (SAS), Chemin des Pardiaux, 63000 Clermont-Ferrand, France, téléphone 04 44 44 60 40 ; le contact se fait par email à ${SUPPORT_EMAIL}. Nous sommes responsables du traitement des données personnelles décrites dans ce document, au sens du Règlement général sur la protection des données (RGPD).` },
         { p: `Pour toute question ou demande concernant tes données, écris-nous à ${SUPPORT_EMAIL}.` },
       ],
     },

@@ -32,7 +32,7 @@ describe("publication des conditions d'utilisation", () => {
     ]) {
       expect(fields).toContain(expected);
     }
-    expect(fields.filter((f) => f === "[À COMPLÉTER]")).toHaveLength(1); // adresse (en attente de confirmation de publication)
+    expect(fields.filter((f) => f === "[À COMPLÉTER]")).toHaveLength(0); // adresse retirée : coordonnées de l'hébergeur
   });
 });
 
