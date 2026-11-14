@@ -111,7 +111,7 @@ const termsEn: LegalDoc = {
       id: "changes",
       title: `Changes to these terms`,
       blocks: [
-        { p: `We may update these terms, for example if the app changes. For an important change, we'll tell you before it takes effect, [TO COMPLETE: by email or in the app — to choose based on what actually exists]; the update date at the top of this page will change. If you keep using the app after that date, you accept the new version; otherwise, you can delete your account.` },
+        { p: `We may update these terms, for example if the app changes. For an important change, we'll tell you before it takes effect, by email to the address of your account and by a notice on the website; the update date at the top of this page will change. If you keep using the app after that date, you accept the new version; otherwise, you can delete your account.` },
       ],
     },
     {

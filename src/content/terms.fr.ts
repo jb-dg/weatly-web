@@ -111,7 +111,7 @@ const termsFr: LegalDoc = {
       id: "changes",
       title: `Modifier ces conditions`,
       blocks: [
-        { p: `Nous pouvons faire évoluer ces conditions, par exemple si l'app change. En cas de changement important, nous te le dirons avant son entrée en vigueur, [À COMPLÉTER : par email ou dans l'app — à choisir selon ce qui existe réellement] ; la date de mise à jour en haut de cette page changera. Si tu continues à utiliser l'app après cette date, tu acceptes la nouvelle version ; sinon, tu peux supprimer ton compte.` },
+        { p: `Nous pouvons faire évoluer ces conditions, par exemple si l'app change. En cas de changement important, nous te le dirons avant son entrée en vigueur, par email à l'adresse de ton compte et par un avis sur le site ; la date de mise à jour en haut de cette page changera. Si tu continues à utiliser l'app après cette date, tu acceptes la nouvelle version ; sinon, tu peux supprimer ton compte.` },
       ],
     },
     {
