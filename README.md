@@ -58,7 +58,7 @@ npm run check:locales  # échoue si la copie diffère de l'app ou si FR/EN n'ont
 
 Essai avec un Apache local : un `httpd.conf` minimal (modules `rewrite`, `dir`, `mime`, `headers`, `authz_core`, `unixd`) avec `DocumentRoot` sur `dist/client` et `AllowOverride All`, puis `PLAYWRIGHT_BASE_URL=http://127.0.0.1:<port> npm run test:e2e`.
 
-Côté Supabase (Authentication > URL configuration) : l'URL du site et les URL de redirection doivent inclure `https://weatly.net/` (connexion Google / Apple et liens des emails reviennent sur `/`, qui renvoie vers `/home`).
+Côté Supabase (Authentication > URL configuration) : l'URL du site doit être `https://weatly.net` et les URL de redirection doivent inclure `https://weatly.net/auth/callback` (connexion Google et liens des e-mails y reviennent). La liste complète des étapes de mise en production est dans `docs/mise-en-production.md`.
 
 ## Notes
 

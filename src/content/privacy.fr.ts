@@ -89,7 +89,7 @@ const privacyFr: LegalDoc = {
           ],
         },
         { p: `Les membres de ton foyer voient ton pseudo, ta photo et ce que tu partages avec le foyer. Quand tu importes une recette par lien, le site que tu indiques reçoit une requête de nos serveurs (voir la section 3).` },
-        { p: `Nous ne partageons tes données avec aucun autre tiers, et notamment aucune régie publicitaire. Supabase agit comme sous-traitant au sens de l'article 28 du RGPD pour l'hébergement de la base de données, en région UE (Stockholm, Suède : AWS eu-north-1), et son accord de traitement de données (DPA) encadre ce traitement [À COMPLÉTER : confirmer que le DPA Supabase est accepté].` },
+        { p: `Nous ne partageons tes données avec aucun autre tiers, et notamment aucune régie publicitaire. Supabase agit comme sous-traitant au sens de l'article 28 du RGPD pour l'hébergement de la base de données, en région UE (Stockholm, Suède : AWS eu-north-1), et son accord de traitement de données (DPA), intégré à ses conditions d'utilisation, encadre ce traitement.` },
       ],
     },
     {

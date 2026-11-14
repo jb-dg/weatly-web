@@ -89,7 +89,7 @@ const privacyEn: LegalDoc = {
           ],
         },
         { p: `Your household members see your username, your photo, and what you share with the household. When you import a recipe from a link, the site you point to receives a request from our servers (see section 3).` },
-        { p: `We don't share your data with any other third party, and in particular with no advertising network. Supabase acts as a processor within the meaning of Article 28 of the GDPR for hosting the database, in an EU region (Stockholm, Sweden: AWS eu-north-1), and its data processing agreement (DPA) governs this processing [TO COMPLETE: confirm that the Supabase DPA is accepted].` },
+        { p: `We don't share your data with any other third party, and in particular with no advertising network. Supabase acts as a processor within the meaning of Article 28 of the GDPR for hosting the database, in an EU region (Stockholm, Sweden: AWS eu-north-1), and its data processing agreement (DPA), incorporated into its terms of service, governs this processing.` },
       ],
     },
     {
