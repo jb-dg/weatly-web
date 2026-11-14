@@ -88,22 +88,31 @@ Pages publiques en anglais : `/en/privacy` et `/en/support` affichent le contenu
 | Conditions | ~~Adresse de l'éditeur~~ : non publiée (décision du 2026-11-13), remplacée par les coordonnées de l'hébergeur ; à faire valider par un juriste (voir ci-dessous) | §11 |
 | Conditions | Formulation de la limitation de responsabilité, à valider par un juriste | §8 |
 | Conditions | Droit applicable et tribunaux (y compris utilisateurs hors de France), à confirmer par un juriste | §10 |
-| Conditions et politique | Mode d'information des changements importants (email ou dans l'app) | conditions §9, politique §12 |
+| Conditions | Mode d'information des changements importants (à aligner sur la politique : « par email à l'adresse de ton compte et par un avis sur le site ») | conditions §9 |
+| Politique | ~~Mode d'information des changements importants~~ : renseigné le 2026-11-14 (email à l'adresse du compte et avis sur le site) | §12 |
 | Politique | Date de dernière mise à jour | en-tête |
-| Politique | Langue qui fait foi en cas de différence FR/EN (« française ? ») | note sous le titre |
+| Politique | ~~Langue qui fait foi~~ : renseigné le 2026-11-14 (le français) | note sous le titre |
 | Politique | ~~Éditeur : adresse~~ : non publiée, coordonnées de l'hébergeur à la place (décision du 2026-11-13) | §1 |
-| Politique | Ce que Supabase Auth conserve pour Google et pour Apple (nom, photo) | §3 |
+| Politique | ~~Ce que Supabase Auth conserve pour Google et pour Apple~~ : renseigné le 2026-11-14 (Google : relevé dans Supabase Auth ; Apple : formulation prudente « selon ce qu'Apple transmet », non vérifiée) | §3 |
 | Politique | ~~Durée de conservation des invitations déjà traitées~~ : renseigné le 2026-11-13 (conservées tant que le foyer existe et que l'expéditeur a un compte ; supprimées avec le foyer ou le compte ; aucune purge automatique) | §3 |
 | Politique | ~~Journaux de la fonction d'import~~ : renseigné le 2026-11-13 (voir l'alerte ci-dessous) | §3 |
 | Politique | ~~Informations techniques transmises à Expo~~ : renseigné le 2026-11-13 | §3 |
 | Politique | ~~Absence d'outil d'analyse ou de publicité tiers~~ : renseigné le 2026-11-13 ; exception Google Fonts **retirée** après l'hébergement local des polices (voir ci-dessous) | §3 |
-| Politique | Contrats de sous-traitance (DPA) avec chaque prestataire | §5 |
-| Politique | Liste exacte des prestataires hors UE et garanties (clauses types, cadre UE-États-Unis), validée par un juriste | §6 |
-| Politique | Délai de suppression, sur demande, d'une photo de recette qui subsisterait malgré la suppression automatique (dans la limite d'un mois) : placeholder conservé ; à renseigner (30 jours visés) | §7 |
-| Politique | Chemin exact de la zone sensible sur le site, à aligner sur l'app (lot 9) | §8 |
+| Politique | **DPA Supabase : à confirmer** (texte écrit avec le placeholder `[À COMPLÉTER : confirmer que le DPA Supabase est accepté]`) ; aucun DPA affirmé pour les autres prestataires | §5 |
+| Politique | ~~Prestataires hors UE et garanties~~ : renseigné le 2026-11-14 (texte générique, voir la note ci-dessous ; formulation à faire valider par un juriste) | §6 |
+| Politique | ~~Délai de suppression d'une photo sur demande~~ : renseigné le 2026-11-14 (30 jours) | §7 |
+| Politique | ~~Chemin de la zone sensible sur le site~~ : renseigné le 2026-11-14 (Profil → Paramètres → Zone sensible, libellés vérifiés dans `SettingsPanel.tsx` et les locales) | §8 |
 | Aide | Date de dernière mise à jour (« date de publication ») | en-tête |
 
 **Renseigné le 2026-11-13 (réponses de l'utilisateur)** : éditeur et directeur de la publication Jean-Baptiste DE GENNARO, statut « particulier (non professionnel) » (conditions §7, §11 ; politique §1) ; médiateur : texte neutre « service gratuit pour l'instant, aucun médiateur applicable » (conditions §10) ; Supabase AWS eu-north-1 (Stockholm, UE) et serveurs O2switch en France (politique §6) ; sauvegardes : « aucune sauvegarde planifiée à ce jour » (politique §7), sans promesse de durée. 
+
+**Renseigné le 2026-11-14 (réponses de l'utilisateur)** : langue qui fait foi (français), mode d'information des changements (politique §12), contenu conservé par Supabase Auth pour Google (sub, name, full_name, email, picture, avatar_url, provider_id, indicateurs email_verified et phone_verified relevés par l'utilisateur ; le texte ne cite que l'email, le nom, la photo, l'identifiant du compte et les indicateurs de vérification de l'adresse), Apple (formulation prudente), sous-traitance Supabase (article 28 du RGPD, région eu-north-1 Stockholm : **pas Francfort**, une source collée par l'utilisateur disait à tort « Francfort »), transferts hors UE (texte générique), chemin de la zone sensible, délai de 30 jours.
+
+**Champs restants** : (1) dates de mise à jour (politique, Aide, conditions) : à renseigner le jour de la mise en ligne ; (2) **DPA Supabase à confirmer** : tant que l'utilisateur n'a pas confirmé l'avoir accepté (tableau de bord Supabase, section légale), le placeholder reste dans la politique FR/EN §5 ; (3) SIRET (conditions §11) ; (4) limitation de responsabilité et droit applicable des conditions (§8, §10), à faire valider par un juriste ; (5) mode d'information des conditions §9 (à aligner sur la politique).
+
+**Note : formulation à faire valider par un juriste** (transferts hors UE, politique §6). Sources : supabase.com/legal/privacy-resources/data-residency-and-transfers-faq, expo.dev/terms, expo.dev/changelog/2024-12-17-dpf-replaces-privacy-shield. Les garanties de Google et d'Apple ne sont pas détaillées (non vérifiées).
+
+**Note : registre des traitements (article 30 du RGPD).** L'utilisateur devra tenir un registre des traitements en dehors du site (document interne, non publié) et y noter Supabase avec la date du DPA.
 
 **Alertes et suites à donner**
 - **Outils d'analyse : vérifié le 2026-11-13 d'après le code. (Google Fonts : traité, voir l'alerte « Polices » ci-dessous ; le texte qui suit est conservé pour mémoire.)** Aucun outil d'analyse, de publicité ou de suivi tiers dans weatly-web (`package.json`, `src`, `public`, `dist`) ni dans cook-planner (`package.json`, `app.json`, code : ni Sentry, Firebase, PostHog, Mixpanel, GA/GTM, etc.). **Exception : le site charge les polices depuis `fonts.googleapis.com` / `fonts.gstatic.com`** (`src/root.tsx`, feuille CSS + `preconnect`) : le navigateur du visiteur transmet son adresse IP (et des informations techniques) à Google, sans consentement préalable. L'app, elle, embarque ses polices (paquets `@expo-google-fonts`) et n'appelle pas Google. La politique §3 mentionne désormais cette exception (FR/EN). **À décider par l'utilisateur** : héberger Inter et Covered By Your Grace soi-même (fichiers dans le site, plus de requête vers Google), puis retirer l'exception du texte §3 ; sinon la conserver (et, avec l'avis d'un juriste, évaluer si un consentement est nécessaire). Texte à valider par marketing. Deux points liés, non modifiés : la section « Cookies et stockage local » dit « aucun traceur tiers » et reste exact au sens des traceurs, mais à relire avec l'exception ; la liste des prestataires hors UE (§6, placeholder) devra inclure Google si les polices restent chez Google Fonts.

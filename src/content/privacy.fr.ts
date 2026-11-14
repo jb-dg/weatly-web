@@ -17,7 +17,7 @@ const termsSentence = TERMS_PUBLISHED ? " Elle va avec nos [conditions d'utilisa
 
 const privacyFr: LegalDoc = {
   title: "Politique de confidentialité",
-  note: `Cette politique existe en français et en anglais. En cas de différence, la version [À COMPLÉTER : française ?] fait foi.`,
+  note: `Cette politique existe en français et en anglais. En cas de différence, la version française fait foi.`,
   updated: "[À COMPLÉTER : date]",
   numbered: true,
   sections: [
@@ -45,7 +45,7 @@ const privacyFr: LegalDoc = {
           ul: [
             `**Compte** : ton adresse email, ton mot de passe (conservé sous une forme que nous ne pouvons pas lire) et un identifiant unique créé avec le compte.`,
             `**Profil** : un pseudo, que tu choisis ; tant que tu n'en as pas choisi, ${APP_NAME} en crée un à partir de la partie de ton email avant le « @ ». Une photo de profil, facultative. Une copie de ton adresse email est aussi gardée dans ton profil. Les membres de ton foyer voient ton pseudo et ta photo.`,
-            `**Connexion avec Google ou Apple** : si tu choisis cette méthode, nous recevons ton adresse email et, selon ce que le service transmet, ton nom [À COMPLÉTER : vérifier dans Supabase Auth ce qui est conservé, pour Google et pour Apple]. Nous ne recevons ni ne stockons ton mot de passe Google ou Apple.`,
+            `**Connexion avec Google ou Apple** : si tu choisis cette méthode, le service d'authentification (Supabase Auth) conserve ce que le fournisseur transmet. Pour Google : ton adresse email, ton nom, ta photo de profil (un lien fourni par Google), l'identifiant de ton compte chez Google et des indicateurs de vérification de l'adresse email. Pour Apple : selon ce qu'Apple transmet (par exemple une adresse email, qu'Apple peut masquer par un relais privé, et un nom). Nous ne recevons ni ne stockons ton mot de passe Google ou Apple.`,
             `**Ce que tu crées** : tes recettes (titre, ingrédients, étapes, durée, difficulté, nombre de personnes, note, lien source, photos), tes livres de recettes, tes favoris, ton planning (déjeuners, dîners, notes libres) et ta liste de courses.`,
             `**Foyer** : le nom du foyer, son code d'invitation, la liste de ses membres et de leurs rôles, et les adresses email des personnes que tu invites. Une invitation est conservée avec son statut, la date de ta réponse et l'adresse email de la personne invitée, y compris une fois traitée, tant que le foyer existe et que la personne qui l'a envoyée a un compte ; elle est supprimée avec le foyer ou avec le compte de cette personne. Nous ne les purgeons pas automatiquement.`,
             `**Import d'une recette par lien** : l'adresse que tu colles est envoyée à une fonction hébergée chez Supabase, qui télécharge la page et la renvoie à ton téléphone. C'est ton téléphone qui lit la page et en tire le texte de la recette. Nous ne gardons que la recette que tu enregistres, avec son adresse d'origine (le lien source). La fonction ne journalise rien et ne stocke ni l'adresse ni la page. Les journaux de la plateforme Supabase gardent en revanche des métadonnées techniques de la requête (heure, statut, en-têtes dont probablement ton adresse IP), sans l'adresse importée ni le contenu de la page, pendant une durée qui dépend de l'offre Supabase, de l'ordre de quelques jours au plus. Le site que tu indiques voit les serveurs de Supabase, pas ton adresse IP. Si la fonction échoue, l'app (le site web n'a pas ce repli) télécharge la page directement depuis ton téléphone : le site voit alors ton adresse IP. Les photos que la page propose ne sont pas copiées chez nous : elles restent des liens vers ce site.`,
@@ -89,7 +89,7 @@ const privacyFr: LegalDoc = {
           ],
         },
         { p: `Les membres de ton foyer voient ton pseudo, ta photo et ce que tu partages avec le foyer. Quand tu importes une recette par lien, le site que tu indiques reçoit une requête de nos serveurs (voir la section 3).` },
-        { p: `Nous ne partageons tes données avec aucun autre tiers, et notamment aucune régie publicitaire. [À COMPLÉTER : confirmer les contrats de sous-traitance (DPA) avec chaque prestataire.]` },
+        { p: `Nous ne partageons tes données avec aucun autre tiers, et notamment aucune régie publicitaire. Supabase agit comme sous-traitant au sens de l'article 28 du RGPD pour l'hébergement de la base de données, en région UE (Stockholm, Suède : AWS eu-north-1), et son accord de traitement de données (DPA) encadre ce traitement [À COMPLÉTER : confirmer que le DPA Supabase est accepté].` },
       ],
     },
     {
@@ -97,7 +97,7 @@ const privacyFr: LegalDoc = {
       title: `Où sont hébergées tes données`,
       blocks: [
         { p: `Ta base de données et tes photos sont hébergées chez Supabase, dans la région AWS eu-north-1 (Stockholm, Suède), dans l'Union européenne. Le site ${APP_DOMAIN} est hébergé chez O2switch, société dont le siège et les serveurs sont en France. Les emails d'authentification passent aussi par les serveurs d'O2switch.` },
-        { p: `Certains prestataires (Expo, Google, Apple et Supabase en tant que société) sont établis hors de l'Union européenne [À COMPLÉTER : liste exacte et garanties applicables, par exemple clauses contractuelles types ou cadre de protection des données UE-États-Unis — à faire valider par un juriste]. Si cela change, cette politique sera mise à jour.` },
+        { p: `Certains prestataires (Expo, Google, Apple et Supabase en tant que société) peuvent traiter ou transférer des données hors de l'Union européenne : Supabase transfère certaines données vers Singapour et les États-Unis ; Expo et Google sont établis aux États-Unis. Ces transferts reposent sur des garanties telles que des clauses contractuelles types ou le cadre de protection des données UE-États-Unis. Si cela change, cette politique sera mise à jour.` },
       ],
     },
     {
@@ -113,7 +113,7 @@ const privacyFr: LegalDoc = {
                 `quand tu supprimes la recette ;`,
                 `quand tu supprimes ton compte ;`,
                 `quand tu utilises « Effacer toutes mes données ».`,
-                `*Une exception :* une photo encore utilisée par une autre recette n'est pas supprimée tant que cette recette existe. C'est le cas des photos de recettes gardées pour les autres membres de ton foyer : elles sont supprimées avec ces recettes. Si une photo de recette te semble subsister malgré tout, écris à ${SUPPORT_EMAIL} depuis l'adresse de ton compte : nous la supprimons dans un délai de [À COMPLÉTER : délai, dans la limite d'un mois comme pour tes autres droits] et nous te confirmons par email.`,
+                `*Une exception :* une photo encore utilisée par une autre recette n'est pas supprimée tant que cette recette existe. C'est le cas des photos de recettes gardées pour les autres membres de ton foyer : elles sont supprimées avec ces recettes. Si une photo de recette te semble subsister malgré tout, écris à ${SUPPORT_EMAIL} depuis l'adresse de ton compte : nous la supprimons dans un délai de 30 jours et nous te confirmons par email.`,
             ] },
           ],
         },
@@ -123,7 +123,7 @@ const privacyFr: LegalDoc = {
       id: "deletion",
       title: `Suppression de tes données et de ton compte`,
       blocks: [
-        { p: `Tu gardes la main sur tes données, dans l'app (**Profil → Paramètres → Zone sensible**) comme sur le site (page **Profil**, mêmes boutons [À COMPLÉTER : chemin exact sur le site, à aligner sur l'app au lot 9 du plan de migration web]) :` },
+        { p: `Tu gardes la main sur tes données, dans l'app (**Profil → Paramètres → Zone sensible**) comme sur le site (**Profil → Paramètres → Zone sensible**, mêmes boutons) :` },
         {
           ul: [
             `**« Effacer toutes mes données »** supprime tes recettes et leurs photos, ton planning, ta liste de courses, tes brouillons et ta photo de profil, et te retire de ton foyer. Ton compte reste actif : ton adresse email et ton pseudo sont conservés.`,
@@ -161,7 +161,7 @@ const privacyFr: LegalDoc = {
       id: "changes",
       title: `Modifications de cette politique`,
       blocks: [
-        { p: `Nous pouvons mettre à jour cette politique, par exemple si l'app évolue ou si la réglementation change. La date de dernière mise à jour est en haut de cette page. En cas de changement important, nous te le dirons avant son entrée en vigueur, [À COMPLÉTER : par email ou dans l'app — à choisir selon ce qui existe réellement].` },
+        { p: `Nous pouvons mettre à jour cette politique, par exemple si l'app évolue ou si la réglementation change. La date de dernière mise à jour est en haut de cette page. En cas de changement important, nous te le dirons avant son entrée en vigueur, par email à l'adresse de ton compte et par un avis sur le site.` },
       ],
     },
     {

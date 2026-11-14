@@ -17,7 +17,7 @@ const termsSentence = TERMS_PUBLISHED ? " It goes with our [Terms of Use](/en/te
 
 const privacyEn: LegalDoc = {
   title: "Privacy Policy",
-  note: `This policy is available in French and English. If they differ, the [TO COMPLETE: French?] version prevails.`,
+  note: `This policy is available in French and English. If they differ, the French version prevails.`,
   updated: "[TO COMPLETE: date]",
   numbered: true,
   sections: [
@@ -45,7 +45,7 @@ const privacyEn: LegalDoc = {
           ul: [
             `**Account**: your email address, your password (kept in a form we can't read), and a unique ID created with the account.`,
             `**Profile**: a username, which you choose; until you do, ${APP_NAME} creates one from the part of your email before the "@". An optional profile photo. A copy of your email address is also kept in your profile. Your household members see your username and your photo.`,
-            `**Logging in with Google or Apple**: if you choose this method, we receive your email address and, depending on what the service shares, your name [TO COMPLETE: check in Supabase Auth what is kept, for Google and for Apple]. We never receive or store your Google or Apple password.`,
+            `**Logging in with Google or Apple**: if you choose this method, the authentication service (Supabase Auth) keeps what the provider shares. For Google: your email address, your name, your profile photo (a link provided by Google), your account ID at Google, and email address verification flags. For Apple: depending on what Apple shares (for example an email address, which Apple may hide behind a private relay, and a name). We never receive or store your Google or Apple password.`,
             `**What you create**: your recipes (title, ingredients, steps, time, difficulty, number of servings, note, source link, photos), your cookbooks, your favorites, your meal plan (lunches, dinners, free notes), and your shopping list.`,
             `**Household**: the household's name, its invite code, the list of its members and their roles, and the email addresses of the people you invite. An invite is kept with its status, the date of your reply, and the invited person's email address, including once it has been handled, as long as the household exists and the person who sent it has an account; it is deleted with the household or with that person's account. We don't purge them automatically.`,
             `**Importing a recipe from a link**: the address you paste is sent to a function hosted at Supabase, which downloads the page and sends it back to your phone. Your phone reads the page and pulls the recipe text from it. We only keep the recipe you save, with its original address (the source link). The function logs nothing and stores neither the address nor the page. The Supabase platform's own logs do, however, keep technical metadata about the request (time, status, headers, probably including your IP address), without the imported address or the page content, for a period that depends on the Supabase plan, on the order of a few days at most. The site you point to sees Supabase's servers, not your IP address. If the function fails, the app (the website has no such fallback) downloads the page directly from your phone: the site then sees your IP address. The photos the page offers are not copied to our storage: they stay links to that site.`,
@@ -89,7 +89,7 @@ const privacyEn: LegalDoc = {
           ],
         },
         { p: `Your household members see your username, your photo, and what you share with the household. When you import a recipe from a link, the site you point to receives a request from our servers (see section 3).` },
-        { p: `We don't share your data with any other third party, and in particular with no advertising network. [TO COMPLETE: confirm the data processing agreements with each provider.]` },
+        { p: `We don't share your data with any other third party, and in particular with no advertising network. Supabase acts as a processor within the meaning of Article 28 of the GDPR for hosting the database, in an EU region (Stockholm, Sweden: AWS eu-north-1), and its data processing agreement (DPA) governs this processing [TO COMPLETE: confirm that the Supabase DPA is accepted].` },
       ],
     },
     {
@@ -97,7 +97,7 @@ const privacyEn: LegalDoc = {
       title: `Where your data is hosted`,
       blocks: [
         { p: `Your database and photos are hosted at Supabase, in the AWS eu-north-1 region (Stockholm, Sweden), within the European Union. The ${APP_DOMAIN} website is hosted at O2switch, a company headquartered in France, with its servers in France. The authentication emails also go through O2switch's servers.` },
-        { p: `Some providers (Expo, Google, Apple, and Supabase as a company) are based outside the European Union [TO COMPLETE: exact list and applicable safeguards, for example standard contractual clauses or the EU-US data privacy framework — to be validated by a lawyer]. If this changes, this policy will be updated.` },
+        { p: `Some providers (Expo, Google, Apple, and Supabase as a company) may process or transfer data outside the European Union: Supabase transfers some data to Singapore and the United States; Expo and Google are based in the United States. These transfers rely on safeguards such as standard contractual clauses or the EU-US Data Privacy Framework. If this changes, this policy will be updated.` },
       ],
     },
     {
@@ -113,7 +113,7 @@ const privacyEn: LegalDoc = {
                 `when you delete the recipe;`,
                 `when you delete your account;`,
                 `when you use "Erase all my data".`,
-                `*One exception:* a photo still used by another recipe isn't deleted as long as that recipe exists. This is the case for photos of recipes kept for the other members of your household: they are deleted along with those recipes. If a recipe photo seems to remain anyway, write to ${SUPPORT_EMAIL} from your account's email address: we delete it within [TO COMPLETE: time frame, within one month like your other rights] and confirm by email.`,
+                `*One exception:* a photo still used by another recipe isn't deleted as long as that recipe exists. This is the case for photos of recipes kept for the other members of your household: they are deleted along with those recipes. If a recipe photo seems to remain anyway, write to ${SUPPORT_EMAIL} from your account's email address: we delete it within 30 days and confirm by email.`,
             ] },
           ],
         },
@@ -123,7 +123,7 @@ const privacyEn: LegalDoc = {
       id: "deletion",
       title: `Deleting your data and your account`,
       blocks: [
-        { p: `You stay in control of your data, in the app (**Profile → Settings → Danger zone**) as on the website (**Profile** page, same buttons [TO COMPLETE: exact path on the website, to align with the app in lot 9 of the web migration plan]):` },
+        { p: `You stay in control of your data, in the app (**Profile → Settings → Danger zone**) as on the website (**Profile → Settings → Danger zone**, same buttons):` },
         {
           ul: [
             `**"Erase all my data"** deletes your recipes and their photos, meal plan, shopping list, drafts, and profile photo, and removes you from your household. Your account stays active: your email address and username are kept.`,
@@ -161,7 +161,7 @@ const privacyEn: LegalDoc = {
       id: "changes",
       title: `Changes to this policy`,
       blocks: [
-        { p: `We may update this policy, for example if the app changes or the regulations do. The date of the last update is at the top of this page. For an important change, we'll tell you before it takes effect, [TO COMPLETE: by email or in the app — to choose based on what actually exists].` },
+        { p: `We may update this policy, for example if the app changes or the regulations do. The date of the last update is at the top of this page. For an important change, we'll tell you before it takes effect, by email at your account's address and through a notice on the website.` },
       ],
     },
     {
