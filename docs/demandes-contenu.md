@@ -230,3 +230,12 @@ La liste de courses web est maintenant en temps réel (abonnement à `shopping_l
 
 ## 18. Lot 10 : aucun texte nouveau
 La barre d'onglets réutilise `common:tabs.*`, `web:nav.mainLabel` et `home:header.openProfile` ; aucune clé ajoutée aux locales. Le libellé du logo (« Weatly », texte masqué visuellement sur tablette) vient de `APP_NAME`.
+
+## 19. Codes d'invitation durcis : politique de confidentialité et message d'essais (à valider par marketing)
+*Ajouté par `web-dev` (25/11/2026).* D'après les commits `2759cd4` et `f783dcf` de l'app. Textes à valider :
+- Clé `profile:household.join.tooManyAttempts` (synchronisée depuis l'app, non modifiée) : FR « Trop d'essais. Réessaie plus tard. » ; EN « Too many attempts. Try again later. ». Affichée à la place de « Impossible de rejoindre le foyer… » quand le serveur renvoie `PT429`.
+- **Une phrase ajoutée** à la rubrique « Foyer » de la politique de confidentialité (`src/content/privacy.fr.ts`, `privacy.en.ts`, section des données collectées), d'après le fait fourni par l'app, sans autre détail :
+  - FR : « Un compteur d'essais de saisie du code d'invitation (identifiant de ton compte, nombre d'essais et heure) est conservé pour limiter les tentatives abusives, jusqu'à la suppression de ton compte. »
+  - EN : « A counter of invite code entry attempts (your account ID, the number of attempts and the time) is kept to limit abusive attempts, until your account is deleted. »
+  - À vérifier : la durée (« jusqu'à la suppression du compte ») et si la section « Suppression » doit la citer ; la date de mise à jour de la politique n'a pas été modifiée par cette phrase.
+

@@ -84,6 +84,7 @@
     "join": {
       "codeRequired": "Enter the household's invite code.",
       "codeUnknown": "No household matches this code.",
+      "tooManyAttempts": "Too many attempts. Try again later.",
       "success": "You're now sharing this household!",
       "failed": "Couldn't join the household. Check the code you were given."
     },

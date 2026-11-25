@@ -1,7 +1,7 @@
 # Checklist de mise en production — Weatly (web + app)
 
 Rédigée le 2026-11-14 d'après l'état de `weatly-web` (commit `3433739`, branche `develop`) et de `cook-planner` (modifications de la session UX non commitées).
-Cocher chaque case au fur et à mesure. **Ne jamais utiliser `supabase db push` pour les étapes 1 à 5** : il enverrait aussi la migration du foyer (`20261026100000`), qui doit passer en dernier.
+Cocher chaque case au fur et à mesure. **Ne jamais utiliser `supabase db push` pour les étapes 1 à 5** : il enverrait aussi les migrations du foyer (`20261026100000` et `20261125100000`), qui doivent passer en dernier.
 
 Rien de ce qui suit n'a été exécuté contre le vrai Supabase ni sur O2switch : tous les tests tournent sur un Supabase simulé. Si possible, répéter toute la liste d'abord sur un projet Supabase de préproduction.
 
@@ -101,7 +101,20 @@ Machine de build : **Node ≥ 22.22**.
   ```bash
   supabase migration repair --status applied 20261026100000
   ```
+- [ ] **Juste après**, coller et exécuter **seule** `supabase/migrations/20261125100000_*.sql` (codes d'invitation de 12 caractères, limite d'essais, retrait de `resolve_household_by_invite_code`), puis :
+  ```bash
+  supabase migration repair --status applied 20261125100000
+  ```
+  Le web fonctionne avant ces deux migrations grâce au repli PGRST202 de `src/lib/households.ts` ; **après `20261125100000`, le repli ne marche plus** (`resolve_household_by_invite_code` n'est plus appelable) : seul `join_household_by_code` reste. Le web traite déjà `PT429` (« Trop d'essais. Réessaie plus tard. »). Une fois tout déployé, le repli peut être supprimé du web.
+- [ ] **Décision prise : les codes de foyer existants (8 caractères) sont régénérés.** Après `20261125100000`, exécuter **une seule fois** dans l'éditeur SQL :
+  ```sql
+  update public.households set invite_code = public.generate_household_invite_code() where length(invite_code) < 12;
+  ```
+  Conséquences : les codes déjà partagés mais pas encore utilisés cessent de marcher (message « Aucun foyer associé à ce code. ») ; les administrateurs repartagent le nouveau code, visible dans l'app et sur le web ; les membres actuels ne perdent rien.
+- [ ] **Test à la main après la régénération** : un ancien code est refusé et le nouveau fonctionne, sur le web et dans l'app (compte jetable sans foyer). Vérifier aussi le message « Trop d'essais. Réessaie plus tard. » après 10 codes faux en une heure.
 - [ ] Contrôler : `supabase migration list` montre toutes les migrations appliquées, local et distant alignés.
+
+**Ordre final de déploiement** : (1) `20261113110000` ; (2) `20261113100000`, puis `supabase functions deploy recipe-media` et `delete-account` ; (3) app et web mis en ligne ; (4) `20261026100000` ; (5) `20261125100000` juste après ; (6) régénération des codes existants (requête SQL ci-dessus, une seule fois) et test à la main ; `supabase migration repair --status applied <numéro>` après **chaque** migration.
 
 ## 7. Tests à la main, web et app sur le même foyer
 

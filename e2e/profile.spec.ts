@@ -397,6 +397,26 @@ test.describe("créer un foyer et rejoindre par code", () => {
     await context.close();
   });
 
+  test("rejoindre : trop d'essais (PT429) affiche le message dédié, aucun membre ajouté", async ({ browser }) => {
+    const backend = soloBackend();
+    backend.tables.households.find((h) => h.id === "h-lea")!.invite_code = "K7M2QX9P4WDH";
+    const { page, context } = await open(backend, browser);
+    const code = page.getByLabel("Code d'invitation");
+    backend.rpcFailures.join_household_by_code = { code: "PT429", status: 429, message: "Too many attempts" };
+    await code.fill("K7M2-QX9P-4WDH");
+    await page.getByRole("button", { name: "Rejoindre", exact: true }).click();
+    await expect(page.getByText("Trop d'essais. Réessaie plus tard.")).toBeVisible();
+    await expect(page.getByText("Impossible de rejoindre le foyer.")).toHaveCount(0);
+    expect(membersOf(backend, "h-lea")).toEqual([LEA]);
+
+    // Le serveur ignore espaces et tirets : une fois la limite levée, le même code passe.
+    delete backend.rpcFailures.join_household_by_code;
+    await page.getByRole("button", { name: "Rejoindre", exact: true }).click();
+    await expect(dialog(page, "Ajouter tes contenus au foyer ?").or(page.locator(".pf-hh-name"))).toBeVisible();
+    expect(membersOf(backend, "h-lea")).toEqual([LEA, ME]);
+    await context.close();
+  });
+
   test("le code d'un foyer dont on connaît l'identifiant ne suffit pas : aucune insertion directe dans household_members", async ({ browser }) => {
     const backend = soloBackend();
     const { page, context } = await open(backend, browser);
@@ -494,6 +514,30 @@ test.describe("foyer : inviter", () => {
     await expect(modal).toBeHidden();
     await context.close();
   });
+
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 375, height: 800 }]) {
+    test(`code de 12 caractères lisible sans débordement (${viewport.width} px)`, async ({ browser }) => {
+      const backend = familyBackend();
+      backend.tables.households.find((h) => h.id === H)!.invite_code = "K7M2QX9P4WDH";
+      const { page, context } = await open(backend, browser, { viewport });
+      if (viewport.width < 768) await householdRow(page).click();
+      await page.getByRole("button", { name: "Inviter un membre" }).click();
+      const modal = dialog(page, "Inviter dans le foyer");
+      const code = modal.locator(".pf-code");
+      await expect(code).toHaveText("K7M2QX9P4WDH");
+      const fits = await code.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const parent = el.parentElement!.getBoundingClientRect();
+        return {
+          clipped: el.scrollWidth > el.clientWidth,
+          inside: box.left >= parent.left - 0.5 && box.right <= parent.right + 0.5,
+          pageScroll: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+      expect(fits).toEqual({ clipped: false, inside: true, pageScroll: false });
+      await context.close();
+    });
+  }
 
   test("sans Web Share, pas de bouton Partager", async ({ browser }) => {
     const backend = familyBackend();

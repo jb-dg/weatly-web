@@ -48,6 +48,9 @@ type Backend = {
   completedWrites: unknown[];
   pseudoWrites: string[];
   invites: { id: string; email: string; created_at: string }[];
+  /** Réponse de `join_household_by_code` : un foyer rejoint, ou l'erreur PT429 (trop d'essais). */
+  joinResult: "joined" | "tooMany";
+  joinCalls: string[];
 };
 
 const newBackend = (overrides: Partial<Backend> = {}): Backend => ({
@@ -58,6 +61,8 @@ const newBackend = (overrides: Partial<Backend> = {}): Backend => ({
   completedWrites: [],
   pseudoWrites: [],
   invites: [],
+  joinResult: "joined",
+  joinCalls: [],
   ...overrides,
 });
 
@@ -77,6 +82,14 @@ const install = async (page: Page, backend: Backend, { signedIn = true } = {}) =
     const table = url.pathname.replace("/rest/v1/", "");
     const select = url.searchParams.get("select") ?? "";
 
+    if (url.pathname.endsWith("/rpc/join_household_by_code")) {
+      backend.joinCalls.push(request.postDataJSON().p_code);
+      if (backend.joinResult === "tooMany") {
+        return route.fulfill({ status: 429, json: { code: "PT429", message: "Too many attempts", details: null, hint: null } });
+      }
+      backend.household = { id: "h9", name: "Chez Zoé", owner_id: "autre", invite_code: "K7M2QX9P4WDH" };
+      return route.fulfill({ json: "h9" });
+    }
     if (url.pathname.includes("/rest/v1/rpc/")) return route.fulfill({ json: [] });
 
     if (table === "profiles") {
@@ -112,7 +125,7 @@ const install = async (page: Page, backend: Backend, { signedIn = true } = {}) =
     }
     if (table === "households") {
       if (method === "POST") {
-        backend.household = { id: "h1", name: request.postDataJSON().name, owner_id: USER_ID, invite_code: "ABCD1234" };
+        backend.household = { id: "h1", name: request.postDataJSON().name, owner_id: USER_ID, invite_code: "K7M2QX9P4WDH" };
         return route.fulfill({ status: 201, json: backend.household });
       }
       return one(backend.household);
@@ -253,7 +266,7 @@ test.describe("parcours", () => {
 
     await expect(page.getByText("Étape 4 sur 4")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Invite tes proches" })).toBeVisible();
-    await expect(page.getByTestId("invite-code")).toHaveText("ABCD1234");
+    await expect(page.getByTestId("invite-code")).toHaveText("K7M2QX9P4WDH");
     await expect(page.getByRole("button", { name: "Étape précédente" })).toHaveCount(0);
 
     await page.getByPlaceholder("Email du proche").fill("proche@example.test");
@@ -271,6 +284,49 @@ test.describe("parcours", () => {
     await expect(page).toHaveURL(/\/home$/);
     expect(backend.completedWrites).toHaveLength(1);
   });
+
+  test("« J'ai un code » : trop d'essais (PT429) affiche le message dédié, on reste sur l'étape foyer", async ({ page }) => {
+    const backend = newBackend({ joinResult: "tooMany" });
+    await install(page, backend);
+    await page.goto("/onboarding");
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Passer cette étape" }).click();
+    await expect(page.getByText("Étape 3 sur 4")).toBeVisible();
+
+    await page.getByText("J'ai un code", { exact: true }).click();
+    await page.getByLabel(/^Code/).fill("K7M2-QX9P-4WDH");
+    await page.getByRole("button", { name: "Rejoindre le foyer" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Trop d'essais. Réessaie plus tard." })).toBeVisible();
+    await expect(page.getByText("Impossible de rejoindre")).toHaveCount(0);
+    await expect(page.getByText("Étape 3 sur 4")).toBeVisible();
+    expect(backend.joinCalls).toEqual(["K7M2-QX9P-4WDH"]);
+    expect(backend.completedWrites).toHaveLength(0);
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
+    test(`code de 12 caractères lisible sans débordement (${viewport.width} px)`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await install(page, newBackend());
+      await page.goto("/onboarding");
+      await page.getByRole("button", { name: "Continuer" }).click();
+      await page.getByRole("button", { name: "Passer cette étape" }).click();
+      await page.getByPlaceholder(/^Nom du foyer/).fill("Famille Durand");
+      await page.getByRole("button", { name: "Créer le foyer" }).click();
+      const code = page.getByTestId("invite-code");
+      await expect(code).toHaveText("K7M2QX9P4WDH");
+      const fits = await code.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const parent = el.parentElement!.getBoundingClientRect();
+        return {
+          clipped: el.scrollWidth > el.clientWidth,
+          inside: box.left >= parent.left - 0.5 && box.right <= parent.right + 0.5,
+          pageScroll: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+      expect(fits).toEqual({ clipped: false, inside: true, pageScroll: false });
+    });
+  }
 
   test("anglais : textes de l'app en anglais", async ({ page }) => {
     await install(page, newBackend());

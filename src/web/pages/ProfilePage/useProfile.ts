@@ -25,7 +25,11 @@ import {
   type SoloContentCounts,
 } from "@/lib/householdData";
 import { fetchHouseholdMembers } from "@/lib/householdMembers";
-import { acceptHouseholdInvite, joinHouseholdByCode } from "@/lib/households";
+import {
+  acceptHouseholdInvite,
+  joinHouseholdByCode,
+  TOO_MANY_ATTEMPTS,
+} from "@/lib/households";
 import {
   checkInviteEmail,
   hasSoloContent,
@@ -330,7 +334,11 @@ export function useProfile(session: Session) {
       return true;
     } catch (error) {
       console.error("join household", error);
-      setJoinError(t("profile:household.join.failed"));
+      setJoinError(
+        errorCode(error) === TOO_MANY_ATTEMPTS
+          ? t("profile:household.join.tooManyAttempts")
+          : t("profile:household.join.failed"),
+      );
       return false;
     } finally {
       setJoining(false);

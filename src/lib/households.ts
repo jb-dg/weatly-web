@@ -34,9 +34,20 @@ export const fetchHouseholdScope = async (
 // propre ligne : l'ancien chemin continue de marcher (comme dans l'app).
 const isMissingFunction = (error: { code?: string }) => error.code === "PGRST202";
 
+// PT429 : erreur PostgREST (HTTP 429) levée par `join_household_by_code` après
+// 10 codes refusés en une heure (migration 20261125100000 de l'app). Elle n'est
+// pas rattrapée ici : l'appelant affiche `profile:household.join.tooManyAttempts`.
+export const TOO_MANY_ATTEMPTS = "PT429";
+
 // « J'ai un code » : le serveur vérifie le code et ajoute l'appelant. Renvoie
 // l'id du foyer rejoint, ou null si le code ne correspond à aucun foyer. Lève
-// l'erreur 23505 si l'appelant est déjà dans un foyer.
+// l'erreur 23505 si l'appelant est déjà dans un foyer, et PT429 après trop
+// d'essais. Le serveur ignore les espaces et tirets du code (12 caractères).
+//
+// Repli PGRST202 ci-dessous : il cessera de marcher quand
+// `resolve_household_by_invite_code` sera retirée (migration 20261125100000).
+// On pourra le supprimer, avec `resolve_…`, une fois l'app, le web et les
+// migrations tous déployés ; on le garde pour que le web fonctionne avant.
 export const joinHouseholdByCode = async (
   code: string,
   userId: string,

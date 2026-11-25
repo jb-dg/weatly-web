@@ -33,7 +33,8 @@ import type { BrowserContext, Route, WebSocketRoute } from "@playwright/test";
  *   `fetch_my_pending_invites`, `fetch_household_member_profiles`,
  *   `my_solo_content_counts`, `migrate_my_data_to_household`,
  *   `transfer_household_ownership`, `delete_my_household`, `detach_me_from_household`),
- *   journalisées dans `rpcCalls` ; `rpcFailures` / `missingRpc` les font échouer. Edge
+ *   journalisées dans `rpcCalls` ; `rpcFailures` / `missingRpc` les font échouer (ex. `join_household_by_code` :
+ *   `{ code: "PT429", status: 429 }` après 10 échecs par heure ; le serveur ignore espaces et tirets du code). Edge
  *   function `delete-account` SIMULÉE (jamais la vraie) : `functionCalls`,
  *   `deleteAccountMode`. Session : `refreshMode` (ok / offline / expired) et `/logout`.
  * - Un même `FakeBackend` peut servir plusieurs contextes de navigateur (deux
@@ -782,7 +783,7 @@ export class FakeBackend {
       }
       case "join_household_by_code": {
         const household = this.tables.households.find(
-          (row) => row.invite_code === String(args?.p_code ?? "").trim().toUpperCase(),
+          (row) => row.invite_code === String(args?.p_code ?? "").replace(/[\s-]/g, "").toUpperCase(),
         );
         if (!household) return route.fulfill({ json: null });
         if (mine) return fail(409, "23505", "Already in a household");

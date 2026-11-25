@@ -9,7 +9,11 @@ import {
   migrateSoloContentToHousehold,
   type SoloContentCounts,
 } from "@/lib/householdData";
-import { acceptHouseholdInvite, joinHouseholdByCode } from "@/lib/households";
+import {
+  acceptHouseholdInvite,
+  joinHouseholdByCode,
+  TOO_MANY_ATTEMPTS,
+} from "@/lib/households";
 import { pickAndUploadImage } from "@/lib/mediaUpload";
 import { ensureProfileRecord } from "@/lib/profile";
 import { PSEUDO_MAX, PSEUDO_MIN } from "@/lib/pseudo";
@@ -281,7 +285,11 @@ export function useOnboardingFlow(session: Session) {
       await loadHousehold();
     } catch (error) {
       console.error("onboarding: join household", error);
-      setHouseholdError(t("profile:household.join.failed"));
+      setHouseholdError(
+        errorCode(error) === TOO_MANY_ATTEMPTS
+          ? t("profile:household.join.tooManyAttempts")
+          : t("profile:household.join.failed"),
+      );
     } finally {
       setJoining(false);
     }

@@ -595,8 +595,10 @@ button.pf-person:hover {
     font-size: var(--text-h2);
   }
 
+  /* Code de 12 caractères : en h1 + 3 px il déborde de la modale à 375 px. */
   .pf-code {
-    letter-spacing: 3px;
+    font-size: var(--text-h2);
+    letter-spacing: 2px;
   }
 }
 

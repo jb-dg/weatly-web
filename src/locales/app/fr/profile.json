@@ -84,6 +84,7 @@
     "join": {
       "codeRequired": "Renseigne le code d'invitation du foyer.",
       "codeUnknown": "Aucun foyer associé à ce code.",
+      "tooManyAttempts": "Trop d'essais. Réessaie plus tard.",
       "success": "Tu partages maintenant ce foyer\u00a0!",
       "failed": "Impossible de rejoindre le foyer. Vérifie le code communiqué."
     },

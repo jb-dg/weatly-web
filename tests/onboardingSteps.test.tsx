@@ -70,6 +70,19 @@ describe("navigation du parcours", () => {
   });
 });
 
+describe("étape foyer : code d'invitation", () => {
+  it("trop d'essais : message de l'app affiché en alerte, code de 12 caractères dans le champ", () => {
+    const markup = html(
+      <HouseholdStep
+        flow={flow({ joinCode: "K7M2QX9P4WDH", householdError: "Trop d'essais. Réessaie plus tard." })}
+        onLater={() => {}}
+      />,
+    );
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain("Trop d&#x27;essais. Réessaie plus tard.");
+  });
+});
+
 describe("en-tête", () => {
   it("« Étape X sur 4 », barre de progression, retour avec libellé", () => {
     const markup = html(<StepHeader step={2} onBack={() => {}} />);

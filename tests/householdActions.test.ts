@@ -75,7 +75,7 @@ import {
   transferHouseholdOwnership,
 } from "@/lib/householdActions";
 import { fetchSoloContentCounts, migrateSoloContentToHousehold } from "@/lib/householdData";
-import { acceptHouseholdInvite, joinHouseholdByCode } from "@/lib/households";
+import { acceptHouseholdInvite, joinHouseholdByCode, TOO_MANY_ATTEMPTS } from "@/lib/households";
 
 beforeEach(() => {
   calls.length = 0;
@@ -250,6 +250,34 @@ describe("rejoindre par code", () => {
   it("renvoie null pour un code inconnu", async () => {
     responses = [{ data: null }];
     expect(await joinHouseholdByCode("NOPE00", "u-1")).toBeNull();
+  });
+
+  it("transmet un code de 12 caractères tel quel (le serveur ignore espaces et tirets)", async () => {
+    responses = [{ data: "h-7" }];
+    expect(await joinHouseholdByCode("K7M2-QX9P-4WDH", "u-1")).toBe("h-7");
+    expect(calls[0]).toMatchObject({ name: "join_household_by_code", payload: { p_code: "K7M2-QX9P-4WDH" } });
+  });
+
+  it("PT429 (trop d'essais) : l'erreur remonte, sans repli ni insertion directe", async () => {
+    const tooMany = { code: "PT429", message: "too many attempts" };
+    responses = [{ error: tooMany }];
+    await expect(joinHouseholdByCode("K7M2QX9P4WDH", "u-1")).rejects.toBe(tooMany);
+    expect(calls).toHaveLength(1);
+    expect(TOO_MANY_ATTEMPTS).toBe("PT429");
+  });
+
+  it("PGRST202 : repli sur resolve_household_by_invite_code tant que la fonction existe", async () => {
+    responses = [
+      { error: { code: "PGRST202" } },
+      { data: [{ id: "h-9" }] },
+      { data: null },
+    ];
+    expect(await joinHouseholdByCode("K7M2QX9P4WDH", "u-1")).toBe("h-9");
+    expect(calls.map((c) => c.name)).toEqual([
+      "join_household_by_code",
+      "resolve_household_by_invite_code",
+      "household_members",
+    ]);
   });
 });
 
