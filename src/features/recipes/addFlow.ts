@@ -841,29 +841,36 @@ const parseUrlRecipeFallback = (source: string): SourceExtractionResult => {
   };
 };
 
-const fetchRecipeHtml = async (source: string): Promise<string | null> => {
+const isUnauthorizedError = (error: unknown) =>
+  (error as { context?: { status?: unknown } } | null)?.context?.status === 401;
+
+type RecipeHtmlResult = { html: string | null; sessionExpired: boolean };
+
+const fetchRecipeHtml = async (source: string): Promise<RecipeHtmlResult> => {
   try {
     const { data, error } = await supabase.functions.invoke("recipe-html", {
       body: { url: source },
     });
 
     if (!error && data && typeof data.html === "string") {
-      return data.html;
+      return { html: data.html, sessionExpired: false };
     }
+    return { html: null, sessionExpired: isUnauthorizedError(error) };
   } catch {
     // Pas de repli par un `fetch` direct : CORS le bloque dans un navigateur.
+    return { html: null, sessionExpired: false };
   }
-
-  return null;
 };
 
 const parseUrlRecipe = async (source: string): Promise<SourceExtractionResult> => {
   const normalizedSource = normalizeRecipeUrl(source);
   const fallback = parseUrlRecipeFallback(normalizedSource);
-  const html = await fetchRecipeHtml(normalizedSource);
+  const { html, sessionExpired } = await fetchRecipeHtml(normalizedSource);
 
   if (!html) {
-    return fallback;
+    return sessionExpired
+      ? { ...fallback, message: i18n.t("recipes:create.messages.sessionExpired") }
+      : fallback;
   }
 
   const jsonLdExtraction = extractRecipeFromHtml(html, normalizedSource);

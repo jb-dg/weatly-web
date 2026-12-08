@@ -59,6 +59,24 @@ describe("lien web", () => {
     expect(result.message).toBe(i18n.t("recipes:create.messages.pagePartlyRead"));
   });
 
+  it("affiche le message de session expirée sur un 401 de la fonction", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    invoke.mockResolvedValue({ data: null, error: { context: { status: 401 } } });
+    const result = await getExtractionFromSource("url", "https://exemple.fr/recettes/gratin-dauphinois");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(result.message).toBe(i18n.t("recipes:create.messages.sessionExpired"));
+    expect(result.title).toBe("Gratin Dauphinois");
+  });
+
+  it("garde le message générique pour les autres erreurs (502 too_large, 500)", async () => {
+    for (const status of [502, 500]) {
+      invoke.mockResolvedValue({ data: null, error: { context: { status } } });
+      const result = await getExtractionFromSource("url", "https://exemple.fr/recettes/gratin-dauphinois");
+      expect(result.message).toBe(i18n.t("recipes:create.messages.pagePartlyRead"));
+    }
+  });
+
   it("n'essaie pas non plus quand la fonction lève une exception", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);

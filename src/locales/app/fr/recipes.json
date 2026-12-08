@@ -189,7 +189,8 @@
       "pagePartlyRead": "On n'a pas pu lire toute la page\u00a0: complète les champs manquants.",
       "linkTooThin": "Ce lien ne donne pas assez d'infos\u00a0: complète la recette à la main.",
       "fromPageCheck": "Recette récupérée depuis la page\u00a0: vérifie les quantités et les étapes.",
-      "manualEnabled": "Saisie manuelle activée."
+      "manualEnabled": "Saisie manuelle activée.",
+      "sessionExpired": "Ta session a expiré. Reconnecte-toi puis réessaie."
     },
     "sources": {
       "url": "Lien web",

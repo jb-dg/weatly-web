@@ -189,7 +189,8 @@
       "pagePartlyRead": "We couldn't read the whole page: fill in the missing fields.",
       "linkTooThin": "This link doesn't give enough info: fill in the recipe by hand.",
       "fromPageCheck": "Recipe pulled from the page: check the quantities and steps.",
-      "manualEnabled": "Manual entry on."
+      "manualEnabled": "Manual entry on.",
+      "sessionExpired": "Your session has expired. Log in again, then try once more."
     },
     "sources": {
       "url": "Web link",
