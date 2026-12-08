@@ -16,7 +16,7 @@ Rien de ce qui suit n'a été exécuté contre le vrai Supabase ni sur O2switch 
   - `20261010120000` (onboarding), `20261024100000` (temps réel `weekly_menus`), `20261024120000` à `20261024150000` (migration des données, détachement, suppression du foyer, photos des membres).
   Ne pas deviner : si l'une manque, l'appliquer seule dans l'éditeur SQL, puis `supabase migration repair --status applied <version>`.
 - [ ] **DPA Supabase** : il est intégré par référence aux conditions d'utilisation de Supabase et s'applique à la date d'effet de ton contrat (la date où tu as accepté les conditions en créant le compte ou l'organisation), selon [les conditions](https://supabase.com/terms) et [le DPA](https://supabase.com/legal/customer-resources/data-processing-addendum). Aucune signature séparée n'est nécessaire sauf si tu veux un exemplaire signé. Noter Supabase et cette date dans ton registre des traitements (article 30 du RGPD, hors site) ; la date figure dans l'e-mail de bienvenue ou dans l'historique de ton compte Supabase.
-- [ ] **JWT activé sur la fonction `recipe-html`** (Edge Functions > recipe-html > « Verify JWT ») ; faire de même pour `recipe-media`.
+- [ ] **JWT activé sur la fonction `recipe-html`** (Edge Functions > recipe-html > « Verify JWT ») ; faire de même pour `recipe-media`. Laisser « Verify JWT » activé : la clé publique le satisfait, la vraie vérification de l'utilisateur est dans le code.
 
 ## 1. Supabase : authentification
 
@@ -57,6 +57,7 @@ La migration `20261113110000_media_writes_own_folder_only.sql` limite l'écritur
   ```bash
   supabase functions deploy recipe-media
   supabase functions deploy delete-account
+  supabase functions deploy recipe-html   # exige maintenant un utilisateur connecté et bloque les adresses internes (indépendant des migrations)
   ```
 - [ ] Vérifier dans le tableau de bord : les deux fonctions apparaissent, JWT activé.
 - [ ] Test sur un compte jetable : créer une recette avec photo, la supprimer, vérifier que le fichier a disparu de `media/recipes/<id>/`.
