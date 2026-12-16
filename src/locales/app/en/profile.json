@@ -124,7 +124,7 @@
     "eraseAllFailed": "Couldn't erase all your data right now. Try again later."
   },
   "householdScreen": {
-    "intro": "A household shares the planner, recipes, and shopping list between you, in real time.",
+    "intro": "A household shares the planner, recipes, and shopping list. The planner and shopping list update live.",
     "someone": "Someone",
     "invitedYou": "<bold>{{inviter}}</bold> invited you to join <bold>\"{{household}}\"</bold>",
     "decline": "Decline",
@@ -152,6 +152,7 @@
     "me": " (me)",
     "pendingInvites": "Pending invites",
     "sentByEmail": "Email invite · pending",
+    "cancelInvite": "Cancel the invite for {{email}}",
     "dangerZone": "Danger zone",
     "leaveHintAdmin": "You're the admin: when you leave the household, you choose who takes over the role.",
     "leaveHintAlone": "You're alone in this household. Your recipes and planner will stay available to you, solo.",

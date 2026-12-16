@@ -32,7 +32,7 @@ describe("règles de mot de passe", () => {
     await i18n.changeLanguage("fr");
     expect(validatePassword("")).toBe("Le mot de passe est requis.");
     expect(validatePassword("a1")).toBe("Au moins 8 caractères.");
-    expect(validatePassword("abcdefgh")).toBe("Inclure lettres et chiffres.");
+    expect(validatePassword("abcdefgh")).toBe("Ajoute des lettres et au moins un chiffre.");
     expect(validatePassword("abcdefg1")).toBeNull();
   });
 

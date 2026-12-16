@@ -51,7 +51,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
                 value={list.checkedCount}
                 max={total}
                 label={t("common:tabs.shopping")}
-                valueText={`${list.checkedCount}/${total}`}
+                valueText={t("shopping:progressLabel", { count: list.checkedCount, total })}
               >
                 <span className="sl-header__ring">{`${list.checkedCount}/${total}`}</span>
               </ProgressRing>

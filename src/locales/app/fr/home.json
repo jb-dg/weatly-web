@@ -10,6 +10,8 @@
     "missingMeals_one": "{{count}} repas manquant",
     "missingMeals_other": "{{count}} repas manquants",
     "complete": "Semaine complète",
+    "progressLabel_one": "{{count}} repas planifié sur {{total}}",
+    "progressLabel_other": "{{count}} repas planifiés sur {{total}}",
     "today": "Aujourd'hui",
     "openRecipe": "Ouvrir la recette {{title}}",
     "notPlanned": "Non planifié",

@@ -12,7 +12,7 @@
   "saveStatus": {
     "saving": "Saving…",
     "saved": "Saved",
-    "error": "Error",
+    "error": "Not saved",
     "savedAgo": "Saved {{ago}}",
     "justNow": "just now",
     "secondsAgo_one": "{{count}} s ago",

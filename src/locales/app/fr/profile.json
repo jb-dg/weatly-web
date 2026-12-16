@@ -124,7 +124,7 @@
     "eraseAllFailed": "Impossible d'effacer toutes les données pour le moment. Réessaie plus tard."
   },
   "householdScreen": {
-    "intro": "Un foyer partage le planning, les recettes et la liste de courses entre vous, en temps réel.",
+    "intro": "Un foyer partage le planning, les recettes et la liste de courses. Le planning et les courses se mettent à jour en direct.",
     "someone": "Quelqu'un",
     "invitedYou": "<bold>{{inviter}}</bold> t'invite à rejoindre <bold>« {{household}} »</bold>",
     "decline": "Refuser",
@@ -152,6 +152,7 @@
     "me": " (moi)",
     "pendingInvites": "Invitations en attente",
     "sentByEmail": "Invitation par email · en attente",
+    "cancelInvite": "Annuler l'invitation à {{email}}",
     "dangerZone": "Zone sensible",
     "leaveHintAdmin": "Tu es admin\u00a0: en quittant le foyer, tu choisis qui reprend le rôle.",
     "leaveHintAlone": "Tu es seul dans ce foyer. Tes recettes et ton planning resteront disponibles en solo.",

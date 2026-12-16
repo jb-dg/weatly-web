@@ -81,7 +81,7 @@ export function PlannerHeader({
           value={progress.filled}
           max={progress.total}
           label={weekLabel}
-          valueText={`${progress.filled}/${progress.total}`}
+          valueText={t("home:week.progressLabel", { count: progress.filled, total: progress.total })}
         >
           <span className="pl-ring-text" aria-hidden="true">
             {progress.filled}/{progress.total}

@@ -12,7 +12,7 @@
   "saveStatus": {
     "saving": "Enregistrement…",
     "saved": "Enregistré",
-    "error": "Erreur",
+    "error": "Non enregistré",
     "savedAgo": "Enregistré {{ago}}",
     "justNow": "à l'instant",
     "secondsAgo_one": "il y a {{count}} s",

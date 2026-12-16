@@ -10,6 +10,8 @@
     "missingMeals_one": "{{count}} meal missing",
     "missingMeals_other": "{{count}} meals missing",
     "complete": "Week complete",
+    "progressLabel_one": "{{count}} of {{total}} meals planned",
+    "progressLabel_other": "{{count}} of {{total}} meals planned",
     "today": "Today",
     "openRecipe": "Open recipe {{title}}",
     "notPlanned": "Not planned",

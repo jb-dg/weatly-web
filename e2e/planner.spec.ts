@@ -268,12 +268,12 @@ test.describe("enregistrement automatique", () => {
     await page.getByRole("dialog", { name: "Déjeuner" }).getByRole("searchbox").fill("Quiche");
     await page.keyboard.press("Enter");
 
-    await expect(saveStatus(page)).toContainText("Erreur");
+    await expect(saveStatus(page)).toContainText("Non enregistré");
     // La modification reste affichée (jamais perdue) et rien n'est parti.
     await expect(page.getByText("Quiche", { exact: true })).toBeVisible();
     expect(week44(backend)[2].lunch).toEqual({ recipe: "" });
     await page.waitForTimeout(3500);
-    await expect(saveStatus(page)).toContainText("Erreur");
+    await expect(saveStatus(page)).toContainText("Non enregistré");
 
     backend.failWeekWrites = 0;
     await saveStatus(page).getByRole("button", { name: "Réessayer" }).click();

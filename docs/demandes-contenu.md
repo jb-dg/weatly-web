@@ -450,5 +450,5 @@ La durée correspond à la migration (suppression en cascade avec le compte). «
 
 ### Statut côté web (16/12/2026)
 - Fait : clés `web:` de §20.3 ; `web:recipes.emptyFirst` ; puce de l'en-tête (pseudo) et `aria-label` du code (§20.6, points 1 et 3) ; phrase de §20.7 ; Aide §20.8.
-- Reste : `npm run sync:locales` (app au commit `93da72a` : §20.3, §20.4, clés du §20.5), puis brancher les clés de l'app du §20.5 (§20.6, point 2). Aucune clé `web:` en double n'a été créée.
+- Fait ensuite : locales de l'app synchronisées (commit `93da72a`) et clés du §20.5 branchées (§20.6, point 2), sans doublon `web:`.
 - Reste aussi : date de la politique à la publication ; §20.6, point 5 (confort).

@@ -72,7 +72,10 @@ export function WeekPlanCard({
           value={loading || error ? 0 : progress.filled}
           max={progress.total}
           label={t("home:week.label")}
-          valueText={`${loading || error ? 0 : progress.filled}/${progress.total}`}
+          valueText={t("home:week.progressLabel", {
+            count: loading || error ? 0 : progress.filled,
+            total: progress.total,
+          })}
         >
           <span className="hm-week__percent" aria-hidden="true">
             {loading || error ? 0 : progress.percent}%

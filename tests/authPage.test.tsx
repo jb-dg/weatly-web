@@ -79,6 +79,9 @@ describe("écran d'authentification", () => {
     const rules = screen.getAllByRole("listitem");
     expect(rules[0]).toHaveAttribute("data-met");
     expect(rules[1]).not.toHaveAttribute("data-met");
+    // État lu par les lecteurs d'écran, pas seulement la coche.
+    expect(rules[0]).toHaveTextContent("Règle respectée");
+    expect(rules[1]).toHaveTextContent("Règle manquante");
 
     await user.click(screen.getByRole("button", { name: "Créer mon compte" }));
     expect(auth.signUp).not.toHaveBeenCalled();

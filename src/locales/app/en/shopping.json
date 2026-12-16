@@ -12,6 +12,8 @@
   "itemsCount_other": "{{count}} items",
   "checkedCount_one": "{{count}} checked",
   "checkedCount_other": "{{count}} checked",
+  "progressLabel_one": "{{count}} of {{total}} items checked",
+  "progressLabel_other": "{{count}} of {{total}} items checked",
   "emptySubtitle": "Your list is empty for now.",
   "fromRecipeLabel": "Add a recipe's ingredients",
   "fromRecipe": "From a recipe",

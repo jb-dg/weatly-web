@@ -22,7 +22,7 @@
     "invitedTitle": "You've been invited!",
     "title": "Do you cook with others?",
     "invitedText": "Someone invited you to join their household: a shared planner, recipes, and shopping list.",
-    "text": "A household shares the planner, recipes, and shopping list in real time.",
+    "text": "A household shares the planner, recipes, and shopping list. The planner and shopping list update live.",
     "someone": "Someone",
     "invitationFrom": "Invitation from {{name}}",
     "decline": "Decline",

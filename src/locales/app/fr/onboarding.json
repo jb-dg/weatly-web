@@ -22,7 +22,7 @@
     "invitedTitle": "Tu es attendu\u00a0!",
     "title": "Tu cuisines à plusieurs\u00a0?",
     "invitedText": "Un proche t'a invité à partager son foyer\u00a0: planning, recettes et courses en commun.",
-    "text": "Un foyer partage le planning, les recettes et la liste de courses en temps réel.",
+    "text": "Un foyer partage le planning, les recettes et la liste de courses. Le planning et les courses se mettent à jour en direct.",
     "someone": "Un proche",
     "invitationFrom": "Invitation de {{name}}",
     "decline": "Refuser",

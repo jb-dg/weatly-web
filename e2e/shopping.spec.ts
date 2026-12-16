@@ -260,6 +260,7 @@ test.describe("cocher, supprimer, vider", () => {
     await tomates.click();
     await expect(tomates).toHaveAttribute("aria-checked", "true");
     await expect(page.getByText("3 articles · 1 coché")).toBeVisible();
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "1 article coché sur 3");
     await expect.poll(() => rowOf(backend, "Tomates")?.is_checked).toBe(true);
     // Dans le rayon, le coché passe après le non coché.
     const produce = group(page, "Fruits & légumes");

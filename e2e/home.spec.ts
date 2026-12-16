@@ -46,6 +46,7 @@ test("carte semaine : repas du jour, avancement et lien vers le prochain crénea
   await expect(card.getByRole("link", { name: "Ouvrir la recette Gratin dauphinois" })).toHaveAttribute("href", "/recipes/r-1");
   await expect(card.getByText("Restes")).toBeVisible();
   await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
+  await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 repas planifiés sur 14");
 
   // Le prochain créneau libre part d'aujourd'hui : jeudi, déjeuner.
   await expect(card.getByRole("link", { name: "Planifier le prochain repas" })).toHaveAttribute(

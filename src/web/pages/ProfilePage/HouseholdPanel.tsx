@@ -264,10 +264,10 @@ function Manage({ state, actions }: { state: ProfileState; actions: HouseholdAct
                     variant="text"
                     size="sm"
                     loading={state.cancelingInviteId === invite.id}
+                    aria-label={t("profile:householdScreen.cancelInvite", { email: invite.email })}
                     onClick={() => void state.cancelInvite(invite.id)}
                   >
                     {t("common:actions.cancel")}
-                    <span className="sr-only"> {invite.email}</span>
                   </Button>
                 </div>
               </li>

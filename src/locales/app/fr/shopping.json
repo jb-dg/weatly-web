@@ -12,6 +12,8 @@
   "itemsCount_other": "{{count}} articles",
   "checkedCount_one": "{{count}} coché",
   "checkedCount_other": "{{count}} cochés",
+  "progressLabel_one": "{{count}} article coché sur {{total}}",
+  "progressLabel_other": "{{count}} articles cochés sur {{total}}",
   "emptySubtitle": "Ta liste est vide pour le moment.",
   "fromRecipeLabel": "Ajouter les ingrédients d'une recette",
   "fromRecipe": "Depuis une recette",

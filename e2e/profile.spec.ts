@@ -595,7 +595,7 @@ test.describe("foyer : inviter", () => {
     const pending = page.getByRole("region").filter({ hasText: "Invitations en attente" }).or(page.locator("section", { hasText: "Invitations en attente" }));
     await expect(pending.first()).toContainText("proche@example.test");
     await expect(pending.first()).toContainText("Invitation par email · en attente");
-    await page.getByRole("button", { name: /^Annuler proche@example\.test$/ }).click();
+    await page.getByRole("button", { name: /^Annuler l'invitation à proche@example\.test$/ }).click();
     await expect(page.locator(".pf-person__name", { hasText: "proche@example.test" })).toBeHidden();
     expect(backend.tables.household_invites[0].status).toBe("cancelled");
     expect(backend.tables.household_invites[0].responded_at).toBeTruthy();
