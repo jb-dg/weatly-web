@@ -1,4 +1,3 @@
-import type { Session } from "@supabase/supabase-js";
 import { Link } from "react-router";
 import { FiBookOpen, FiCalendar, FiHome, FiShoppingCart } from "react-icons/fi";
 
@@ -9,11 +8,12 @@ import { useT } from "@/lib/i18n/useT";
 
 // En-tête de l'app connectée : marque, navigation principale (TabBar du kit :
 // barre fixée en bas sous 768 px, pilule dans l'en-tête au-delà) et accès au
-// profil (photo ou initiale). La déconnexion se trouve dans Profil > Paramètres,
+// profil (photo ou initiale, et pseudo comme dans l'app). La déconnexion se trouve dans Profil > Paramètres,
 // comme dans l'app.
-export function AppHeader({ session, avatarUrl }: { session: Session; avatarUrl: string }) {
+export function AppHeader({ pseudo, avatarUrl }: { pseudo: string; avatarUrl: string }) {
   const { t } = useT();
-  const initials = (session.user.email?.[0] ?? "W").toUpperCase();
+  const name = pseudo || t("home:header.defaultName");
+  const initials = (Array.from(name)[0] ?? "W").toUpperCase();
   const items: TabBarItem[] = [
     { to: "/home", label: t("common:tabs.home"), icon: <FiHome /> },
     { to: "/planner", label: t("common:tabs.planner"), icon: <FiCalendar /> },
@@ -33,9 +33,7 @@ export function AppHeader({ session, avatarUrl }: { session: Session; avatarUrl:
       <Link className="kitchen-chip" to="/profile" aria-label={t("home:header.openProfile")}>
         <span className="avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials}</span>
         <span className="kitchen-chip__name">
-          {t("web:nav.kitchen", {
-            name: session.user.email?.split("@")[0] ?? t("home:header.defaultName"),
-          })}
+          {t("web:nav.kitchen", { name })}
         </span>
       </Link>
     </header>

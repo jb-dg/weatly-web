@@ -25,7 +25,7 @@ const supportEn: SupportDoc = {
       id: "household",
       q: `How do I create or join a household?`,
       a: [
-        { p: `In the app, open the **Profile** tab, then **My household**. There you can **create a household**, or join one with **"I have a code"**: that's the invite code the household admin gave you. If someone invited you using your email address, their invite shows up in the same place: tap **Accept**.` },
+        { p: `In the app, open the **Profile** tab, then **My household** (on the website, click your photo at the top right). There you can **create a household**, or join one with **"I have a code"**: that's the invite code the household admin gave you. If someone invited you using your email address, their invite shows up in the same place: tap **Accept**.` },
         { p: `An account belongs to one household at a time. When you join a household, the app asks whether you want to add the recipes, cookbooks, shopping items, and meal plans you'd already created. If you say no, they stay private.` },
       ],
     },
@@ -47,7 +47,7 @@ const supportEn: SupportDoc = {
       id: "import-recipe",
       q: `How do I import a recipe?`,
       a: [
-        { p: `In the **Recipes** tab, tap the **+** button ("Add a recipe"), then choose a source:` },
+        { p: `In the **Recipes** tab, tap **+** in the app, or **New recipe** on the website, then choose a source:` },
         {
           ul: [
             `**Web link**: paste the address of a recipe page.`,
@@ -71,7 +71,7 @@ const supportEn: SupportDoc = {
       id: "no-email",
       q: `I'm not getting the confirmation or password reset email`,
       a: [
-        { p: `First check your spam folder or the Promotions tab. On the "Check your email" screen, **Resend** sends a new link (wait a few seconds between two sends). Open the link **on the phone where the app is installed**: it opens the app.` },
+        { p: `First check your spam folder or the Promotions tab. On the "Check your email" screen, **Resend** sends a new link (wait a few seconds between two sends). Open the link on the device where you made the request. It expires after 1 hour.` },
         { p: `If nothing arrives after a few minutes, check the address you entered, then write to us at ${contact} with your account email.` },
       ],
     },
@@ -87,8 +87,8 @@ const supportEn: SupportDoc = {
           ],
         },
         { p: `Either way, it's permanent, after two confirmations, and you leave your household. If it has other members, what you added to it stays available to them, and if you were the admin, the role passes to another member. The household is only deleted if you're alone in it.` },
-        { p: `**Your recipe photos are not deleted automatically.** Your recipes disappear, but the photo files stay stored. To have them deleted, write to us at ${contact} from your account's email address, preferably before you delete your account.` },
-        { p: `You can also ask us by email to delete your account. More details in our [Privacy Policy](/en/privacy).` },
+        { p: `Your recipe photos are deleted too. Exception: photos of recipes kept for other household members stay as long as those recipes exist. More details in our [Privacy Policy](/en/privacy).` },
+        { p: `You can also ask us by email to delete your account.` },
       ],
     },
     {
@@ -109,7 +109,7 @@ const supportEn: SupportDoc = {
       id: "cookbooks",
       q: `How do cookbooks work?`,
       a: [
-        { p: `A cookbook groups recipes together. In the **Recipes** tab, create one with **New cookbook** and choose "Private" or "Shared with household" (without a household, a cookbook stays private). You can move a recipe from one cookbook to another, or add existing recipes with "Add from my recipes". Deleting a cookbook doesn't delete its recipes.` },
+        { p: `A cookbook groups recipes together. In the **Recipes** tab, create one with **New cookbook** (on the website: **Create a cookbook**) and choose "Private" or "Shared with household" (without a household, a cookbook stays private). You can move a recipe from one cookbook to another, or add existing recipes with "Add from my recipes". Deleting a cookbook doesn't delete its recipes.` },
       ],
     },
     {
@@ -130,7 +130,7 @@ const supportEn: SupportDoc = {
       id: "language",
       q: `How do I change the language?`,
       a: [
-        { p: `In **Profile → Settings → Language**, choose **Phone** (the app follows your phone's language), **Français**, or **English**. If your phone is set to neither French nor English, the app shows in English. This choice stays on the device. Your recipes, notes, and names are never translated.` },
+        { p: `In **Profile → Settings → Language**, choose **Phone** (the app follows your phone's language) or **Browser** on the website, **Français**, or **English**. If your phone is set to neither French nor English, the app shows in English. This choice stays on the device. Your recipes, notes, and names are never translated.` },
       ],
     },
     {

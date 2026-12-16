@@ -63,6 +63,13 @@ export async function pickAndSaveAvatar(userId: string): Promise<SaveAvatarResul
 /** Le layout (pastille de la barre du haut) écoute ce signal pour changer de photo sans recharger. */
 export const AVATAR_CHANGED_EVENT = "weatly:avatar-changed";
 
+/** Même principe pour le pseudo, affiché dans la puce de la barre du haut. */
+export const PSEUDO_CHANGED_EVENT = "weatly:pseudo-changed";
+
+export const announcePseudoChange = (pseudo: string) => {
+  window.dispatchEvent(new CustomEvent(PSEUDO_CHANGED_EVENT, { detail: pseudo }));
+};
+
 export const announceAvatarChange = (url: string) => {
   window.dispatchEvent(new CustomEvent(AVATAR_CHANGED_EVENT, { detail: url }));
 };

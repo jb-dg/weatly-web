@@ -50,7 +50,7 @@ const fr = {
     note: "On mange quoi cette semaine ?",
     title: "Le planning de repas qu'on organise à plusieurs.",
     intro:
-      "Recettes perso, planning hebdomadaire et liste de courses partagés avec ton foyer, entre coloc ou en famille.",
+      "Recettes perso, planning hebdomadaire et liste de courses partagés avec ton foyer, en famille ou en coloc.",
     householdStripLabel: "Foyer partagé",
     householdStrip: "Partagé avec tout ton foyer.",
     tag: "Découvrir",
@@ -63,8 +63,8 @@ const fr = {
           "Famille ou colocation : chacun voit et modifie le même menu de la semaine.",
       },
       recipes: {
-        title: "Vos recettes, pas un catalogue imposé",
-        description: "Importez vos recettes depuis un lien ou un texte collé, avec photos et étapes.",
+        title: "Tes recettes, pas un catalogue imposé",
+        description: "Importe une recette depuis un lien ou un texte collé, puis complète-la avec tes photos.",
       },
       shopping: {
         title: "Une liste de courses partagée",
@@ -74,34 +74,29 @@ const fr = {
       sync: {
         // RÉTABLI au lot 8 (marketing à valider) : la liste de courses web est en temps réel.
         title: "Synchronisé en direct",
-        description: "Un ingrédient coché par un membre du foyer apparaît aussitôt chez les autres.",
+        description: "Un article coché par un membre du foyer l'est aussitôt pour les autres.",
       },
     },
     ctaSignUp: "Créer mon compte gratuitement",
   },
 
-  // TODO(contenu) : écran de connexion web (repris de l'ancien AuthPage.tsx),
-  // jusqu'au lot 5 (authentification alignée sur l'app).
+  // VALIDÉ (docs/demandes-contenu.md §20.2 et §20.3) : écran de connexion web.
   auth: {
     backHome: "Retour à l'accueil",
-    heroTitle: "Le prochain grand repas de ta famille commence ici.",
+    heroTitle: "Le prochain bon repas de ton foyer commence ici.",
     heroText: "Retrouve ta cuisine sur tous tes appareils.",
     tag: "Bienvenue !",
     securityNote: "Sécurisé comme une recette de famille",
-    // TODO(contenu) : texte web provisoire (docs/demandes-contenu.md §10).
-    signUpSentNote: "Clique sur le lien dans l'email pour confirmer ton compte.",
-    // TODO(contenu) : texte web provisoire (docs/demandes-contenu.md §10).
-    forgotSentNote: "Le lien t'amène sur le choix de ton nouveau mot de passe.",
-    // TODO(contenu) : texte web provisoire (docs/demandes-contenu.md §10).
-    linkExpired: "Ce lien a expiré ou a déjà été utilisé. Reconnecte-toi, ou demande un nouveau lien.",
+    signUpSentNote: "Clique sur le lien dans l'email pour confirmer ton compte. Il expire au bout d'1 heure.",
+    forgotSentNote: "Le lien te permet de choisir un nouveau mot de passe. Il expire au bout d'1 heure.",
+    linkExpired: "Ce lien a expiré ou a déjà été utilisé. Connecte-toi, ou demande un nouveau lien.",
   },
 
   // TODO(contenu) : textes du socle web (navigation, 404, confirmation).
   nav: {
     mainLabel: "Navigation principale",
-    // TODO(contenu) : « Cuisine de {{name}} » remplace l'ancien « {{name}}'s
-    // Kitchen » anglais (docs/demandes-contenu.md §7), à faire valider.
-    kitchen: "Cuisine de {{name}}",
+    // VALIDÉ (§20.3) : la puce de l'en-tête affiche le pseudo seul.
+    kitchen: "{{name}}",
   },
   notFound: {
     title: "Page introuvable",
@@ -140,6 +135,8 @@ const fr = {
     bookEmojiLabel: "Emoji du livre",
     visibilityAria: "Visibilité du livre",
     filtersAria: "Filtres des recettes",
+    // VALIDÉ (§20.3) : remplace recipes:list.emptyFirst, qui parle du bouton + de l'app.
+    emptyFirst: "Ajoute ta première recette avec « Nouvelle recette », en haut de la page.",
   },
 
   // TODO(contenu) : courses (lot 8), voir docs/demandes-contenu.md §14.

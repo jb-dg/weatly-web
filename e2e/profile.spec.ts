@@ -174,6 +174,9 @@ test.describe("pseudo et photo", () => {
     await page.getByRole("button", { name: /Mes informations/ }).click();
     const pseudo = page.getByLabel("Pseudo");
     await expect(pseudo).toHaveValue("moi");
+    // Puce de l'en-tête : le pseudo seul (pas le début de l'e-mail).
+    const chipName = page.locator(".app-header .kitchen-chip__name");
+    await expect(chipName).toHaveText("moi");
     await expect(page.getByText("Disponible")).toBeHidden();
 
     await pseudo.fill("Léa");
@@ -187,6 +190,7 @@ test.describe("pseudo et photo", () => {
     await expect(page.getByText("Pseudo mis à jour !")).toBeVisible();
     expect(profileOf(backend, ME).pseudo).toBe("chef_lucie");
     expect(profileOf(backend, ME).email).toBe(ME_EMAIL);
+    await expect(chipName).toHaveText("chef_lucie");
     await context.close();
   });
 

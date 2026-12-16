@@ -8,8 +8,8 @@ import { onboardingPath } from "@/lib/onboarding";
 import { Footer } from "@/web/components/Footer";
 import { LoadingScreen } from "@/web/components/LoadingScreen";
 import { AppHeader } from "@/web/components/AppHeader";
-import { AVATAR_CHANGED_EVENT } from "@/lib/profileActions";
-import { fetchProfileAvatar } from "@/web/utils/profile";
+import { AVATAR_CHANGED_EVENT, PSEUDO_CHANGED_EVENT } from "@/lib/profileActions";
+import { fetchHeaderProfile } from "@/web/utils/profile";
 
 // Garde des pages privées : pendant la lecture de la session, écran
 // d'attente ; sans session, page de connexion avec retour à l'URL demandée ;
@@ -19,17 +19,21 @@ export default function PrivateLayout() {
   const auth = useAuth();
   const location = useLocation();
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [pseudo, setPseudo] = useState("");
   const userId = auth.session?.user.id ?? null;
   const gate = useOnboardingGate(userId);
 
   useEffect(() => {
     if (!userId) {
       setAvatarUrl("");
+      setPseudo("");
       return;
     }
     let cancelled = false;
-    fetchProfileAvatar(userId).then((url) => {
-      if (!cancelled) setAvatarUrl(url);
+    fetchHeaderProfile(userId).then((profile) => {
+      if (cancelled) return;
+      setAvatarUrl(profile.avatarUrl);
+      setPseudo(profile.pseudo);
     });
     return () => {
       cancelled = true;
@@ -41,6 +45,12 @@ export default function PrivateLayout() {
     const onChange = (event: Event) => setAvatarUrl(String((event as CustomEvent<string>).detail ?? ""));
     window.addEventListener(AVATAR_CHANGED_EVENT, onChange);
     return () => window.removeEventListener(AVATAR_CHANGED_EVENT, onChange);
+  }, []);
+
+  useEffect(() => {
+    const onChange = (event: Event) => setPseudo(String((event as CustomEvent<string>).detail ?? ""));
+    window.addEventListener(PSEUDO_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(PSEUDO_CHANGED_EVENT, onChange);
   }, []);
 
   if (auth.status === "unknown") {
@@ -69,7 +79,7 @@ export default function PrivateLayout() {
   return (
     <div className="app-shell app-shell--tabs">
       <div className="grain-overlay" />
-      <AppHeader session={auth.session} avatarUrl={avatarUrl} />
+      <AppHeader pseudo={pseudo} avatarUrl={avatarUrl} />
       <main className="app-main">
         <Outlet />
       </main>

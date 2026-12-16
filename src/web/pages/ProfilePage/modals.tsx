@@ -54,7 +54,7 @@ export function InviteModal({ state, onClose, error }: SheetProps) {
         <p className="pf-helper">{household.name}</p>
         <Card title={t("profile:householdScreen.inviteSheet.shareCode")} icon={<FiKey />}>
           <p className="pf-helper">{t("profile:householdScreen.inviteSheet.shareCodeHelper")}</p>
-          <p className="pf-code" aria-label={household.invite_code ?? undefined}>
+          <p className="pf-code">
             {household.invite_code}
           </p>
           <div className="pf-actions">

@@ -49,7 +49,7 @@ const en: typeof fr = {
       },
       recipes: {
         title: "Your recipes, not an imposed catalog",
-        description: "Import your recipes from a link or pasted text, with photos and steps.",
+        description: "Import a recipe from a link or pasted text, then add your own photos.",
       },
       shopping: {
         title: "A shared shopping list",
@@ -64,25 +64,22 @@ const en: typeof fr = {
     ctaSignUp: "Create my free account",
   },
 
-  // TODO(contenu)
+  // VALIDÉ (docs/demandes-contenu.md §20.2, §20.3)
   auth: {
     backHome: "Back to home",
-    heroTitle: "Your family's next big meal starts here.",
-    heroText: "Find your kitchen on all your devices.",
+    heroTitle: "Your household's next great meal starts here.",
+    heroText: "Your kitchen, on all your devices.",
     tag: "Welcome!",
     securityNote: "Safe as a family recipe",
-    // TODO(contenu) : texte web provisoire (docs/demandes-contenu.md §10).
-    signUpSentNote: "Click the link in the email to confirm your account.",
-    // TODO(contenu) : texte web provisoire (docs/demandes-contenu.md §10).
-    forgotSentNote: "The link takes you to choosing your new password.",
-    // TODO(contenu) : texte web provisoire (docs/demandes-contenu.md §10).
+    signUpSentNote: "Click the link in the email to confirm your account. It expires after 1 hour.",
+    forgotSentNote: "The link lets you choose a new password. It expires after 1 hour.",
     linkExpired: "This link has expired or was already used. Log in, or ask for a new link.",
   },
 
   // TODO(contenu)
   nav: {
     mainLabel: "Main navigation",
-    kitchen: "{{name}}'s Kitchen",
+    kitchen: "{{name}}",
   },
   notFound: {
     title: "Page not found",
@@ -118,6 +115,8 @@ const en: typeof fr = {
     bookEmojiLabel: "Cookbook emoji",
     visibilityAria: "Cookbook visibility",
     filtersAria: "Recipe filters",
+    // VALIDÉ (§20.3)
+    emptyFirst: 'Add your first recipe with "New recipe", at the top of the page.',
   },
 
   // TODO(contenu)

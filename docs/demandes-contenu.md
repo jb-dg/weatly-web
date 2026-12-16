@@ -239,3 +239,216 @@ La barre d'onglets réutilise `common:tabs.*`, `web:nav.mainLabel` et `home:head
   - EN : « A counter of invite code entry attempts (your account ID, the number of attempts and the time) is kept to limit abusive attempts, until your account is deleted. »
   - À vérifier : la durée (« jusqu'à la suppression du compte ») et si la section « Suppression » doit la citer ; la date de mise à jour de la politique n'a pas été modifiée par cette phrase.
 
+## 20. Réponses de marketing (16/12/2026) : §7 à §19, e-mails, testeurs
+
+Typographie : apostrophe droite, « … », espace insécable avant « : ? ! » en FR. Rien n'est modifié dans le code ni dans les locales. Conditions, SIRET et relecture juridique : non traités.
+
+### 20.1 Modèles d'e-mail Supabase (remplacent `cook-planner/marketing/emails-auth.md`)
+
+**FR / EN** : Supabase n'a qu'**un modèle par type**, sans langue par destinataire. Chaque e-mail est donc **bilingue** : objet « FR · EN », français puis anglais, un seul bouton « FR · EN ». Une version par langue demanderait d'enregistrer la langue à l'inscription (métadonnée du compte, lue par le modèle) : c'est une modification de code, non recommandée pour l'instant.
+
+À coller dans Authentication → Emails → Templates. L'ancien fichier parle du « téléphone où l'app est installée » et pointe vers `/terms`, qui n'est pas publiée : ne plus l'utiliser.
+
+**À vérifier avant de coller** : Authentication → Providers → Email → « Email OTP Expiration » doit valoir `3600` (1 heure), sinon le texte est faux.
+
+Usage réel d'après le code : seuls l'inscription et la réinitialisation sont déclenchées. L'app et le site n'ont ni changement d'adresse ni lien magique ; ces deux modèles sont prêts pour le dashboard ou une future fonction.
+
+#### Confirm signup
+Objet : `Confirme ton email · Confirm your email`
+
+```html
+<div style="background-color:#FDF8F1;color:#2D2D2A;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;padding:32px 20px;">
+  <p style="color:#BC6C25;font-size:22px;font-weight:bold;">Weatly</p>
+  <div lang="fr">
+    <h2 style="font-size:22px;">Bienvenue&nbsp;!</h2>
+    <p>Confirme l'adresse {{ .Email }} pour activer ton compte.</p>
+    <p>Le lien expire au bout d'1 heure. Ouvre-le sur l'appareil où tu as créé ton compte.</p>
+    <p style="color:#6B705C;">Ce n'est pas toi&nbsp;? Ignore cet email&nbsp;: sans clic, le compte n'est pas activé.</p>
+  </div>
+  <p style="margin:28px 0;"><a href="{{ .ConfirmationURL }}" style="background-color:#BC6C25;color:#FFFFFF;border-radius:10px;display:inline-block;padding:14px 24px;font-size:18px;font-weight:bold;text-decoration:none;">Confirmer · Confirm</a></p>
+  <div lang="en">
+    <h2 style="font-size:22px;">Welcome!</h2>
+    <p>Confirm {{ .Email }} to activate your account.</p>
+    <p>The link expires after 1 hour. Open it on the device where you created your account.</p>
+    <p style="color:#6B705C;">Not you? Ignore this email: without a click, the account isn't activated.</p>
+  </div>
+  <p style="color:#6B705C;font-size:13px;line-height:20px;">Le bouton ne marche pas&nbsp;? Copie ce lien · Button not working? Copy this link:<br><a href="{{ .ConfirmationURL }}" style="color:#6B705C;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+  <p style="color:#6B705C;font-size:13px;"><a href="https://weatly.net/privacy" style="color:#6B705C;">Confidentialité · Privacy</a> | <a href="mailto:contact@weatly.net" style="color:#6B705C;">contact@weatly.net</a></p>
+</div>
+```
+
+#### Reset password
+Objet : `Nouveau mot de passe · Reset your password`
+
+```html
+<div style="background-color:#FDF8F1;color:#2D2D2A;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;padding:32px 20px;">
+  <p style="color:#BC6C25;font-size:22px;font-weight:bold;">Weatly</p>
+  <div lang="fr">
+    <h2 style="font-size:22px;">Un nouveau mot de passe</h2>
+    <p>Tu as demandé à changer le mot de passe du compte {{ .Email }}.</p>
+    <p>Le lien expire au bout d'1 heure. Ouvre-le sur l'appareil où tu as fait la demande.</p>
+    <p style="color:#6B705C;">Ce n'est pas toi&nbsp;? Ignore cet email&nbsp;: ton mot de passe ne change pas.</p>
+  </div>
+  <p style="margin:28px 0;"><a href="{{ .ConfirmationURL }}" style="background-color:#BC6C25;color:#FFFFFF;border-radius:10px;display:inline-block;padding:14px 24px;font-size:18px;font-weight:bold;text-decoration:none;">Choisir · Choose</a></p>
+  <div lang="en">
+    <h2 style="font-size:22px;">A new password</h2>
+    <p>You asked to change the password for {{ .Email }}.</p>
+    <p>The link expires after 1 hour. Open it on the device where you made the request.</p>
+    <p style="color:#6B705C;">Not you? Ignore this email: your password stays the same.</p>
+  </div>
+  <p style="color:#6B705C;font-size:13px;line-height:20px;">Le bouton ne marche pas&nbsp;? Copie ce lien · Button not working? Copy this link:<br><a href="{{ .ConfirmationURL }}" style="color:#6B705C;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+  <p style="color:#6B705C;font-size:13px;"><a href="https://weatly.net/privacy" style="color:#6B705C;">Confidentialité · Privacy</a> | <a href="mailto:contact@weatly.net" style="color:#6B705C;">contact@weatly.net</a></p>
+</div>
+```
+
+#### Change email address
+Objet : `Confirme ta nouvelle adresse · Confirm your new email`
+
+```html
+<div style="background-color:#FDF8F1;color:#2D2D2A;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;padding:32px 20px;">
+  <p style="color:#BC6C25;font-size:22px;font-weight:bold;">Weatly</p>
+  <div lang="fr">
+    <h2 style="font-size:22px;">Changement d'adresse</h2>
+    <p>Une demande a été faite pour remplacer {{ .Email }} par {{ .NewEmail }}.</p>
+    <p>Confirme si c'est bien toi. Le lien expire au bout d'1 heure.</p>
+    <p style="color:#6B705C;">Ce n'est pas toi&nbsp;? Ne clique pas et écris-nous à contact@weatly.net.</p>
+  </div>
+  <p style="margin:28px 0;"><a href="{{ .ConfirmationURL }}" style="background-color:#BC6C25;color:#FFFFFF;border-radius:10px;display:inline-block;padding:14px 24px;font-size:18px;font-weight:bold;text-decoration:none;">Confirmer · Confirm</a></p>
+  <div lang="en">
+    <h2 style="font-size:22px;">Email change</h2>
+    <p>Someone asked to replace {{ .Email }} with {{ .NewEmail }}.</p>
+    <p>Confirm if it was you. The link expires after 1 hour.</p>
+    <p style="color:#6B705C;">Not you? Don't click, and write to us at contact@weatly.net.</p>
+  </div>
+  <p style="color:#6B705C;font-size:13px;line-height:20px;">Le bouton ne marche pas&nbsp;? Copie ce lien · Button not working? Copy this link:<br><a href="{{ .ConfirmationURL }}" style="color:#6B705C;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+  <p style="color:#6B705C;font-size:13px;"><a href="https://weatly.net/privacy" style="color:#6B705C;">Confidentialité · Privacy</a> | <a href="mailto:contact@weatly.net" style="color:#6B705C;">contact@weatly.net</a></p>
+</div>
+```
+
+#### Magic link
+Objet : `Ton lien de connexion · Your login link`
+
+```html
+<div style="background-color:#FDF8F1;color:#2D2D2A;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;padding:32px 20px;">
+  <p style="color:#BC6C25;font-size:22px;font-weight:bold;">Weatly</p>
+  <div lang="fr">
+    <h2 style="font-size:22px;">Ton lien de connexion</h2>
+    <p>Connecte-toi au compte {{ .Email }} sans mot de passe.</p>
+    <p>Le lien expire au bout d'1 heure. Ouvre-le sur l'appareil où tu as fait la demande.</p>
+    <p style="color:#6B705C;">Ce n'est pas toi&nbsp;? Ignore cet email et ne transfère ce lien à personne.</p>
+  </div>
+  <p style="margin:28px 0;"><a href="{{ .ConfirmationURL }}" style="background-color:#BC6C25;color:#FFFFFF;border-radius:10px;display:inline-block;padding:14px 24px;font-size:18px;font-weight:bold;text-decoration:none;">Se connecter · Log in</a></p>
+  <div lang="en">
+    <h2 style="font-size:22px;">Your login link</h2>
+    <p>Log in to {{ .Email }} without a password.</p>
+    <p>The link expires after 1 hour. Open it on the device where you made the request.</p>
+    <p style="color:#6B705C;">Not you? Ignore this email and don't forward this link to anyone.</p>
+  </div>
+  <p style="color:#6B705C;font-size:13px;line-height:20px;">Le bouton ne marche pas&nbsp;? Copie ce lien · Button not working? Copy this link:<br><a href="{{ .ConfirmationURL }}" style="color:#6B705C;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+  <p style="color:#6B705C;font-size:13px;"><a href="https://weatly.net/privacy" style="color:#6B705C;">Confidentialité · Privacy</a> | <a href="mailto:contact@weatly.net" style="color:#6B705C;">contact@weatly.net</a></p>
+</div>
+```
+
+### 20.2 Validés sans changement (FR et EN)
+
+- §7 : `landing.householdStrip`, `landing.features.household.description` ; EN de `landing.intro`.
+- §6 et §7 : `landing.note`, `title`, `whyTitle`, `whyText`, `tag`, `householdStripLabel`, `ctaSignUp`, `features.household.title`, `features.shopping.*` ; `auth.backHome`, `tag`, `securityNote` ; `nav.mainLabel`, `notFound.*`, `common.confirm` ; `seo.*`.
+- §8 : titres « Utilisation par des mineurs » / « Use by minors », « Nous contacter » / « Contact us ».
+- §9, §11 : `planner.viewAria` ; avatars et illustrations d'états vides en `alt=""` (décoratifs, le nom ou le titre est à côté).
+- §13, §14 : `bookEmojiLabel`, `visibilityAria`, `filtersAria`, `shopping.categoryAria` ; noms accessibles combinés (« Ajouter aux favoris, {titre} »).
+- §15 : `landing.features.sync.title` ; `intro`, `householdStrip` et `heroText` restent sans « temps réel ».
+- §16 : `settings.languageSystem`, `languageSystemCaption`. §17 : suppression de « moins de fonctions que l'app ». §18 : rien.
+- §19 : `profile:household.join.tooManyAttempts` (« Trop d'essais. Réessaie plus tard. » / « Too many attempts. Try again later. »).
+- `recipes:create.messages.sessionExpired` et `auth:errors.deleteSessionExpired` (FR et EN).
+- Code de foyer : aucun texte de l'app ni du site n'annonce de longueur, de format ou d'exemple. Rien à changer, et ne pas en ajouter.
+- Mot de passe : `auth:validation.passwordTooShort`, `ruleMinLength`, `ruleLettersDigits`.
+
+### 20.3 Corrections
+
+| Clé | Langue | Ancien | Nouveau |
+|---|---|---|---|
+| `web:landing.intro` | FR | « …partagés avec ton foyer, entre coloc ou en famille. » | « Recettes perso, planning hebdomadaire et liste de courses partagés avec ton foyer, en famille ou en coloc. » |
+| `web:landing.features.recipes.title` | FR | « Vos recettes, pas un catalogue imposé » | « Tes recettes, pas un catalogue imposé » |
+| `web:landing.features.recipes.description` | FR | « Importez vos recettes depuis un lien ou un texte collé, avec photos et étapes. » | « Importe une recette depuis un lien ou un texte collé, puis complète-la avec tes photos. » |
+| `web:landing.features.recipes.description` | EN | « Import your recipes from a link or pasted text, with photos and steps. » | « Import a recipe from a link or pasted text, then add your own photos. » |
+| `web:landing.features.sync.description` | FR | « Un ingrédient coché par un membre du foyer apparaît aussitôt chez les autres. » | « Un article coché par un membre du foyer l'est aussitôt pour les autres. » |
+| `web:auth.heroTitle` | FR | « Le prochain grand repas de ta famille commence ici. » | « Le prochain bon repas de ton foyer commence ici. » |
+| `web:auth.heroTitle` | EN | « Your family's next big meal starts here. » | « Your household's next great meal starts here. » |
+| `web:auth.heroText` | EN | « Find your kitchen on all your devices. » | « Your kitchen, on all your devices. » |
+| `web:auth.signUpSentNote` | FR | « Clique sur le lien dans l'email pour confirmer ton compte. » | « Clique sur le lien dans l'email pour confirmer ton compte. Il expire au bout d'1 heure. » |
+| `web:auth.signUpSentNote` | EN | « Click the link in the email to confirm your account. » | « Click the link in the email to confirm your account. It expires after 1 hour. » |
+| `web:auth.forgotSentNote` | FR | « Le lien t'amène sur le choix de ton nouveau mot de passe. » | « Le lien te permet de choisir un nouveau mot de passe. Il expire au bout d'1 heure. » |
+| `web:auth.forgotSentNote` | EN | « The link takes you to choosing your new password. » | « The link lets you choose a new password. It expires after 1 hour. » |
+| `web:auth.linkExpired` | FR | « …Reconnecte-toi, ou demande un nouveau lien. » | « Ce lien a expiré ou a déjà été utilisé. Connecte-toi, ou demande un nouveau lien. » |
+| `web:nav.kitchen` | FR / EN | « Cuisine de {{name}} » / « {{name}}'s Kitchen » | « {{name}} » (voir 20.6) |
+| `auth:validation.passwordLettersDigits` (app) | FR | « Inclure lettres et chiffres. » | « Ajoute des lettres et au moins un chiffre. » |
+| `auth:validation.passwordLettersDigits` (app) | EN | « Include letters and numbers. » | « Add letters and at least one number. » |
+| `planner:saveStatus.error` (app, confort) | FR / EN | « Erreur » / « Error » | « Non enregistré » / « Not saved » |
+| `recipes:list.emptyFirst` (clé web dédiée) | FR | « …avec le bouton + en haut de l'écran. » | « Ajoute ta première recette avec « Nouvelle recette », en haut de la page. » |
+| `recipes:list.emptyFirst` (clé web dédiée) | EN | « …with the + button at the top of the screen. » | « Add your first recipe with "New recipe", at the top of the page. » |
+
+### 20.4 « Temps réel » : `profile:householdScreen.intro` et `onboarding:household.text`
+La même affirmation fausse figure aux deux endroits. Seuls Planning et Courses se synchronisent en direct.
+
+| Clé (app) | FR | EN |
+|---|---|---|
+| `profile:householdScreen.intro` | « Un foyer partage le planning, les recettes et la liste de courses. Le planning et les courses se mettent à jour en direct. » | « A household shares the planner, recipes, and shopping list. The planner and shopping list update live. » |
+| `onboarding:household.text` | même texte | même texte |
+
+### 20.5 Nouvelles clés d'accessibilité (à créer et à brancher)
+
+| Clé proposée | FR | EN |
+|---|---|---|
+| anneau semaine `…_one` | « {{count}} repas planifié sur {{total}} » | « {{count}} of {{total}} meals planned » |
+| anneau semaine `…_other` | « {{count}} repas planifiés sur {{total}} » | « {{count}} of {{total}} meals planned » |
+| anneau courses `…_one` | « {{count}} article coché sur {{total}} » | « {{count}} of {{total}} items checked » |
+| anneau courses `…_other` | « {{count}} articles cochés sur {{total}} » | « {{count}} of {{total}} items checked » |
+| règle de mot de passe remplie | « Règle respectée » | « Requirement met » |
+| règle de mot de passe manquante | « Règle manquante » | « Requirement missing » |
+| annuler une invitation | « Annuler l'invitation à {{email}} » | « Cancel the invite for {{email}} » |
+
+### 20.6 Modifications de code nécessaires
+1. `AppHeader.tsx` : la puce affiche le **début de l'adresse email**, pas le pseudo. Utiliser le pseudo, comme l'app (et la valeur `{{name}}` évite « Cuisine de Alice »).
+2. Brancher les clés du §20.5.
+3. `ProfilePage/modals.tsx` : retirer `aria-label` sur le paragraphe du code (inutile sur un `<p>`, et il répète le texte).
+4. Reporter les corrections de 20.3 et 20.4 : clés `web:` dans `src/locales/web/`, clés de l'app dans `cook-planner/locales` puis `npm run sync:locales`.
+5. Confort : le message de session expirée à la suppression du compte n'a pas le temps d'être lu (§16).
+
+### 20.7 Politique, §19 : phrase sur le compteur (à remplacer)
+La table enregistre les codes **refusés**, et une ligne est créée dès qu'un code est saisi.
+
+- FR : « Quand tu saisis un code d'invitation, nous enregistrons l'identifiant de ton compte, le nombre de codes refusés et l'heure à laquelle ce décompte a commencé, pour limiter les essais abusifs. Ces informations sont conservées jusqu'à la suppression de ton compte. »
+- EN : « When you enter an invite code, we record your account ID, the number of rejected codes and the time this count started, to limit abusive attempts. This information is kept until your account is deleted. »
+
+La durée correspond à la migration (suppression en cascade avec le compte). « Effacer toutes mes données » ne l'efface pas, ce qui est cohérent. Mettre à jour la date de la politique à la publication.
+
+### 20.8 Aide (`src/content/support.{fr,en}.ts`)
+
+| Réponse | FR (nouveau) | EN (nouveau) |
+|---|---|---|
+| email non reçu | « Ouvre le lien sur l'appareil où tu as fait ta demande. Il expire au bout d'1 heure. » (remplace la dernière phrase) | « Open the link on the device where you made the request. It expires after 1 hour. » |
+| import | « …touche **+** dans l'app, ou **Nouvelle recette** sur le site, puis choisis une source : » | « …tap **+** in the app, or **New recipe** on the website, then choose a source: » |
+| livres | « …crée-en un avec **Nouveau livre** (sur le site : **Créer un livre**)… » | « …create one with **New cookbook** (on the website: **Create a cookbook**)… » |
+| foyer | après « puis **Mon foyer** » : « (sur le site, touche ta photo en haut à droite) » | « (on the website, click your photo at the top right) » |
+| langue | après « **Téléphone** (…) » : « ou **Navigateur** sur le site » | « or **Browser** on the website » |
+
+**Contradiction à corriger** : l'Aide dit que les photos de recettes ne sont pas supprimées automatiquement, la politique dit le contraire. Si `recipe-media`, `delete-account` et la migration `20261113100000` sont déployés, remplacer ce paragraphe par :
+- FR : « Les photos de tes recettes sont aussi supprimées. Exception : les photos des recettes gardées pour les autres membres de ton foyer restent tant que ces recettes existent. Plus de détails dans la [politique de confidentialité](/privacy). »
+- EN : « Your recipe photos are deleted too. Exception: photos of recipes kept for other household members stay as long as those recipes exist. More details in our [Privacy Policy](/en/privacy). »
+
+### 20.9 Message aux testeurs
+À envoyer seulement après la requête de régénération (`docs/mise-en-production.md` §6) : la migration seule **garde** les anciens codes valides.
+
+- FR : « Pour mieux protéger les foyers, les anciens codes d'invitation ne fonctionnent plus. Le nouveau code est dans l'onglet Profil, rubrique Mon foyer, en touchant « Inviter un membre ». Si tu es déjà dans un foyer, tu n'as rien à faire. Pour inviter quelqu'un, vérifie d'abord que vous avez tous les deux la dernière version de l'app. »
+- EN : « To better protect households, old invite codes no longer work. You'll find the new code in the Profile tab, under My household, by tapping "Invite a member". If you're already in a household, you don't need to do anything. To invite or join someone, make sure you both have the latest version of the app. »
+
+### Prochaines actions
+1. Vérifier l'expiration à 3600 s, coller les quatre modèles et tester inscription et réinitialisation, depuis le site puis depuis l'app.
+2. Vérifier la régénération des codes (`select count(*) from public.households where length(invite_code) < 12;` doit renvoyer 0), puis envoyer le message.
+3. Faire appliquer 20.3, 20.4, 20.7 et 20.8, puis les changements de code de 20.6.
+
+
+### Statut côté web (16/12/2026)
+- Fait : clés `web:` de §20.3 ; `web:recipes.emptyFirst` ; puce de l'en-tête (pseudo) et `aria-label` du code (§20.6, points 1 et 3) ; phrase de §20.7 ; Aide §20.8.
+- Reste : `npm run sync:locales` (app au commit `93da72a` : §20.3, §20.4, clés du §20.5), puis brancher les clés de l'app du §20.5 (§20.6, point 2). Aucune clé `web:` en double n'a été créée.
+- Reste aussi : date de la politique à la publication ; §20.6, point 5 (confort).

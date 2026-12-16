@@ -25,7 +25,7 @@ const supportFr: SupportDoc = {
       id: "household",
       q: `Comment créer ou rejoindre un foyer ?`,
       a: [
-        { p: `Dans l'app, ouvre l'onglet **Profil**, puis **Mon foyer**. Tu peux y **créer un foyer**, ou en rejoindre un avec **« J'ai un code »** : c'est le code d'invitation que l'admin du foyer t'a donné. Si quelqu'un t'a invité avec ton adresse email, son invitation apparaît au même endroit : touche **Accepter**.` },
+        { p: `Dans l'app, ouvre l'onglet **Profil**, puis **Mon foyer** (sur le site, touche ta photo en haut à droite). Tu peux y **créer un foyer**, ou en rejoindre un avec **« J'ai un code »** : c'est le code d'invitation que l'admin du foyer t'a donné. Si quelqu'un t'a invité avec ton adresse email, son invitation apparaît au même endroit : touche **Accepter**.` },
         { p: `Un compte appartient à un seul foyer à la fois. En rejoignant un foyer, l'app te demande si tu veux y ajouter les recettes, livres, courses et plannings que tu avais déjà créés. Si tu dis non, ils restent privés.` },
       ],
     },
@@ -47,7 +47,7 @@ const supportFr: SupportDoc = {
       id: "import-recipe",
       q: `Comment importer une recette ?`,
       a: [
-        { p: `Dans l'onglet **Recettes**, touche le bouton **+** (« Ajouter une recette »), puis choisis une source :` },
+        { p: `Dans l'onglet **Recettes**, touche **+** dans l'app, ou **Nouvelle recette** sur le site, puis choisis une source :` },
         {
           ul: [
             `**Lien web** : colle l'adresse d'une page de recette.`,
@@ -71,7 +71,7 @@ const supportFr: SupportDoc = {
       id: "no-email",
       q: `Je ne reçois pas l'email de confirmation ou de réinitialisation du mot de passe`,
       a: [
-        { p: `Regarde d'abord dans tes spams ou dans l'onglet Promotions. Sur l'écran « Vérifie tes mails », **Renvoyer** envoie un nouveau lien (attends quelques secondes entre deux envois). Ouvre le lien **sur le téléphone où l'app est installée** : il rouvre l'app.` },
+        { p: `Regarde d'abord dans tes spams ou dans l'onglet Promotions. Sur l'écran « Vérifie tes mails », **Renvoyer** envoie un nouveau lien (attends quelques secondes entre deux envois). Ouvre le lien sur l'appareil où tu as fait ta demande. Il expire au bout d'1 heure.` },
         { p: `Si rien n'arrive après quelques minutes, vérifie l'adresse saisie, puis écris-nous à ${contact} avec l'adresse de ton compte.` },
       ],
     },
@@ -87,8 +87,8 @@ const supportFr: SupportDoc = {
           ],
         },
         { p: `Dans les deux cas, c'est définitif, après deux confirmations, et tu quittes ton foyer. S'il compte d'autres membres, ce que tu y as ajouté reste disponible pour eux, et si tu en étais l'admin, le rôle passe à un autre membre. Le foyer n'est supprimé que si tu y es seul.` },
-        { p: `**Les photos de tes recettes ne sont pas supprimées automatiquement.** Tes recettes disparaissent, mais les fichiers des photos restent stockés. Pour les faire supprimer, écris-nous à ${contact} depuis l'adresse de ton compte, de préférence avant de supprimer ton compte.` },
-        { p: `Tu peux aussi nous demander la suppression de ton compte par email. Plus de détails dans la [politique de confidentialité](/privacy).` },
+        { p: `Les photos de tes recettes sont aussi supprimées. Exception : les photos des recettes gardées pour les autres membres de ton foyer restent tant que ces recettes existent. Plus de détails dans la [politique de confidentialité](/privacy).` },
+        { p: `Tu peux aussi nous demander la suppression de ton compte par email.` },
       ],
     },
     {
@@ -109,7 +109,7 @@ const supportFr: SupportDoc = {
       id: "cookbooks",
       q: `Comment fonctionnent les livres de recettes ?`,
       a: [
-        { p: `Un livre rassemble des recettes. Dans l'onglet **Recettes**, crée-en un avec **Nouveau livre** et choisis « Privé » ou « Partagé avec le foyer » (sans foyer, un livre reste privé). Tu peux déplacer une recette d'un livre à l'autre, ou ajouter des recettes existantes avec « Ajouter depuis mes recettes ». Supprimer un livre ne supprime pas ses recettes.` },
+        { p: `Un livre rassemble des recettes. Dans l'onglet **Recettes**, crée-en un avec **Nouveau livre** (sur le site : **Créer un livre**) et choisis « Privé » ou « Partagé avec le foyer » (sans foyer, un livre reste privé). Tu peux déplacer une recette d'un livre à l'autre, ou ajouter des recettes existantes avec « Ajouter depuis mes recettes ». Supprimer un livre ne supprime pas ses recettes.` },
       ],
     },
     {
@@ -130,7 +130,7 @@ const supportFr: SupportDoc = {
       id: "language",
       q: `Comment changer la langue ?`,
       a: [
-        { p: `Dans **Profil → Paramètres → Langue**, choisis **Téléphone** (l'app suit la langue de ton téléphone), **Français** ou **English**. Si ton téléphone n'est ni en français ni en anglais, l'app s'affiche en anglais. Ce choix reste sur l'appareil. Tes recettes, notes et noms ne sont jamais traduits.` },
+        { p: `Dans **Profil → Paramètres → Langue**, choisis **Téléphone** (l'app suit la langue de ton téléphone) ou **Navigateur** sur le site, **Français** ou **English**. Si ton téléphone n'est ni en français ni en anglais, l'app s'affiche en anglais. Ce choix reste sur l'appareil. Tes recettes, notes et noms ne sont jamais traduits.` },
       ],
     },
     {

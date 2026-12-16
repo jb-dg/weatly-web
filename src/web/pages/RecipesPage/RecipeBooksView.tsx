@@ -227,7 +227,7 @@ export function RecipeBooksView({
             ) : selectedBook.isSystem ? (
               <EmptyState
                 title={t("recipes:list.emptyTitle")}
-                description={t("recipes:list.emptyFirst")}
+                description={t("web:recipes.emptyFirst")}
               />
             ) : (
               <EmptyState

@@ -38,7 +38,7 @@ import {
   normalizeJoinCode,
 } from "@/lib/householdRules";
 import { useT } from "@/lib/i18n/useT";
-import { announceAvatarChange, pickAndSaveAvatar, savePseudo } from "@/lib/profileActions";
+import { announceAvatarChange, announcePseudoChange, pickAndSaveAvatar, savePseudo } from "@/lib/profileActions";
 import { ensureProfileRecord } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { APP_NAME } from "@/lib/appConfig";
@@ -203,6 +203,7 @@ export function useProfile(session: Session) {
       }
       setPseudo(result.pseudo);
       setSavedPseudo(result.pseudo);
+      announcePseudoChange(result.pseudo);
       setPseudoSuccess(t("profile:pseudo.updated"));
       return true;
     } finally {
