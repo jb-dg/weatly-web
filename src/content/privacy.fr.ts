@@ -20,7 +20,7 @@ const termsSentence = TERMS_PUBLISHED
 const privacyFr: LegalDoc = {
   title: "Politique de confidentialité",
   note: `Cette politique existe en français et en anglais. En cas de différence, la version française fait foi.`,
-  updated: "25/11/2026",
+  updated: "16/12/2026",
   numbered: true,
   sections: [
     {

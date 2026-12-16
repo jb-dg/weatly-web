@@ -10,7 +10,7 @@ const contact = `[${SUPPORT_EMAIL}](${SUPPORT_MAILTO})`;
 
 const supportFr: SupportDoc = {
   title: "Aide et contact",
-  updated: `[À COMPLÉTER : date de publication]`,
+  updated: "16/12/2026",
   numbered: false,
   contact: {
     id: "contact",

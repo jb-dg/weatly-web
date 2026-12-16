@@ -52,15 +52,11 @@ test.describe("sans JavaScript", () => {
     }
   });
 
-  test("la politique est complète ; les champs à compléter restants (Aide) sont visibles, jamais inventés", async ({ page }) => {
-    await page.goto("/privacy");
-    await expect(page.locator("mark.placeholder")).toHaveCount(0);
-    await page.goto("/en/privacy");
-    await expect(page.locator("mark.placeholder")).toHaveCount(0);
-    await page.goto("/support");
-    await expect(page.locator("mark.placeholder").first()).toContainText("[À COMPLÉTER");
-    await page.goto("/en/support");
-    await expect(page.locator("mark.placeholder").first()).toContainText("[TO COMPLETE");
+  test("la politique et l'aide sont complètes : aucun champ à compléter en ligne", async ({ page }) => {
+    for (const path of ["/privacy", "/en/privacy", "/support", "/en/support"]) {
+      await page.goto(path);
+      await expect(page.locator("mark.placeholder")).toHaveCount(0);
+    }
     // Les conditions ne sont pas publiées : pas citées dans la politique.
     await expect(page.locator('.privacy-page a[href$="/terms"]')).toHaveCount(0);
   });
