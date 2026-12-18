@@ -1,9 +1,16 @@
 {
   "settings": {
+    "appearance": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "systemCaption": "Follows the system appearance ({{appearance}})."
+    },
     "language": {
       "label": "Language",
-      "system": "Phone",
-      "systemCaption": "Follows your phone's language ({{language}})."
+      "system": "System",
+      "systemCaption": "Follows the system language ({{language}})."
     },
     "signOut": "Log out",
     "help": "Help and contact",
@@ -210,7 +217,7 @@
     "myInfo": "My info",
     "myInfoHelper": "Photo and username",
     "settings": "Settings",
-    "settingsHelper": "Language, session, data, and account",
+    "settingsHelper": "Appearance, language, session, data, and account",
     "household": "My household"
   }
 }

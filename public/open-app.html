@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Ouvrir Weatly · Open Weatly</title>
+  <!--
+    Relais des e-mails demandés depuis l'app : les messageries bloquent les
+    liens cookplanner:// placés dans un e-mail. Cette page ne charge pas
+    Supabase et ne valide rien : elle transmet le lien à l'app ou au site.
+  -->
+  <style>
+    body { margin: 0; background: #FDF8F1; color: #2D2D2A; font: 16px/24px system-ui, -apple-system, Arial, sans-serif; }
+    main { max-width: 420px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+    .brand { color: #BC6C25; font-size: 24px; font-weight: 700; }
+    h1 { font-size: 22px; line-height: 30px; }
+    a { color: #6B705C; }
+    .button { display: block; margin: 28px 0 20px; padding: 16px; border-radius: 10px; background: #BC6C25; color: #FFFFFF; font-size: 18px; font-weight: 700; text-decoration: none; }
+    a:focus-visible { outline: 3px solid #2D2D2A; outline-offset: 3px; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">Weatly</p>
+
+    <div id="ready" hidden>
+      <h1>Termine dans l'application<br><span lang="en">Finish in the app</span></h1>
+      <a id="app" class="button" href="#">Ouvrir Weatly · Open Weatly</a>
+      <p>Pas l'application sur cet appareil&nbsp;?<br><span lang="en">App not on this device?</span></p>
+      <p><a id="web" href="#">Continuer sur le web · Continue on the web</a></p>
+    </div>
+
+    <div id="invalid" hidden>
+      <h1>Ce lien est incomplet<br><span lang="en">This link is incomplete</span></h1>
+      <p>Redemande un e-mail depuis Weatly.<br><span lang="en">Request a new email from Weatly.</span></p>
+      <p><a href="/">weatly.net</a></p>
+    </div>
+
+    <noscript>
+      <p>Active JavaScript pour ouvrir ce lien.<br><span lang="en">Enable JavaScript to open this link.</span></p>
+    </noscript>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get("token_hash") || "";
+      var type = params.get("type") || "";
+      var types = ["signup", "magiclink", "recovery", "email_change"];
+
+      if (!/^[A-Za-z0-9_-]+$/.test(token) || types.indexOf(type) === -1) {
+        document.getElementById("invalid").hidden = false;
+        return;
+      }
+
+      var query = "?token_hash=" + encodeURIComponent(token) + "&type=" + type;
+      document.getElementById("app").href = "cookplanner://auth/callback" + query;
+      document.getElementById("web").href = "/auth/callback" + query;
+      document.getElementById("ready").hidden = false;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<div style="background-color:#FDF8F1;color:#2D2D2A;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;padding:32px 20px;">
+  <p style="color:#BC6C25;font-size:22px;font-weight:bold;">Weatly</p>
+  <div lang="fr">
+    <h2 style="font-size:22px;">Changement d'adresse</h2>
+    <p>Une demande a &#233;t&#233; faite pour remplacer {{ .Email }} par {{ .NewEmail }}.</p>
+    <p>Confirme si c'est bien toi. Le lien expire au bout d'1 heure.</p>
+    <p style="color:#6B705C;">Ce n'est pas toi&nbsp;? Ne clique pas et &#233;cris-nous &#224; contact@weatly.net.</p>
+  </div>
+  <p style="margin:28px 0;"><a href="{{ .ConfirmationURL }}" style="background-color:#BC6C25;color:#FFFFFF;border-radius:10px;display:inline-block;padding:14px 24px;font-size:18px;font-weight:bold;text-decoration:none;">Confirmer &#183; Confirm</a></p>
+  <div lang="en">
+    <h2 style="font-size:22px;">Email change</h2>
+    <p>Someone asked to replace {{ .Email }} with {{ .NewEmail }}.</p>
+    <p>Confirm if it was you. The link expires after 1 hour.</p>
+    <p style="color:#6B705C;">Not you? Don't click, and write to us at contact@weatly.net.</p>
+  </div>
+  <p style="color:#6B705C;font-size:13px;line-height:20px;">Le bouton ne marche pas&nbsp;? Copie ce lien &#183; Button not working? Copy this link:<br><a href="{{ .ConfirmationURL }}" style="color:#6B705C;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+  <p style="color:#6B705C;font-size:13px;"><a href="https://weatly.net/privacy" style="color:#6B705C;">Confidentialit&#233; &#183; Privacy</a> | <a href="mailto:contact@weatly.net" style="color:#6B705C;">contact@weatly.net</a></p>
+</div>

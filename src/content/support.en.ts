@@ -10,7 +10,7 @@ const contact = `[${SUPPORT_EMAIL}](${SUPPORT_MAILTO})`;
 
 const supportEn: SupportDoc = {
   title: "Help and contact",
-  updated: "16/12/2026",
+  updated: "18/12/2026",
   numbered: false,
   contact: {
     id: "contact",
@@ -130,7 +130,7 @@ const supportEn: SupportDoc = {
       id: "language",
       q: `How do I change the language?`,
       a: [
-        { p: `In **Profile → Settings → Language**, choose **Phone** (the app follows your phone's language) or **Browser** on the website, **Français**, or **English**. If your phone is set to neither French nor English, the app shows in English. This choice stays on the device. Your recipes, notes, and names are never translated.` },
+        { p: `In **Profile → Settings → Language**, choose **System** (the app follows the system language) or **Browser** on the website, **Français**, or **English**. If your phone is set to neither French nor English, the app shows in English. This choice stays on the device. Your recipes, notes, and names are never translated.` },
       ],
     },
     {

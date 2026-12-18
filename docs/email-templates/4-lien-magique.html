@@ -1,0 +1,18 @@
+<div style="background-color:#FDF8F1;color:#2D2D2A;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;padding:32px 20px;">
+  <p style="color:#BC6C25;font-size:22px;font-weight:bold;">Weatly</p>
+  <div lang="fr">
+    <h2 style="font-size:22px;">Ton lien de connexion</h2>
+    <p>Connecte-toi au compte {{ .Email }} sans mot de passe.</p>
+    <p>Le lien expire au bout d'1 heure. Ouvre-le sur l'appareil o&#249; tu as fait la demande.</p>
+    <p style="color:#6B705C;">Ce n'est pas toi&nbsp;? Ignore cet email et ne transf&#232;re ce lien &#224; personne.</p>
+  </div>
+  <p style="margin:28px 0;"><a href="{{ .SiteURL }}{{ if eq .RedirectTo "cookplanner://auth/callback" }}/open-app.html{{ else }}/auth/callback{{ end }}?token_hash={{ .TokenHash }}&type=magiclink" style="background-color:#BC6C25;color:#FFFFFF;border-radius:10px;display:inline-block;padding:14px 24px;font-size:18px;font-weight:bold;text-decoration:none;">Se connecter &#183; Log in</a></p>
+  <div lang="en">
+    <h2 style="font-size:22px;">Your login link</h2>
+    <p>Log in to {{ .Email }} without a password.</p>
+    <p>The link expires after 1 hour. Open it on the device where you made the request.</p>
+    <p style="color:#6B705C;">Not you? Ignore this email and don't forward this link to anyone.</p>
+  </div>
+  <p style="color:#6B705C;font-size:13px;line-height:20px;">Le bouton ne marche pas&nbsp;? Copie ce lien &#183; Button not working? Copy this link:<br><a href="{{ .SiteURL }}{{ if eq .RedirectTo "cookplanner://auth/callback" }}/open-app.html{{ else }}/auth/callback{{ end }}?token_hash={{ .TokenHash }}&type=magiclink" style="color:#6B705C;word-break:break-all;">{{ .SiteURL }}{{ if eq .RedirectTo "cookplanner://auth/callback" }}/open-app.html{{ else }}/auth/callback{{ end }}?token_hash={{ .TokenHash }}&type=magiclink</a></p>
+  <p style="color:#6B705C;font-size:13px;"><a href="https://weatly.net/privacy" style="color:#6B705C;">Confidentialit&#233; &#183; Privacy</a> | <a href="mailto:contact@weatly.net" style="color:#6B705C;">contact@weatly.net</a></p>
+</div>

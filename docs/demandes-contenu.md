@@ -452,3 +452,11 @@ La durée correspond à la migration (suppression en cascade avec le compte). «
 - Fait : clés `web:` de §20.3 ; `web:recipes.emptyFirst` ; puce de l'en-tête (pseudo) et `aria-label` du code (§20.6, points 1 et 3) ; phrase de §20.7 ; Aide §20.8.
 - Fait ensuite : locales de l'app synchronisées (commit `93da72a`) et clés du §20.5 branchées (§20.6, point 2), sans doublon `web:`.
 - Reste aussi : date de la politique à la publication ; §20.6, point 5 (confort).
+
+## Page relais `public/open-app.html` (16/12/2026) — textes provisoires à relire
+
+Page ouverte par les e-mails demandés depuis l'app (FR et EN sur la même page). Textes écrits par le développement, à valider : « Termine dans l'application », « Ouvrir Weatly », « Pas l'application sur cet appareil ? », « Continuer sur le web », « Ce lien est incomplet », « Redemande un e-mail depuis Weatly. »
+
+## Aide : réglage « Apparence » de l'app (18/12/2026)
+
+L'app a un nouveau réglage **Profil → Paramètres → Apparence** (Clair / Sombre / Système). La page Aide ne le mentionne pas encore : une question « Comment passer en thème sombre ? » (FR/EN) est à rédiger. La question sur la langue dit maintenant « Système » à la place de « Téléphone » (modification faite le 18/12/2026, page datée du même jour).
