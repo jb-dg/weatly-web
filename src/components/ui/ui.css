@@ -83,55 +83,45 @@
 }
 
 /* ---------- Bouton ---------- */
+/* Valeurs de PhysicalButtonAnimated (app) : 14 / 800, rayon 18, tranche de 5 px,
+   enfoncement de 3 px en 200 ms. La tranche est une ombre pleine : elle ne prend
+   pas de place dans la mise en page. */
 .ui-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
   min-height: var(--control-height);
-  padding: var(--space-xs) var(--space-card);
+  padding: var(--space-sm) var(--space-md);
   border: 2px solid transparent;
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-button);
   font-family: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-extrabold);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
+    transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
     background-color 0.2s ease,
     border-color 0.2s ease;
 }
 
+/* Variante compacte (« Enregistrer » dans une carte, actions de ligne). */
 .ui-button--sm {
-  min-height: 36px;
-  padding: var(--space-xxs) var(--space-md);
+  min-height: 42px;
+  padding: 0 var(--space-card);
+  border-radius: var(--radius-button-compact);
   font-size: var(--text-body-sm);
 }
 
-/* Libellé en « grand texte » WCAG (19 px gras) : la couleur de marque (#BC6C25)
-   reste inchangée pour le fond, et le contraste du blanc dessus (3,74:1) suffit
-   à partir de 3:1 pour du grand texte. Voir docs/audit-design-ux.md §6. */
 .ui-button--primary {
-  border-color: var(--hearth-accent);
-  background: var(--hearth-accent);
+  border-color: transparent;
+  background: var(--color-accent-fill);
   color: var(--color-surface);
   box-shadow: var(--shadow-press-accent);
-  font-size: var(--text-button-lg);
-  font-weight: var(--weight-bold);
-}
-
-.ui-button--primary.ui-button--sm {
-  min-height: 40px;
-  font-size: var(--text-button-lg);
-}
-
-.ui-button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
 }
 
 .ui-button--primary:active:not(:disabled):not([aria-disabled="true"]) {
@@ -140,15 +130,10 @@
 }
 
 .ui-button--secondary {
-  border-color: var(--color-border);
+  border-color: color-mix(in srgb, var(--color-clay-fill) 20%, transparent);
   background: var(--color-surface);
   color: var(--hearth-sage);
   box-shadow: var(--shadow-press-neutral);
-}
-
-.ui-button--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
-  border-color: var(--hearth-accent);
-  color: var(--hearth-warm-black);
 }
 
 .ui-button--secondary:active:not(:disabled):not([aria-disabled="true"]) {
@@ -157,21 +142,23 @@
 }
 
 .ui-button--danger {
-  /* Fond « strong » : le blanc sur --color-danger n'atteint pas 4,5:1. */
-  border-color: var(--color-danger-strong);
-  background: var(--color-danger-strong);
+  border-color: transparent;
+  background: var(--color-danger-fill);
   color: var(--color-surface);
   box-shadow: var(--shadow-press-danger);
-}
-
-.ui-button--danger:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--color-danger);
-  border-color: var(--color-danger);
 }
 
 .ui-button--danger:active:not(:disabled):not([aria-disabled="true"]) {
   transform: translateY(3px);
   box-shadow: var(--shadow-press-danger-active);
+}
+
+/* Danger en contour : fond blanc, bordure et tranche rouges atténuées. */
+.ui-button--danger-outline {
+  border-color: color-mix(in srgb, var(--color-danger) 30%, transparent);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  box-shadow: var(--shadow-press-danger-outline);
 }
 
 .ui-button--text {
@@ -184,11 +171,19 @@
   background: var(--tint-badge-cream);
 }
 
-.ui-button:disabled,
+/* Désactivé : fond de bordure de carte, sans tranche (app). */
+.ui-button:disabled:not(.ui-button--text),
 .ui-icon-button:disabled,
 .ui-chip:disabled {
-  opacity: 0.5;
+  border-color: transparent;
+  background: var(--color-border);
+  color: var(--hearth-sage);
   box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ui-button--text:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -198,6 +193,7 @@
 }
 
 /* ---------- Bouton icône ---------- */
+/* Bouton icône carré de l'app (PhysicalIconButton) : 44 × 44, rayon 14. */
 .ui-icon-button {
   display: inline-grid;
   place-items: center;
@@ -205,7 +201,7 @@
   width: 44px;
   height: 44px;
   border: 2px solid transparent;
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-button-square);
   font-family: inherit;
   font-size: var(--text-h3);
   line-height: 1;
@@ -216,9 +212,10 @@
 }
 
 .ui-icon-button--secondary {
-  border-color: var(--color-border);
+  border-color: color-mix(in srgb, var(--color-clay-fill) 20%, transparent);
   background: var(--color-surface);
   color: var(--hearth-sage);
+  box-shadow: var(--shadow-press-neutral);
 }
 
 .ui-icon-button--text {
@@ -248,7 +245,7 @@
   align-items: center;
   gap: var(--space-xs);
   padding-right: var(--space-sm);
-  border: 2px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-medium);
   background: var(--color-surface);
   transition:
@@ -257,12 +254,11 @@
 }
 
 .ui-field__box:hover {
-  border-color: var(--hearth-clay);
+  border-color: var(--color-control-border);
 }
 
 .ui-field__box:focus-within {
   border-color: var(--hearth-accent);
-  box-shadow: var(--shadow-focus);
 }
 
 .ui-field__control {
@@ -274,7 +270,7 @@
   background: transparent;
   color: var(--hearth-warm-black);
   font-family: inherit;
-  font-size: var(--text-body);
+  font-size: var(--text-field);
 }
 
 .ui-field__control:focus-visible {
@@ -288,8 +284,7 @@ textarea.ui-field__control {
 }
 
 .ui-field__control::placeholder {
-  color: var(--hearth-sage);
-  opacity: 0.8;
+  color: var(--hearth-clay);
 }
 
 .ui-field__control:disabled {
@@ -323,22 +318,39 @@ textarea.ui-field__control {
 }
 
 /* ---------- Puce ---------- */
+/* Chip de l'app : 11 / 700 / majuscules / espacement 0,5 ; neutre par défaut. */
 .ui-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  min-height: 32px;
-  padding: 0 var(--space-sm);
+  padding: 5px var(--space-sm);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--tint-badge-cream);
-  color: var(--hearth-warm-black);
+  background: var(--color-surface-alt);
+  color: var(--hearth-sage);
   font-family: inherit;
-  font-size: var(--text-label);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
+.ui-chip--sm {
+  padding: 3px var(--space-xs);
+  font-size: var(--text-micro);
+}
+
+/* Filtre de liste (`fchip` de l'app) : la puce devient un bouton à bascule,
+   en casse normale, 12 / 700, fond blanc ; actif : accentFill. */
 button.ui-chip {
+  padding: 7px 14px;
+  background: var(--color-surface);
+  color: var(--hearth-warm-black);
+  font-size: var(--text-caption);
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -346,21 +358,28 @@ button.ui-chip {
 }
 
 button.ui-chip:hover:not(:disabled) {
-  border-color: var(--hearth-accent);
+  border-color: var(--color-control-border);
 }
 
+/* Pleine : « Aujourd'hui » (accentFill) ou « À confirmer » (accentSoft). */
 .ui-chip--accent,
 .ui-chip.is-selected {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-strong);
+  border-color: var(--color-accent-fill);
+  background: var(--color-accent-fill);
   color: var(--color-surface);
 }
 
+.ui-chip--soft {
+  border-color: var(--hearth-soft);
+  background: var(--hearth-soft);
+  color: var(--color-on-soft);
+}
+
 /* ---------- Contrôle segmenté ---------- */
+/* SegmentedControl de l'app : piste surfaceAlt, marge 3, segment de 38, plat. */
 .ui-segmented {
   display: inline-flex;
-  padding: var(--space-xxs);
-  border: 1px solid var(--color-border);
+  padding: 3px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-alt);
 }
@@ -370,12 +389,12 @@ button.ui-chip:hover:not(:disabled) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
-  color: var(--hearth-warm-black);
-  font-size: var(--text-body-sm);
-  font-weight: var(--weight-semibold);
+  color: var(--hearth-sage);
+  font-size: var(--text-label);
+  font-weight: var(--weight-bold);
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -391,13 +410,13 @@ button.ui-chip:hover:not(:disabled) {
 }
 
 .ui-segmented__option:hover:not(.is-selected):not(:has(input:disabled)) {
-  background: var(--tint-badge-cream);
+  color: var(--hearth-warm-black);
 }
 
 .ui-segmented__option.is-selected {
   background: var(--color-surface);
   color: var(--hearth-warm-black);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-subtle);
 }
 
 .ui-segmented__option:has(input:disabled),
@@ -733,7 +752,7 @@ button.ui-chip:hover:not(:disabled) {
   }
 
   .ui-tabbar__link.is-active {
-    background: var(--tint-badge-cream);
+    background: var(--color-surface-warm);
   }
 }
 

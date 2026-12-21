@@ -65,17 +65,15 @@
   gap: var(--space-xs);
 }
 
+/* Barre de progression de l'app : 6 px, piste surfaceAlt, remplissage accent. */
 .onb-progress-bar {
   flex: 1;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--tint-divider-on-warm);
+  height: 6px;
+  border-radius: var(--radius-small);
+  background: var(--color-surface-alt);
 }
 
-.onb-progress-bar.is-done {
-  background: var(--hearth-soft);
-}
-
+.onb-progress-bar.is-done,
 .onb-progress-bar.is-current {
   background: var(--hearth-accent);
 }
@@ -234,7 +232,7 @@
   height: 36px;
   border: 2px solid var(--color-surface);
   border-radius: var(--radius-pill);
-  background: var(--hearth-accent);
+  background: var(--color-accent-fill);
   color: var(--color-surface);
 }
 

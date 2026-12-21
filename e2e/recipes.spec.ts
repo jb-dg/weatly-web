@@ -526,7 +526,7 @@ test.describe("URL d'une recette", () => {
     const backend = newBackend();
     backend.tables.recipes.find((entry) => entry.id === "r-1")!.description = "À servir chaud.";
     backend.tables.recipes.find((entry) => entry.id === "r-1")!.source_url = "https://exemple.test/gratin";
-    const { page, context } = await open(backend, browser);
+    const { page, context } = await open(backend, browser, "/recipes", { viewport: { width: 900, height: 900 } });
 
     await card(page, "Gratin dauphinois").getByRole("link", { name: "Gratin dauphinois" }).click();
     await expect(page).toHaveURL(/\/recipes\/r-1$/);
@@ -549,11 +549,23 @@ test.describe("URL d'une recette", () => {
 
   test("le retour ramène au livre d'où l'on vient (ou au livre de la recette en accès direct)", async ({ browser }) => {
     const backend = newBackend();
-    const { page, context } = await open(backend, browser, "/recipes/r-3");
+    const { page, context } = await open(backend, browser, "/recipes/r-3", { viewport: { width: 900, height: 900 } });
     // La cible du lien dépend du livre de la recette : attendre qu'elle soit chargée.
     await expect(page.getByRole("heading", { level: 1, name: "Tarte aux pommes" })).toBeVisible();
     await page.getByRole("link", { name: "Retour" }).click();
     await expect(page).toHaveURL(/\/recipes\/books\/b-1$/);
+    await context.close();
+  });
+
+  test("ordinateur : fil d'Ariane Recettes › livre › recette et bouton Modifier (sans « Retour » ni bascule)", async ({ browser }) => {
+    const backend = newBackend();
+    const { page, context } = await open(backend, browser, "/recipes/r-3", { viewport: { width: 1280, height: 800 } });
+    await expect(page.getByRole("heading", { level: 1, name: "Tarte aux pommes" })).toBeVisible();
+    const crumbs = page.getByRole("navigation", { name: "Recettes" });
+    await expect(crumbs.getByRole("link", { name: "Recettes" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Modifier" })).toBeHidden();
+    await page.getByRole("button", { name: "Modifier" }).click();
+    await expect(page).toHaveURL(/\?mode=edit$/);
     await context.close();
   });
 
@@ -600,7 +612,7 @@ test.describe("URL d'une recette", () => {
 test.describe("modifier et supprimer une recette", () => {
   test("modifier : titre, difficulté, durée, unité (9 unités), note ; enregistré puis retour à la lecture", async ({ browser }) => {
     const backend = newBackend();
-    const { page, context } = await open(backend, browser, "/recipes/r-1");
+    const { page, context } = await open(backend, browser, "/recipes/r-1", { viewport: { width: 900, height: 900 } });
 
     await page.getByRole("radio", { name: "Modifier" }).click();
     await expect(page).toHaveURL(/\?mode=edit$/);
@@ -663,7 +675,7 @@ test.describe("modifier et supprimer une recette", () => {
 
   test("quitter avec des modifications non enregistrées demande confirmation", async ({ browser }) => {
     const backend = newBackend();
-    const { page, context } = await open(backend, browser, "/recipes/r-1?mode=edit");
+    const { page, context } = await open(backend, browser, "/recipes/r-1?mode=edit", { viewport: { width: 900, height: 900 } });
     await page.getByRole("textbox", { name: "Titre" }).fill("Brouillon");
 
     await page.getByRole("radio", { name: "Afficher" }).click();
@@ -1154,7 +1166,7 @@ test.describe("accessibilité (axe-core)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Gratin dauphinois" })).toBeVisible();
     expect(await scan(page)).toEqual([]);
 
-    await page.getByRole("radio", { name: "Modifier" }).click();
+    await page.getByRole("button", { name: "Modifier" }).click(); // ordinateur : bouton, pas de bascule
     await expect(page.getByRole("heading", { level: 1, name: "Modifier la recette" })).toBeVisible();
     expect(await scan(page)).toEqual([]);
     await page.getByRole("radio", { name: "Ingrédients" }).check();

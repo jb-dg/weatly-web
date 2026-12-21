@@ -37,6 +37,12 @@
     "note": "Note"
   },
   "today": "Today",
+  "widget": {
+    "tomorrow": "Tomorrow",
+    "stale": "Meal plan out of date",
+    "signedOut": "Log in",
+    "signedOutCta": "Tap to open Weatly"
+  },
   "dateFormats": {
     "weekdayDayMonth": "EEEE, MMMM d",
     "weekdayDayShortMonth": "EEEE, MMM d",

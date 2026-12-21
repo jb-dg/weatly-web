@@ -61,18 +61,15 @@ input,
 textarea,
 select {
   width: 100%;
-  border: 2px solid color-mix(in srgb, var(--hearth-clay) 20%, transparent);
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-medium);
-  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  background: var(--color-surface);
   color: var(--hearth-warm-black);
   min-height: var(--control-height);
   padding: 0 var(--space-md);
   outline: none;
-  font-weight: var(--weight-semibold);
-  transition:
-    border-color 0.25s ease,
-    background 0.25s ease,
-    box-shadow 0.25s ease;
+  font-size: var(--text-field);
+  transition: border-color 0.25s ease;
 }
 
 textarea {
@@ -85,13 +82,11 @@ input:focus,
 textarea:focus,
 select:focus {
   border-color: var(--hearth-accent);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-focus);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: color-mix(in srgb, var(--hearth-clay) 70%, transparent);
+  color: var(--hearth-clay);
 }
 
 h1,
@@ -229,7 +224,7 @@ h2 {
   height: 42px;
   place-items: center;
   border-radius: var(--radius-medium);
-  background: var(--hearth-accent);
+  background: var(--color-accent-fill);
   color: var(--color-surface);
   box-shadow: var(--shadow-accent);
   transform: rotate(3deg);
@@ -290,6 +285,14 @@ h2 {
   .app-header__tabs .ui-tabbar__link {
     min-height: 40px;
   }
+}
+
+.app-header__foot {
+  display: contents;
+}
+
+.app-header__legal {
+  display: none;
 }
 
 .avatar {
@@ -390,6 +393,13 @@ h2 {
 .auth-copy h1 {
   max-width: 620px;
   font-size: var(--text-display-lg);
+  line-height: 1.08;
+}
+
+@media (min-width: 1280px) {
+  .auth-copy h1 {
+    max-width: 720px;
+  }
 }
 
 .auth-copy p:not(.auth-note) {
@@ -441,7 +451,7 @@ h2 {
 }
 
 .avatar-stack--decor .member-avatar:nth-child(2) {
-  background: var(--color-accent-strong);
+  background: var(--color-accent-fill);
 }
 
 .avatar-stack--decor .member-avatar:nth-child(3) {
@@ -604,60 +614,57 @@ h2 {
   justify-content: center;
   gap: var(--space-xs);
   min-height: var(--control-height);
-  padding-block: var(--space-xs);
-  border-radius: var(--radius-medium);
+  padding-block: var(--space-sm);
+  border-radius: var(--radius-button);
+  font-size: var(--text-body-sm);
   font-weight: var(--weight-extrabold);
   text-align: center;
   text-decoration: none;
   line-height: 1.2;
 }
 
+/* Boutons physiques de l'app (PhysicalButtonAnimated) : tranche de 5 px, enfoncement de 3 px. */
 .primary-button {
-  min-height: var(--control-height);
-  border: 2px solid var(--hearth-accent);
-  background: var(--hearth-accent);
+  border: 2px solid transparent;
+  background: var(--color-accent-fill);
   color: var(--color-surface);
-  /* « Grand texte » WCAG : blanc sur #BC6C25 = 3,74:1, suffisant à partir de 3:1. */
-  font-size: var(--text-button-lg);
-  font-weight: var(--weight-bold);
-  padding: 0 var(--space-card);
+  padding-inline: var(--space-md);
   box-shadow: var(--shadow-press-accent);
   transform: translateY(0);
   transition:
-    transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    box-shadow 0.18s ease;
+    transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.primary-button:active {
+.primary-button:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: var(--shadow-press-accent-active);
+}
+
+.primary-button:disabled {
+  background: var(--color-border);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .primary-button.compact,
 .secondary-button,
 .text-button {
   min-height: var(--control-height);
-  padding: 0 var(--space-md);
+  padding-inline: var(--space-md);
 }
 
 .secondary-button {
-  border: 2px solid color-mix(in srgb, var(--hearth-clay) 20%, transparent);
-  background: color-mix(in srgb, var(--color-surface) 42%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-clay-fill) 20%, transparent);
+  background: var(--color-surface);
   color: var(--hearth-sage);
   box-shadow: var(--shadow-press-neutral);
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    box-shadow 0.18s ease;
+    transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.secondary-button:hover {
-  border-color: color-mix(in srgb, var(--hearth-accent) 42%, transparent);
-  background: var(--color-surface);
-}
-
-.secondary-button:active {
+.secondary-button:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: var(--shadow-press-neutral-active);
 }
@@ -944,6 +951,194 @@ h2 {
 
   .footer nav {
     flex-wrap: wrap;
+  }
+}
+
+/* Ordinateur (≥ 1024 px) : menu à gauche (AppTabButton de l'app : actif = surfaceWarm
+   + accent, inactif = accentTertiary), profil, aide et confidentialité en bas. De 1024
+   à 1279 px, rail de 76 px avec libellés sous les icônes. Le pied de page de vitrine
+   disparaît de l'app connectée. */
+@media (min-width: 1024px) {
+  .app-shell--tabs {
+    --sidebar-width: 76px;
+    --header-offset: var(--space-xl);
+    padding-left: var(--sidebar-width);
+  }
+
+  .app-shell--tabs .app-main {
+    width: 100%;
+    margin: 0;
+    padding: var(--space-xl) var(--space-xl) var(--space-4xl);
+  }
+
+  .app-shell--tabs .footer {
+    display: none;
+  }
+
+  .app-header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-width);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--space-xxs);
+    padding: var(--space-md) var(--space-xs);
+    overflow-y: auto;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface);
+    backdrop-filter: none;
+    pointer-events: auto;
+  }
+
+  .app-header .brand {
+    justify-content: center;
+    padding: 0 0 var(--space-md);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.5px;
+  }
+
+  .app-header .brand-name {
+    display: none;
+  }
+
+  .app-header .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-small);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .app-header .brand-mark img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .app-header__tabs {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .app-header__tabs .ui-tabbar__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xxs);
+  }
+
+  .app-header__tabs .ui-tabbar__link {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-xxs);
+    min-height: 56px;
+    padding: 0;
+    border-radius: var(--radius-large);
+    color: var(--hearth-clay);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-bold);
+  }
+
+  .app-header__tabs .ui-tabbar__link:hover {
+    background: var(--hearth-cream);
+    color: var(--hearth-clay);
+  }
+
+  .app-header__tabs .ui-tabbar__link.is-active {
+    background: var(--color-surface-warm);
+    color: var(--color-accent-strong);
+  }
+
+  .app-header__foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-top: auto;
+  }
+
+  .app-header .kitchen-chip {
+    justify-content: center;
+    padding: var(--space-xs);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .app-header .kitchen-chip__name {
+    display: none;
+  }
+
+  .app-header__legal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+  }
+
+  .app-header__legal a {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-shell--tabs {
+    --sidebar-width: 208px;
+  }
+
+  .app-shell--tabs .app-main {
+    padding-inline: var(--space-2xl);
+  }
+
+  .app-header {
+    padding-inline: var(--space-sm);
+  }
+
+  .app-header .brand {
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    padding: 0 var(--space-xs) var(--space-md);
+  }
+
+  .app-header .brand-name {
+    display: inline;
+  }
+
+  .app-header__tabs .ui-tabbar__link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: var(--text-body-sm);
+  }
+
+  .app-header .kitchen-chip {
+    justify-content: flex-start;
+    padding: 10px var(--space-sm);
+  }
+
+  .app-header .kitchen-chip__name {
+    display: inline;
+    color: var(--hearth-warm-black);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-bold);
+  }
+
+  .app-header__legal a {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 14px;
+    color: var(--hearth-sage);
+    font-size: var(--text-label);
+    text-decoration: none;
+  }
+
+  .app-header__legal a:hover {
+    color: var(--color-accent-strong);
   }
 }
 

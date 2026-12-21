@@ -6,6 +6,7 @@ import { FiBookOpen } from "react-icons/fi";
 import { difficultyLabel } from "@/lib/i18n/labels";
 import { useT } from "@/lib/i18n/useT";
 import { LoadingCard } from "@/web/components/LoadingCard";
+import { usePseudo } from "@/web/hooks/usePseudo";
 import { ShoppingSummaryCard } from "./ShoppingSummaryCard";
 import { useHomeData } from "./useHomeData";
 import { WeekPlanCard } from "./WeekPlanCard";
@@ -16,13 +17,20 @@ export function HomePage({ session }: { session: Session }) {
   const { t } = useT();
   const home = useHomeData(session);
 
-  const name = session.user.email?.split("@")[0] ?? t("home:header.defaultName");
+  // Le prénom est le pseudo du profil (comme l'app), « Chef » à défaut : jamais le début de l'e-mail.
+  const { pseudo, loaded } = usePseudo(session.user.id);
+  const name = pseudo || t("home:header.defaultName");
 
   return (
-    <div className="page-stack">
-      <section className="page-hero">
+    <div className="page-stack hm-page">
+      <section className="page-hero hm-hero">
         <h1>
-          <Trans t={t} i18nKey="home:header.greeting" values={{ name }} components={{ name: <span /> }} />
+          {loaded ? (
+            <Trans t={t} i18nKey="home:header.greeting" values={{ name }} components={{ name: <span /> }} />
+          ) : (
+            // Le temps de lire le profil : pas de « Chef » qui clignote avant le pseudo.
+            <span className="sr-only">{t("common:loading")}</span>
+          )}
         </h1>
       </section>
 

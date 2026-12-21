@@ -69,6 +69,8 @@ export function WeekPlanCard({
           ) : null}
         </div>
         <ProgressRing
+          size={88}
+          strokeWidth={8}
           value={loading || error ? 0 : progress.filled}
           max={progress.total}
           label={t("home:week.label")}

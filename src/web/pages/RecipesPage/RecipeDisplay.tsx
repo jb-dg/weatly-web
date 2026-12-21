@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { FiClock, FiExternalLink, FiImage, FiUser } from "react-icons/fi";
 
 import { cx } from "@/components/ui/cx";
@@ -32,7 +32,14 @@ const isHttpUrl = (value: string) => /^https?:\/\//i.test(value.trim());
  * personnes / durée, photos (la couverture d'abord), note, ingrédients, étapes,
  * lien source. Le titre est dans l'en-tête de la page, pas ici.
  */
-export function RecipeDisplay({ recipe }: { recipe: DisplayableRecipe }) {
+export function RecipeDisplay({
+  recipe,
+  bookSlot,
+}: {
+  recipe: DisplayableRecipe;
+  /** Section « Livre » de la fiche (RecipeScreen) : rangée avec la note et la source. */
+  bookSlot?: ReactNode;
+}) {
   const { t } = useT();
   const [active, setActive] = useState(0);
   const ingredients = recipe.ingredients.filter((item) => item.name.trim() || item.quantity.trim());
@@ -61,7 +68,9 @@ export function RecipeDisplay({ recipe }: { recipe: DisplayableRecipe }) {
         ) : null}
       </div>
 
-      <div className="rb-display__body">
+      {/* Colonne de gauche sur ordinateur : photo, note, livre, source. Colonne de droite :
+          ingrédients, étapes. Sous 1024 px les deux colonnes se défont (voir recipes.css). */}
+      <div className="rb-display__side">
         <div className="rb-display__photos">
           {current ? (
             <img className="rb-display__cover" src={current} alt={recipe.title} />
@@ -89,6 +98,35 @@ export function RecipeDisplay({ recipe }: { recipe: DisplayableRecipe }) {
           ) : null}
         </div>
 
+        {recipe.description.trim() ? (
+          <section className="rb-display__notebox" aria-labelledby="rb-note">
+            <h2 id="rb-note" className="rb-display__label">
+              {t("recipes:display.note")}
+            </h2>
+            <p className="rb-display__note">{recipe.description}</p>
+          </section>
+        ) : null}
+
+        {bookSlot ? <div className="rb-display__bookbox">{bookSlot}</div> : null}
+
+        {recipe.sourceUrl ? (
+          <section className="rb-display__sourcebox" aria-labelledby="rb-source">
+            <h2 id="rb-source" className="rb-display__label">
+              {t("recipes:display.source")}
+            </h2>
+            {isHttpUrl(recipe.sourceUrl) ? (
+              <a className="rb-display__source" href={recipe.sourceUrl.trim()} target="_blank" rel="noopener noreferrer">
+                <FiExternalLink aria-hidden="true" />
+                <span>{recipe.sourceUrl}</span>
+              </a>
+            ) : (
+              <p className="rb-display__source">{recipe.sourceUrl}</p>
+            )}
+          </section>
+        ) : null}
+      </div>
+
+      <div className="rb-display__main">
         <section className="rb-display__ingredients" aria-labelledby="rb-ingredients">
           <h2 id="rb-ingredients" className="rb-display__label">
             {t("recipes:display.ingredients")}
@@ -108,47 +146,22 @@ export function RecipeDisplay({ recipe }: { recipe: DisplayableRecipe }) {
             <p className="rb-hint">{t("recipes:display.noIngredients")}</p>
           )}
         </section>
-      </div>
 
-      {recipe.description.trim() ? (
-        <section aria-labelledby="rb-note">
-          <h2 id="rb-note" className="rb-display__label">
-            {t("recipes:display.note")}
+        <section className="rb-display__stepsbox" aria-labelledby="rb-steps">
+          <h2 id="rb-steps" className="rb-display__label">
+            {t("recipes:display.steps")}
           </h2>
-          <p className="rb-display__note">{recipe.description}</p>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="rb-steps">
-        <h2 id="rb-steps" className="rb-display__label">
-          {t("recipes:display.steps")}
-        </h2>
-        {steps.length ? (
-          <ol className="rb-display__steps">
-            {steps.map((step) => (
-              <li key={step.id}>{step.text}</li>
-            ))}
-          </ol>
-        ) : (
-          <p className="rb-hint">{t("recipes:display.noSteps")}</p>
-        )}
-      </section>
-
-      {recipe.sourceUrl ? (
-        <section aria-labelledby="rb-source">
-          <h2 id="rb-source" className="rb-display__label">
-            {t("recipes:display.source")}
-          </h2>
-          {isHttpUrl(recipe.sourceUrl) ? (
-            <a className="rb-display__source" href={recipe.sourceUrl.trim()} target="_blank" rel="noopener noreferrer">
-              <FiExternalLink aria-hidden="true" />
-              <span>{recipe.sourceUrl}</span>
-            </a>
+          {steps.length ? (
+            <ol className="rb-display__steps">
+              {steps.map((step) => (
+                <li key={step.id}>{step.text}</li>
+              ))}
+            </ol>
           ) : (
-            <p className="rb-display__source">{recipe.sourceUrl}</p>
+            <p className="rb-hint">{t("recipes:display.noSteps")}</p>
           )}
         </section>
-      ) : null}
+      </div>
     </div>
   );
 }

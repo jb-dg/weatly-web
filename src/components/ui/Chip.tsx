@@ -8,7 +8,8 @@ export type ChipProps = {
   selected?: boolean;
   onClick?: ComponentPropsWithRef<"button">["onClick"];
   disabled?: boolean;
-  tone?: "neutral" | "accent";
+  tone?: "neutral" | "accent" | "soft";
+  size?: "md" | "sm";
   className?: string;
 };
 
@@ -19,9 +20,10 @@ export function Chip({
   onClick,
   disabled,
   tone = "neutral",
+  size = "md",
   className,
 }: ChipProps) {
-  const classes = cx("ui-chip", `ui-chip--${tone}`, selected && "is-selected", className);
+  const classes = cx("ui-chip", `ui-chip--${tone}`, size === "sm" && "ui-chip--sm", selected && "is-selected", className);
   if (!onClick) {
     return <span className={classes}>{children}</span>;
   }

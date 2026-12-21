@@ -14,6 +14,13 @@ export type MealHandlers = {
   onUnlink: (dayIndex: number, meal: MealKey) => void;
   /** « Lier à la recette » : relie une note à la recette qu'elle nomme. */
   onLink: (dayIndex: number, meal: MealKey, recipeId: string, title: string) => void;
+  /** Ordinateur : une recette glissée depuis le panneau est déposée sur une case. */
+  onDropRecipe?: (dayIndex: number, meal: MealKey, recipe: { id: string; title: string }) => void;
+  /** Ordinateur : un repas glissé d'une case à une autre (les deux cases s'échangent). */
+  onMove?: (from: { dayIndex: number; meal: MealKey }, to: { dayIndex: number; meal: MealKey }) => void;
 };
+
+export const DRAG_RECIPE = "application/x-weatly-recipe";
+export const DRAG_SLOT = "application/x-weatly-slot";
 
 export type ViewMode = "focus" | "list";

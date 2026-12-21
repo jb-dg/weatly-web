@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import { FiBook, FiFileText, FiPlus, FiSearch, FiBookOpen } from "react-icons/fi";
 
 import { Modal, Spinner } from "@/components/ui";
 import { fold } from "@/features/planner/meals";
 import type { Recipe } from "@/features/recipes/types";
 import { difficultyLabel } from "@/lib/i18n/labels";
+import { DRAG_RECIPE } from "./handlers";
 import { useT } from "@/lib/i18n/useT";
 
 function HighlightedTitle({ title, query }: { title: string; query: string }) {
@@ -20,26 +21,7 @@ function HighlightedTitle({ title, query }: { title: string; query: string }) {
   );
 }
 
-/**
- * Le seul moyen de remplir un créneau (MealPickerSheet de l'app) : un champ qui
- * cherche dans les recettes pendant la saisie, avec « garder ce que j'ai tapé
- * comme note » toujours proposé en dernier.
- */
-export function MealPicker({
-  open,
-  title,
-  subtitle,
-  recipes,
-  recipesLoading,
-  recipesError,
-  prioritizedRecipeIds,
-  onSelectRecipe,
-  onAddNote,
-  onClose,
-}: {
-  open: boolean;
-  title: string;
-  subtitle?: string;
+export type MealPickerData = {
   recipes: Recipe[];
   recipesLoading: boolean;
   recipesError: string | null;
@@ -47,18 +29,64 @@ export function MealPicker({
   prioritizedRecipeIds: string[];
   onSelectRecipe: (recipe: Recipe) => void;
   onAddNote: (text: string) => void;
+};
+
+/**
+ * Le seul moyen de remplir un créneau (MealPickerSheet de l'app) : un champ qui
+ * cherche dans les recettes pendant la saisie, avec « garder ce que j'ai tapé
+ * comme note » toujours proposé en dernier. Sur mobile, dans une feuille ; sur
+ * ordinateur, dans le panneau de recettes du Planning.
+ */
+export function MealPicker({
+  open,
+  title,
+  subtitle,
+  onClose,
+  ...data
+}: MealPickerData & {
+  open: boolean;
+  title: string;
+  subtitle?: string;
   onClose: () => void;
 }) {
-  const { t } = useT();
   const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <Modal open={open} onClose={onClose} title={title} variant="sheet" initialFocusRef={inputRef} className="pl-picker">
+      {subtitle ? <p className="pl-sheet__subtitle">{subtitle}</p> : null}
+      <MealPickerBody {...data} resetKey={open} inputRef={inputRef} />
+    </Modal>
+  );
+}
+
+export function MealPickerBody({
+  recipes,
+  recipesLoading,
+  recipesError,
+  prioritizedRecipeIds,
+  onSelectRecipe,
+  onAddNote,
+  resetKey,
+  inputRef,
+  selectable = true,
+  draggableRows = false,
+}: MealPickerData & {
+  /** Le champ est vidé quand cette valeur change (ouverture de la feuille, créneau choisi). */
+  resetKey: unknown;
+  inputRef?: RefObject<HTMLInputElement | null>;
+  /** Faux : aucun créneau n'est choisi, les lignes sont à glisser seulement. */
+  selectable?: boolean;
+  /** Ordinateur : les recettes se glissent sur une case du planning. */
+  draggableRows?: boolean;
+}) {
+  const { t } = useT();
   const [query, setQuery] = useState("");
   const trimmed = query.trim();
 
   // Champ vierge à chaque ouverture (ajusté pendant le rendu).
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) setQuery("");
+  const [previousKey, setPreviousKey] = useState(resetKey);
+  if (resetKey !== previousKey) {
+    setPreviousKey(resetKey);
+    setQuery("");
   }
 
   const results = useMemo(() => {
@@ -76,7 +104,7 @@ export function MealPicker({
   // « Entrée » choisit la recette dont le titre est exactement ce qui est tapé,
   // sinon garde le texte comme note : jamais de doublon silencieux d'une recette.
   const submit = () => {
-    if (!trimmed) return;
+    if (!trimmed || !selectable) return;
     const exact = recipes.find((recipe) => fold(recipe.title).trim() === fold(trimmed));
     if (exact) onSelectRecipe(exact);
     else onAddNote(trimmed);
@@ -88,8 +116,7 @@ export function MealPicker({
       .join(" · ");
 
   return (
-    <Modal open={open} onClose={onClose} title={title} variant="sheet" initialFocusRef={inputRef} className="pl-picker">
-      {subtitle ? <p className="pl-sheet__subtitle">{subtitle}</p> : null}
+    <>
       <form
         className="pl-picker__search"
         role="search"
@@ -127,11 +154,23 @@ export function MealPicker({
             <h3 className="pl-picker__section">{t("planner:mealPicker.yourRecipes")}</h3>
             <ul>
               {results.map((recipe) => (
-                <li key={recipe.id}>
+                <li
+                  key={recipe.id}
+                  draggable={draggableRows}
+                  onDragStart={
+                    draggableRows
+                      ? (event) => {
+                          event.dataTransfer.setData(DRAG_RECIPE, JSON.stringify({ id: recipe.id, title: recipe.title }));
+                          event.dataTransfer.effectAllowed = "copy";
+                        }
+                      : undefined
+                  }
+                >
                   <button
                     type="button"
                     className="pl-picker__row"
                     onClick={() => onSelectRecipe(recipe)}
+                    disabled={!selectable}
                     aria-label={t("planner:mealPicker.chooseLabel", { title: recipe.title })}
                   >
                     <span className="pl-picker__thumb" aria-hidden="true">
@@ -159,7 +198,12 @@ export function MealPicker({
 
         {trimmed ? (
           // Toujours en dernier : garder exactement ce qui a été tapé, sans recette.
-          <button type="button" className="pl-picker__row pl-picker__row--note" onClick={() => onAddNote(trimmed)}>
+          <button
+            type="button"
+            className="pl-picker__row pl-picker__row--note"
+            disabled={!selectable}
+            onClick={() => onAddNote(trimmed)}
+          >
             <span className="pl-picker__thumb" aria-hidden="true">
               <FiFileText />
             </span>
@@ -174,6 +218,6 @@ export function MealPicker({
           </p>
         )}
       </div>
-    </Modal>
+    </>
   );
 }

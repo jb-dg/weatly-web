@@ -101,8 +101,8 @@
 }
 
 .auth-rule[data-met] .auth-rule__mark {
-  border-color: var(--hearth-accent);
-  background: var(--hearth-accent);
+  border-color: var(--color-accent-fill);
+  background: var(--color-accent-fill);
   color: var(--color-surface);
   font-size: var(--text-caption);
 }
@@ -196,7 +196,7 @@
   height: 28px;
   border: 2px solid var(--hearth-paper);
   border-radius: var(--radius-pill);
-  background: var(--hearth-accent);
+  background: var(--color-accent-fill);
   color: var(--color-surface);
   font-size: var(--text-body-sm);
 }
@@ -252,5 +252,12 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-card {
     animation: none;
+  }
+}
+
+/* Ordinateur : l'accroche manuscrite est déjà à gauche (la page connexion), pas de doublon dans la carte. */
+@media (min-width: 1021px) {
+  .auth-shell:not(.landing-root) .auth-heading__script {
+    display: none;
   }
 }

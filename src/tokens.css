@@ -10,17 +10,24 @@
   /* ---- Palette Hearth (design.ts : colors) ---- */
   --hearth-cream: #fdf8f1; /* background */
   --hearth-warm-black: #2d2d2a; /* text */
-  --hearth-accent: #bc6c25; /* CTA */
+  /* Valeurs AA de l'app (theme/palettes.ts, thème clair, décembre 2026) */
+  --hearth-accent: #98571e; /* accent : texte, icônes et bordures sur crème */
   --hearth-soft: #dda15e; /* accentSoft */
-  --hearth-sage: #6b705c; /* muted / accentSecondary */
-  --hearth-clay: #a5a58d; /* accentTertiary : décoratif, pas de texte (2,38:1 sur crème) */
+  --hearth-sage: #646856; /* muted / accentSecondary */
+  --hearth-clay: #6e6e57; /* accentTertiary : texte et icônes discrets */
 
   /* ---- Support (design.ts : colors) ---- */
   --color-surface: #ffffff;
   --color-surface-alt: #f5efe4;
   --color-surface-warm: #f7efe2;
   --color-border: #e4d9c8; /* cardBorder */
-  --color-danger: #c75252;
+  --color-danger: #b53a3a; /* danger : texte et icônes */
+  --color-accent-fill: #ab6221; /* accentFill : fond des boutons, pastilles et cartes sélectionnés (texte blanc) */
+  --color-danger-fill: #be4646; /* dangerFill : fond des boutons danger (texte blanc) */
+  --color-sage-fill: #6b705c; /* sageFill : avatar « moi » */
+  --color-clay-fill: #a5a58d; /* clayFill : avatar d'un membre, fonds décoratifs */
+  --color-control-border: #8c8c6f; /* controlBorder : cases, pointillés des créneaux vides */
+  --color-on-soft: #2d2d2a; /* onSoft : texte sur accentSoft / clayFill */
 
   /* ---- Tints (design.ts : tints) ---- */
   --tint-surface-cream: #fcfaf7;
@@ -30,15 +37,16 @@
   --tint-badge-cream: #f4e9d9;
 
   /* ---- Extensions web (absentes de l'app, valeurs reprises de l'ancien CSS) ---- */
-  --color-accent-strong: #8b4513; /* « tranche » du bouton principal */
-  --color-danger-strong: #8f3434; /* « tranche » du bouton danger */
+  --color-accent-strong: #98571e; /* texte accent (alias de --hearth-accent) */
+  --color-danger-strong: #b53a3a; /* texte danger (alias de --color-danger) */
+  --color-accent-depth: #7a3c10; /* « tranche » du bouton principal (PhysicalButtonAnimated) */
+  --color-danger-depth: #8b2020; /* « tranche » du bouton danger */
   --color-note: #fefae0; /* ruban « note » */
-  /* Texte atténué lisible sur les fonds teintés (surface-alt, cartes claires) : le sauge
-     seul y tombe à ~4,4:1 ; ce mélange dépasse 4,5:1 partout. */
-  --text-muted-strong: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
+  /* Texte atténué : la valeur AA de l'app (muted #646856) suffit sur crème, blanc et surfaceAlt. */
+  --text-muted-strong: var(--hearth-sage);
 
   /* ---- Alias historiques utilisés par styles.css (valeurs inchangées) ---- */
-  --hearth-border: color-mix(in srgb, var(--hearth-clay) 24%, transparent);
+  --hearth-border: color-mix(in srgb, var(--color-clay-fill) 24%, transparent);
   --hearth-paper: color-mix(in srgb, var(--color-surface) 72%, transparent);
 
   /* ---- Fond « mesh » (body) ---- */
@@ -66,6 +74,10 @@
   /* Extension web : libellé du bouton principal (blanc sur #BC6C25 = 3,74:1). En 19 px gras
      (≥ 18,66 px gras = « grand texte » WCAG), le seuil AA est de 3:1 au lieu de 4,5:1. */
   --text-button-lg: 19px;
+  /* App : boutons 14/800, pastilles 11/10, champs 15, titre de page 900 */
+  --text-field: 15px;
+  --text-eyebrow: 11px;
+  --text-micro: 10px;
 
   --leading-caption: 16px;
   --leading-label: 18px;
@@ -81,6 +93,7 @@
   --weight-bold: 700;
   /* Extension web : l'app s'arrête à 700 (le doc Hearth autorise jusqu'à 800) */
   --weight-extrabold: 800;
+  --weight-black: 900; /* titre de page de l'app (28 px / 900) */
 
   /* ---- Rayons (design.ts : radius) ---- */
   --radius-small: 10px;
@@ -88,6 +101,13 @@
   --radius-large: 24px;
   --radius-xl: 32px; /* extension web : grandes surfaces (héros, panneaux) */
   --radius-pill: 999px;
+  /* Boutons physiques et vignettes de l'app (PhysicalButtonAnimated, DayMealCard) */
+  --radius-button: 18px;
+  --radius-button-label: 20px;
+  --radius-button-square: 14px;
+  --radius-button-compact: 12px;
+  --radius-circle-44: 22px; /* flèches de semaine : disque de 44 */
+  --radius-tile: 14px; /* vignette de repas 56 × 56 */
 
   /* ---- Espacements ---- */
   /* design.ts : xxs 4, xs 8, base 10, sm 12, card/md 18, screen 20, lg 22, xl 28, xxl 36 */
@@ -116,12 +136,18 @@
   --shadow-xl: 0 30px 60px -20px color-mix(in srgb, var(--hearth-sage) 22%, transparent);
   --shadow-modal: 0 30px 70px -24px color-mix(in srgb, var(--hearth-warm-black) 42%, transparent);
   --shadow-accent: 0 10px 22px color-mix(in srgb, var(--hearth-accent) 24%, transparent);
-  --shadow-press-accent: 0 5px 0 var(--color-accent-strong);
-  --shadow-press-accent-active: 0 2px 0 var(--color-accent-strong);
-  --shadow-press-danger: 0 5px 0 var(--color-danger-strong);
-  --shadow-press-danger-active: 0 2px 0 var(--color-danger-strong);
-  --shadow-press-neutral: 0 5px 0 color-mix(in srgb, var(--hearth-clay) 38%, transparent);
-  --shadow-press-neutral-active: 0 2px 0 color-mix(in srgb, var(--hearth-clay) 48%, transparent);
+  /* Ombres de l'app (palettes.ts : lightShadows ; flou = 2 × shadowRadius) */
+  --shadow-subtle: 0 2px 16px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 8px 28px rgba(45, 45, 42, 0.15);
+  --shadow-hero: 0 14px 44px rgba(45, 45, 42, 0.16);
+  /* « Tranche » des boutons physiques (PhysicalButtonAnimated : profondeur 5, enfoncé 2) */
+  --shadow-press-accent: 0 5px 0 var(--color-accent-depth);
+  --shadow-press-accent-active: 0 2px 0 var(--color-accent-depth);
+  --shadow-press-danger: 0 5px 0 var(--color-danger-depth);
+  --shadow-press-danger-active: 0 2px 0 var(--color-danger-depth);
+  --shadow-press-neutral: 0 5px 0 color-mix(in srgb, var(--color-clay-fill) 38%, transparent);
+  --shadow-press-neutral-active: 0 2px 0 color-mix(in srgb, var(--color-clay-fill) 38%, transparent);
+  --shadow-press-danger-outline: 0 5px 0 rgba(199, 82, 82, 0.35);
   --shadow-focus: 0 0 0 4px color-mix(in srgb, var(--hearth-accent) 10%, transparent);
   --hearth-shadow: var(--shadow-xl); /* alias historique */
 

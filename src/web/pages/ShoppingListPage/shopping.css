@@ -9,6 +9,12 @@
   margin-top: var(--space-xl);
 }
 
+@media (min-width: 1024px) {
+  .sl-page {
+    margin-top: 0;
+  }
+}
+
 /* Grand écran : panneau fixe à gauche (en-tête, actions, ajout, vider), liste à droite. */
 .sl-layout {
   display: grid;
@@ -52,8 +58,10 @@
 
 .sl-header h1 {
   margin: 0;
-  font-size: var(--text-display-sm);
-  font-weight: var(--weight-extrabold);
+  font-size: var(--text-h1);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.5px;
+  line-height: 1.15;
 }
 
 .sl-header__subtitle {
@@ -82,53 +90,110 @@
   gap: var(--space-sm);
 }
 
+/* Pastille d'ajout (AddItemBar de l'app) : blanche, bordure 1 px, marges 6 / 6 / 6 / 16, séparateurs 1 × 18. */
 .sl-add__fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-xs);
-  padding: var(--space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+  padding: 6px 6px 6px var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
+}
+
+.sl-add__fields:focus-within {
+  border-color: var(--hearth-accent);
 }
 
 .sl-add__input {
   min-width: 0;
-  height: var(--control-height);
+  height: 34px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-medium);
-  background: var(--color-surface-alt);
-  padding: 0 var(--space-md);
+  border-radius: 0;
+  background: none;
   color: var(--hearth-warm-black);
   font: inherit;
   font-size: var(--text-body-sm);
 }
 
 .sl-add__input--name {
-  grid-column: 1 / -1;
+  flex: 1;
+}
+
+.sl-add__input--qty {
+  flex: 0 0 4ch;
+  width: 4ch;
+}
+
+.sl-add__input--unit {
+  flex: 0 0 6ch;
+  width: 6ch;
+}
+
+.sl-add__sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: var(--color-border);
 }
 
 .sl-add__input::placeholder {
-  color: var(--text-muted-strong);
+  color: var(--hearth-clay);
 }
 
-.sl-add__input:focus-visible,
+.sl-add__input:focus,
+.sl-add__input:focus-visible {
+  outline: none;
+  border: 0;
+}
+
 .sl-picker__search:focus-visible,
 .sl-row__check:focus-visible,
-.sl-picker__option:focus-visible {
+.sl-picker__option:focus-visible,
+.sl-add__submit:focus-visible {
   outline: 2px solid var(--hearth-accent);
   outline-offset: 2px;
 }
 
 .sl-add__submit {
-  grid-column: 1 / -1;
-  justify-content: center;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-fill);
+  color: var(--color-surface);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.sl-add__submit:disabled {
+  background: var(--color-border);
+  cursor: default;
+  opacity: 1;
 }
 
 .sl-add__categories {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
+}
+
+/* Rayons (cchip de l'app) : 6 × 12, 12 / 700, fond surfaceAlt ; actif : accentFill. */
+.sl-add__categories .sl-cchip {
+  padding: 6px var(--space-sm);
+  background: var(--color-surface-alt);
+  color: var(--hearth-sage);
+}
+
+.sl-add__categories .sl-cchip.is-selected {
+  border-color: var(--color-accent-fill);
+  background: var(--color-accent-fill);
+  color: var(--color-surface);
 }
 
 /* ---------- Liste ---------- */
@@ -144,15 +209,17 @@
 
 .sl-group__caption {
   margin: 0;
-  color: var(--text-muted-strong);
-  font-size: var(--text-label);
+  padding: 0 var(--space-xxs);
+  color: var(--hearth-sage);
+  font-size: var(--text-eyebrow);
   font-weight: var(--weight-extrabold);
-  letter-spacing: 0.4px;
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
 .sl-group__list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: var(--space-xs);
   margin: 0;
   padding: 0;
@@ -162,8 +229,8 @@
 .sl-row {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
+  gap: var(--space-base);
+  padding: var(--space-base);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-large);
   background: var(--color-surface);
@@ -177,9 +244,9 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--hearth-clay);
+  width: 26px;
+  height: 26px;
+  border: 1.6px solid var(--color-control-border);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-surface);
@@ -187,8 +254,8 @@
 }
 
 .sl-row.is-checked .sl-row__check {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-strong);
+  border-color: var(--color-accent-fill);
+  background: var(--color-accent-fill);
 }
 
 .sl-row__info {
@@ -200,6 +267,7 @@
 
 .sl-row__name {
   overflow-wrap: anywhere;
+  font-size: var(--text-field);
   font-weight: var(--weight-semibold);
 }
 
@@ -209,8 +277,8 @@
 }
 
 .sl-row__quantity {
-  color: var(--text-muted-strong);
-  font-size: var(--text-label);
+  color: var(--hearth-sage);
+  font-size: var(--text-caption);
   font-weight: var(--weight-semibold);
 }
 
@@ -294,7 +362,7 @@
 }
 
 .sl-toast--error {
-  background: var(--color-danger-strong);
+  background: var(--color-danger-fill);
 }
 
 .sl-toast:not(:empty) {
@@ -314,19 +382,5 @@
       "side"
       "main"
       "clear";
-  }
-}
-
-@media (min-width: 560px) and (max-width: 900px) {
-  .sl-add__fields {
-    grid-template-columns: 2fr 1fr 1fr auto;
-  }
-
-  .sl-add__input--name {
-    grid-column: auto;
-  }
-
-  .sl-add__submit {
-    grid-column: auto;
   }
 }

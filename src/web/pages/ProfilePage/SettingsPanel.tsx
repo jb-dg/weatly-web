@@ -43,7 +43,7 @@ export function SettingsPanel({
       <Card danger>
         <p className="pf-label pf-label--danger">{t("profile:settings.dangerZone.label")}</p>
         <p className="pf-helper">{t("profile:settings.dangerZone.caption")}</p>
-        <Button variant="secondary" className="pf-danger-outline" onClick={onErase}>
+        <Button variant="danger-outline" onClick={onErase}>
           <FiTrash2 aria-hidden="true" /> {t("profile:settings.dangerZone.erase")}
         </Button>
         <Button variant="danger" onClick={onDeleteAccount}>

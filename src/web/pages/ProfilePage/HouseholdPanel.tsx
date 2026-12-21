@@ -285,7 +285,7 @@ function Manage({ state, actions }: { state: ProfileState; actions: HouseholdAct
               : t("profile:householdScreen.leaveHintAlone")
             : t("profile:householdScreen.leaveHintMember")}
         </p>
-        <Button variant="danger" onClick={mode === "transfer" ? actions.openLeave : actions.askLeaveOrDelete}>
+        <Button variant="danger-outline" onClick={mode === "transfer" ? actions.openLeave : actions.askLeaveOrDelete}>
           {mode === "delete" ? <FiTrash2 aria-hidden="true" /> : <FiLogOut aria-hidden="true" />}{" "}
           {mode === "delete" ? t("profile:householdScreen.deleteHousehold") : t("profile:householdScreen.leaveHousehold")}
         </Button>

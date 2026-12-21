@@ -5,8 +5,8 @@
  * Texte en accent : --color-accent-strong (contraste AA sur la crème).
  */
 
+/* --hearth-sage est la valeur AA de l'app (muted) : elle suffit sur les fonds chauds. */
 :root {
-  /* La sauge seule n'atteint que 4,3 à 4,5:1 sur les fonds chauds : un peu plus sombre (AA). */
   --rb-muted: var(--text-muted-strong);
 }
 
@@ -40,15 +40,23 @@
 }
 
 /* ---------- Pastilles ---------- */
+/* Tuile du livre (bookEmojiTile) : rayon 16, fond surfaceAlt, bordure carte ; livre du foyer teinté accent. */
 .rb-bookicon {
   display: inline-grid;
   flex: none;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-pill);
-  background: var(--tint-badge-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-alt);
   color: var(--color-accent-strong);
+}
+
+.rb-menu__item .rb-bookicon {
+  width: 44px;
+  height: 44px;
+  font-size: var(--text-h2);
 }
 
 .rb-bookicon--sm {
@@ -65,7 +73,8 @@
 }
 
 .rb-bookicon.is-system {
-  background: var(--color-surface-alt);
+  border-color: color-mix(in srgb, var(--hearth-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--hearth-accent) 9%, transparent);
 }
 
 .rb-bookicon__emoji {
@@ -76,33 +85,34 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xxs);
-  padding: var(--space-xxs) var(--space-sm);
+  padding: 5px var(--space-base);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--tint-surface-cream);
+  background: var(--color-surface-alt);
   color: var(--rb-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-caption);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 /* Teintes de difficulté, comme l'app : Facile (sauge), Moyen (accent), Expert (danger). */
 .rb-chip--tone.rb-tone--easy {
-  border-color: color-mix(in srgb, var(--hearth-sage) 30%, transparent);
-  background: color-mix(in srgb, var(--hearth-sage) 12%, var(--color-surface));
-  color: var(--rb-muted);
+  border-color: color-mix(in srgb, var(--hearth-sage) 20%, transparent);
+  background: color-mix(in srgb, var(--hearth-sage) 10%, transparent);
+  color: var(--hearth-sage);
 }
 
 .rb-chip--tone.rb-tone--medium {
-  border-color: color-mix(in srgb, var(--hearth-accent) 30%, transparent);
-  background: color-mix(in srgb, var(--hearth-accent) 10%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--hearth-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--hearth-accent) 10%, transparent);
   color: var(--color-accent-strong);
 }
 
 .rb-chip--tone.rb-tone--expert {
-  border-color: color-mix(in srgb, var(--color-danger) 30%, transparent);
-  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
-  color: var(--color-danger-strong);
+  border-color: color-mix(in srgb, var(--color-danger) 20%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
 }
 
 .rb-thumb-empty {
@@ -201,22 +211,23 @@ button.rb-row:focus-visible,
   align-items: center;
   gap: var(--space-xs);
   padding: 0 var(--space-md);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
-  color: var(--rb-muted);
+  color: var(--hearth-clay);
 }
 
 .rb-search:focus-within {
   border-color: var(--hearth-accent);
-  box-shadow: var(--shadow-focus);
 }
 
 .rb-search input {
   flex: 1;
   min-width: 0;
-  min-height: calc(var(--control-height) - 4px);
+  min-height: 42px;
+  padding: 0;
   border: 0;
+  font-size: var(--text-body-sm);
   background: transparent;
   color: var(--hearth-warm-black);
   font: inherit;
@@ -251,7 +262,7 @@ button.rb-row:focus-visible,
 .rb-input {
   min-height: var(--control-height);
   padding: 0 var(--space-md);
-  border: 2px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-medium);
   background: var(--color-surface);
   color: var(--hearth-warm-black);
@@ -276,8 +287,8 @@ button.rb-row:focus-visible,
 /* ---------- Mise en page : menu des livres + contenu ---------- */
 .rb-layout {
   display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
-  gap: var(--space-3xl);
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: var(--space-xl);
   align-items: start;
 }
 
@@ -300,8 +311,9 @@ button.rb-row:focus-visible,
 
 .rb-menu__heading h1 {
   margin: 0;
-  font-size: var(--text-h1);
-  line-height: var(--leading-h1);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2);
 }
 
 .rb-menu__total {
@@ -322,11 +334,11 @@ button.rb-row:focus-visible,
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid transparent;
-  border-radius: var(--radius-medium);
+  padding: var(--space-base) var(--space-sm);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-large);
   color: var(--hearth-warm-black);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-extrabold);
   text-decoration: none;
 }
 
@@ -334,14 +346,10 @@ button.rb-row:focus-visible,
   background: var(--color-surface-alt);
 }
 
+/* Livre actif (app) : fond surfaceWarm, bordure accent de 1,5 px. */
 .rb-menu__item.is-active {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-strong);
-  color: var(--color-surface);
-}
-
-.rb-menu__item.is-active .rb-bookicon {
-  background: var(--color-surface);
+  border-color: var(--hearth-accent);
+  background: var(--color-surface-warm);
 }
 
 .rb-menu__name {
@@ -390,6 +398,8 @@ button.rb-row:focus-visible,
 .rb-bookhead__title {
   margin: 0;
   font-size: var(--text-h1);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.5px;
   line-height: var(--leading-h1);
   overflow-wrap: anywhere;
 }
@@ -433,7 +443,7 @@ button.rb-row:focus-visible,
 /* ---------- Grille et cartes ---------- */
 .rb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: var(--space-md);
   margin: 0;
   padding: 0;
@@ -443,25 +453,28 @@ button.rb-row:focus-visible,
 .rb-card {
   position: relative;
   display: grid;
-  gap: var(--space-xs);
+  gap: 7px;
   height: 100%;
-  padding: var(--space-xs) var(--space-xs) var(--space-sm);
+  padding: 0 0 13px;
+  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-large);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
   align-content: start;
 }
 
 .rb-card:hover {
-  border-color: var(--hearth-accent);
+  border-color: var(--color-control-border);
 }
 
+/* RecipeCard compact de l'app : photo pleine largeur de 128 px. */
 .rb-card__media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  height: 128px;
   overflow: hidden;
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-alt);
 }
 
 .rb-card__image {
@@ -490,17 +503,17 @@ button.rb-row:focus-visible,
   top: var(--space-xs);
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--color-border);
+  width: 28px;
+  height: 28px;
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--hearth-cream) 90%, transparent);
   color: var(--rb-muted);
   cursor: pointer;
 }
 
 .rb-card__icon:hover {
-  border-color: var(--hearth-accent);
+  color: var(--color-accent-strong);
 }
 
 .rb-card__favorite {
@@ -523,9 +536,11 @@ button.rb-row:focus-visible,
 
 .rb-card__title {
   margin: 0;
-  padding: 0 var(--space-xs);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  padding: 4px var(--space-sm) 0;
+  min-height: 2.9em;
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 /* Le lien couvre toute la carte ; le cœur et les options restent au-dessus (z-index). */
@@ -554,9 +569,15 @@ button.rb-row:focus-visible,
 
 .rb-card__meta {
   display: flex;
-  gap: var(--space-xs);
+  gap: 6px;
   flex-wrap: wrap;
-  padding: 0 var(--space-xs);
+  padding: 0 var(--space-sm);
+}
+
+.rb-card__meta .rb-chip {
+  padding: 3px var(--space-xs);
+  font-size: var(--text-micro);
+  letter-spacing: 0.3px;
 }
 
 /* ---------- Page d'une recette et assistant ---------- */
@@ -621,7 +642,7 @@ button.rb-row:focus-visible,
   width: 100%;
   min-height: var(--control-height);
   padding: 0 var(--space-md);
-  border: 2px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-medium);
   background: var(--color-surface);
   color: var(--hearth-warm-black);
@@ -631,7 +652,7 @@ button.rb-row:focus-visible,
 }
 
 .rb-pickerfield:hover:not(:disabled) {
-  border-color: var(--hearth-clay);
+  border-color: var(--color-control-border);
 }
 
 .rb-pickerfield__name {
@@ -655,11 +676,35 @@ button.rb-row:focus-visible,
   flex-wrap: wrap;
 }
 
-.rb-display__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: var(--space-2xl);
-  align-items: start;
+/* Les deux colonnes de la fiche se défont : les enveloppes disparaissent et les blocs
+   se rangent par `order` (photo, ingrédients, note, étapes, source, livre). */
+.rb-display__side,
+.rb-display__main {
+  display: contents;
+}
+
+.rb-display__photos {
+  order: 1;
+}
+
+.rb-display__ingredients {
+  order: 2;
+}
+
+.rb-display__notebox {
+  order: 3;
+}
+
+.rb-display__stepsbox {
+  order: 4;
+}
+
+.rb-display__sourcebox {
+  order: 5;
+}
+
+.rb-display__bookbox {
+  order: 6;
 }
 
 .rb-display__photos {
@@ -706,10 +751,10 @@ button.rb-row:focus-visible,
 
 .rb-display__label {
   margin: 0 0 var(--space-xs);
-  color: var(--rb-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
+  color: var(--hearth-clay);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
@@ -724,13 +769,17 @@ button.rb-row:focus-visible,
 .rb-display__list li {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-md);
-  padding-bottom: var(--space-xs);
-  border-bottom: 1px solid var(--tint-divider-on-warm);
+  gap: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-medium);
 }
 
 .rb-display__qty {
   color: var(--rb-muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 
@@ -768,10 +817,10 @@ button.rb-row:focus-visible,
   width: 28px;
   height: 28px;
   border-radius: var(--radius-pill);
-  background: var(--tint-badge-cream);
-  color: var(--color-accent-strong);
-  font-size: var(--text-body-sm);
-  font-weight: var(--weight-bold);
+  background: color-mix(in srgb, var(--hearth-clay) 15%, transparent);
+  color: var(--hearth-clay);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-black);
 }
 
 .rb-display__source {
@@ -1003,7 +1052,7 @@ button.rb-row:focus-visible,
 }
 
 .rb-wizard__dot.is-active {
-  background: var(--hearth-accent);
+  background: var(--color-accent-fill);
 }
 
 .rb-wizard__dot.is-done {
@@ -1057,8 +1106,8 @@ button.rb-row:focus-visible,
 }
 
 .rb-source.is-selected {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-strong);
+  border-color: var(--color-accent-fill);
+  background: var(--color-accent-fill);
   color: var(--color-surface);
 }
 
@@ -1231,10 +1280,6 @@ button.rb-row:focus-visible,
     background: var(--color-surface);
     white-space: nowrap;
   }
-
-  .rb-display__body {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 560px) {
@@ -1249,5 +1294,121 @@ button.rb-row:focus-visible,
 
   .rb-form__emoji {
     width: 80px;
+  }
+}
+
+/* =====================================================================
+   Fiche recette sur ordinateur (maquette recette.html, validée) : photo, note,
+   livre et source à gauche ; ingrédients et étapes à droite.
+   ===================================================================== */
+.rb-crumbs,
+.rb-screen__edit {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .rb-display {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .rb-display__meta {
+    grid-column: 1 / -1;
+  }
+
+  .rb-display__side,
+  .rb-display__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+    min-width: 0;
+  }
+
+  .rb-display__photos,
+  .rb-display__ingredients,
+  .rb-display__notebox,
+  .rb-display__stepsbox,
+  .rb-display__sourcebox,
+  .rb-display__bookbox {
+    order: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rb-screen--crumbs {
+    max-width: none;
+    margin: 0;
+  }
+
+  .rb-screen--crumbs > .rb-back {
+    display: none;
+  }
+
+  .rb-crumbs {
+    display: block;
+  }
+
+  .rb-crumbs ol {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+  }
+
+  .rb-crumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--hearth-clay);
+  }
+
+  .rb-crumbs a {
+    color: var(--color-accent-strong);
+    text-decoration: none;
+  }
+
+  .rb-crumbs a:hover {
+    text-decoration: underline;
+  }
+
+  .rb-crumbs [aria-current="page"] {
+    color: var(--hearth-warm-black);
+  }
+
+  .rb-screen__head {
+    align-items: center;
+  }
+
+  .rb-screen--crumbs .rb-screen__head h1 {
+    font-size: var(--text-h1);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+
+  .rb-screen--crumbs .rb-screen__head .rb-kicker {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .rb-screen__edit {
+    display: inline-flex;
+  }
+
+  .rb-screen__mode.is-view {
+    display: none;
+  }
+
+  .rb-display__cover {
+    aspect-ratio: 4 / 3;
   }
 }

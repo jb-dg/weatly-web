@@ -7,8 +7,14 @@
  */
 
 .pf-page {
-  --pf-muted: color-mix(in srgb, var(--hearth-sage) 78%, var(--hearth-warm-black));
+  --pf-muted: var(--hearth-sage);
   margin-top: var(--space-xl);
+}
+
+@media (min-width: 1024px) {
+  .pf-page {
+    margin-top: 0;
+  }
 }
 
 .pf-split {
@@ -35,6 +41,15 @@
   margin: 0;
   font-size: var(--text-display-sm);
   font-weight: var(--weight-extrabold);
+}
+
+@media (min-width: 1024px) {
+  .pf-title {
+    font-size: var(--text-h1);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
 }
 
 /* ---------- Cartes et lignes ---------- */
@@ -147,8 +162,8 @@
 }
 
 .pf-row.is-active {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-strong);
+  border-color: var(--hearth-accent);
+  background: var(--hearth-accent);
   color: var(--hearth-cream);
 }
 
@@ -188,7 +203,7 @@
 }
 
 .pf-row.is-active .pf-row__helper {
-  color: color-mix(in srgb, var(--hearth-cream) 88%, transparent);
+  color: var(--hearth-cream);
 }
 
 .pf-row__bottom {
@@ -508,7 +523,7 @@ button.pf-person:hover {
 }
 
 .pf-radio:has(input:focus-visible) {
-  box-shadow: var(--shadow-focus);
+  border-color: var(--hearth-accent);
   outline: 2px solid var(--color-accent-strong);
   outline-offset: 2px;
 }
@@ -602,8 +617,10 @@ button.pf-person:hover {
   }
 }
 
-/* « Effacer mes données » : contour rouge, en dessous du rouge plein de « Supprimer mon compte ». */
-.pf-danger-outline {
-  border-color: var(--color-danger-strong);
-  color: var(--color-danger-strong);
+/* Ordinateur : les boutons d'une carte gardent la largeur de leur libellé (maquette profil.html). */
+@media (min-width: 1024px) {
+  .pf-card > .ui-button,
+  .pf-detail .pf-card > .ui-button {
+    justify-self: start;
+  }
 }

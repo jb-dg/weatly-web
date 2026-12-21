@@ -15,6 +15,7 @@ import {
 } from "react-icons/fi";
 
 import { Button, Chip, Modal } from "@/components/ui";
+import { cx } from "@/components/ui/cx";
 import type { Recipe } from "@/features/recipes/types";
 import { isFilled, isTentative } from "@/features/planner/meals";
 import { useT } from "@/lib/i18n/useT";
@@ -35,6 +36,19 @@ type Props = {
   onConfirm: () => void;
   onUnlink: () => void;
   onLink: (recipe: Recipe) => void;
+  /**
+   * `card` : carte pleine largeur (vue jour). `cell` : case étroite de la grille
+   * de la semaine sur ordinateur (colonne : vignette en tête, titre sur deux lignes).
+   */
+  layout?: "card" | "cell";
+  /** Jour de la case (« LUN 26 ») : précise les noms accessibles quand sept cases se ressemblent. */
+  dayName?: string;
+  /** Le jour de la case est aujourd'hui (fond surfaceWarm, bordure accent). */
+  today?: boolean;
+  /** Vignettes masquées (panneau de recettes ouvert en bandeau). */
+  compact?: boolean;
+  /** La case attend une recette du panneau. */
+  targeted?: boolean;
 };
 
 const useRecipeMeta = () => {
@@ -64,6 +78,11 @@ export function MealCard({
   onConfirm,
   onUnlink,
   onLink,
+  layout = "card",
+  dayName,
+  today = false,
+  compact = false,
+  targeted = false,
 }: Props) {
   const { t } = useT();
   const recipeMeta = useRecipeMeta();
@@ -75,6 +94,16 @@ export function MealCard({
   const tentative = isTentative(meal);
   const slotLabel = t(`common:meals.${mealKey}`);
   const context = mealKey;
+  const cell = layout === "cell";
+  // Dans la grille, sept cases portent le même libellé : on y ajoute le jour.
+  const named = (label: string) => (cell && dayName ? `${label} · ${dayName}` : label);
+  const shape = cx(
+    "pl-meal",
+    cell && "pl-meal--cell",
+    cell && compact && "pl-meal--compact",
+    cell && today && "is-today",
+    targeted && "is-targeted",
+  );
 
   const startEditing = () => {
     setDraft(meal.recipe ?? "");
@@ -97,10 +126,15 @@ export function MealCard({
     return (
       <button
         type="button"
-        className="pl-meal pl-meal--empty pl-meal--button"
+        className={cx(shape, "pl-meal--empty pl-meal--button")}
         onClick={onAdd}
         disabled={disabled}
-        aria-label={t("planner:mealCard.addLabel", { context })}
+        aria-pressed={cell ? targeted : undefined}
+        aria-label={
+          cell && dayName
+            ? t("planner:meal.addLabel", { context, day: dayName })
+            : t("planner:mealCard.addLabel", { context })
+        }
       >
         <span className="pl-meal__tile pl-meal__tile--empty" aria-hidden="true">
           <FiPlus />
@@ -108,7 +142,7 @@ export function MealCard({
         <span className="pl-meal__body">
           <span className="pl-meal__slot">{slotLabel}</span>
           <span className="pl-meal__empty-title">{t("planner:meal.add")}</span>
-          <span className="pl-meal__meta">{t("planner:mealCard.emptyHint")}</span>
+          {cell ? null : <span className="pl-meal__meta">{t("planner:mealCard.emptyHint")}</span>}
         </span>
       </button>
     );
@@ -118,7 +152,7 @@ export function MealCard({
   if (isEditing) {
     return (
       <form
-        className="pl-meal pl-meal--editing"
+        className={cx(shape, "pl-meal--editing")}
         onSubmit={(event) => {
           event.preventDefault();
           saveEditing();
@@ -169,14 +203,14 @@ export function MealCard({
       className="pl-meal__title pl-meal__stretch"
       onClick={startEditing}
       disabled={disabled}
-      aria-label={t("planner:mealCard.editLabel", { context })}
+      aria-label={named(t("planner:mealCard.editLabel", { context }))}
     >
       {meal.recipe}
     </button>
   );
 
   return (
-    <div className={`pl-meal ${tentative ? "pl-meal--tentative" : "pl-meal--filled"}`}>
+    <div className={cx(shape, tentative ? "pl-meal--tentative" : "pl-meal--filled")}>
       <span className={`pl-meal__tile ${recipe ? "" : "pl-meal__tile--note"}`} aria-hidden="true">
         {recipe?.coverImageUrl ? (
           <img src={recipe.coverImageUrl} alt="" loading="lazy" />
@@ -188,14 +222,18 @@ export function MealCard({
       </span>
       <div className="pl-meal__body">
         <div className="pl-meal__label-row">
-          <span className="pl-meal__slot">{slotLabel}</span>
-          {tentative ? <Chip tone="accent">{t("planner:meal.toConfirm")}</Chip> : null}
+          <span className={cx("pl-meal__slot", cell && "sr-only")}>{slotLabel}</span>
+          {tentative ? (
+            <Chip tone="soft" size="sm">
+              {t("planner:meal.toConfirm")}
+            </Chip>
+          ) : null}
         </div>
         {title}
         {recipe ? (
           <span className="pl-meal__meta pl-meal__meta--accent">
             <FiBook aria-hidden="true" />
-            {[t("planner:mealCard.recipe"), recipeMeta(recipe)].filter(Boolean).join(" · ")}
+            {[cell ? "" : t("planner:mealCard.recipe"), recipeMeta(recipe)].filter(Boolean).join(" · ")}
           </span>
         ) : suggestedRecipe ? (
           <button
@@ -210,7 +248,7 @@ export function MealCard({
         ) : (
           <span className="pl-meal__meta">
             <FiEdit2 aria-hidden="true" />
-            {t("planner:mealCard.freeNote")}
+            {cell ? t("common:meals.note") : t("planner:mealCard.freeNote")}
           </span>
         )}
       </div>
@@ -222,7 +260,11 @@ export function MealCard({
             className="pl-round pl-round--confirm"
             onClick={onConfirm}
             disabled={disabled}
-            aria-label={t("planner:mealCard.confirmLabel", { context })}
+            aria-label={
+              cell && dayName
+                ? t("planner:meal.confirmLabel", { context, day: dayName })
+                : t("planner:mealCard.confirmLabel", { context })
+            }
           >
             <FiCheck aria-hidden="true" />
           </button>
@@ -231,7 +273,7 @@ export function MealCard({
             className="pl-round"
             onClick={onRemove}
             disabled={disabled}
-            aria-label={t("planner:mealCard.removeLabel", { context })}
+            aria-label={named(t("planner:mealCard.removeLabel", { context }))}
           >
             <FiX aria-hidden="true" />
           </button>
@@ -243,7 +285,7 @@ export function MealCard({
             className="pl-round"
             onClick={() => setActionsOpen(true)}
             disabled={disabled}
-            aria-label={t("planner:mealCard.actionsLabel", { context })}
+            aria-label={named(t("planner:mealCard.actionsLabel", { context }))}
             aria-haspopup="dialog"
           >
             <FiMoreHorizontal aria-hidden="true" />

@@ -100,6 +100,9 @@ const en: typeof fr = {
     viewAria: "Planner view",
     // VALIDÉ
     membersAria: "Household members",
+    // TODO(contenu)
+    panelHint: "Pick a slot in the planner to add a recipe or a note.",
+    addToShopping: "Add the ingredients to the shopping list",
   },
 
   // TODO(contenu)

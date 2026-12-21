@@ -118,6 +118,10 @@ const fr = {
     // VALIDÉ (reponses-demandes-contenu.md, demande 4 bis, clé proposée
     // planner:web.membersAria).
     membersAria: "Membres du foyer",
+    // TODO(contenu) : indication du panneau de recettes (ordinateur), docs/demandes-contenu.md §Planning web.
+    panelHint: "Choisis une case du planning pour y ajouter une recette ou une note.",
+    // TODO(contenu) : bouton « Ajouter les ingrédients aux courses » (maquette Planning), docs/demandes-contenu.md §Planning web.
+    addToShopping: "Ajouter les ingrédients aux courses",
   },
 
   // TODO(contenu) : sélecteur de langue du web. L'app dit « Téléphone » /

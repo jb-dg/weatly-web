@@ -37,6 +37,12 @@
     "note": "Note"
   },
   "today": "Aujourd'hui",
+  "widget": {
+    "tomorrow": "Demain",
+    "stale": "Planning à actualiser",
+    "signedOut": "Connecte-toi",
+    "signedOutCta": "Touche pour ouvrir Weatly"
+  },
   "dateFormats": {
     "weekdayDayMonth": "EEEE d MMMM",
     "weekdayDayShortMonth": "EEEE d MMM",

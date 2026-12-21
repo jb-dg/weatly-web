@@ -4,14 +4,20 @@ import { FiBookOpen, FiCalendar, FiHome, FiShoppingCart } from "react-icons/fi";
 import brandMark from "@/assets/images/brand-mark.png";
 import { TabBar, type TabBarItem } from "@/components/ui";
 import { APP_NAME } from "@/lib/appConfig";
+import { isAppLanguage, type AppLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
+import { getPublicPage, publicPath } from "@/seo/publicPages";
 
 // En-tête de l'app connectée : marque, navigation principale (TabBar du kit :
-// barre fixée en bas sous 768 px, pilule dans l'en-tête au-delà) et accès au
-// profil (photo ou initiale, et pseudo comme dans l'app). La déconnexion se trouve dans Profil > Paramètres,
-// comme dans l'app.
+// barre fixée en bas sous 768 px, pilule dans l'en-tête de 768 à 1023 px, menu
+// à gauche à partir de 1024 px : 208 px, ou rail de 76 px sous 1280 px) et accès
+// au profil (photo ou initiale, et pseudo comme dans l'app). À partir de 1024 px,
+// le bas du menu porte aussi l'aide et la confidentialité (le pied de page de
+// vitrine n'apparaît plus dans l'app connectée). La déconnexion se trouve dans
+// Profil > Paramètres, comme dans l'app.
 export function AppHeader({ pseudo, avatarUrl }: { pseudo: string; avatarUrl: string }) {
-  const { t } = useT();
+  const { t, i18n } = useT();
+  const language: AppLanguage = isAppLanguage(i18n.language) ? i18n.language : "fr";
   const name = pseudo || t("home:header.defaultName");
   const initials = (Array.from(name)[0] ?? "W").toUpperCase();
   const items: TabBarItem[] = [
@@ -30,12 +36,21 @@ export function AppHeader({ pseudo, avatarUrl }: { pseudo: string; avatarUrl: st
         <span className="brand-name">{APP_NAME}</span>
       </Link>
       <TabBar className="app-header__tabs" items={items} ariaLabel={t("web:nav.mainLabel")} />
-      <Link className="kitchen-chip" to="/profile" aria-label={t("home:header.openProfile")}>
-        <span className="avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials}</span>
-        <span className="kitchen-chip__name">
-          {t("web:nav.kitchen", { name })}
-        </span>
-      </Link>
+      <div className="app-header__foot">
+        <Link className="kitchen-chip" to="/profile" aria-label={t("home:header.openProfile")}>
+          <span className="avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials}</span>
+          <span className="kitchen-chip__name">
+            {t("web:nav.kitchen", { name })}
+          </span>
+        </Link>
+        <nav className="app-header__legal" aria-label={t("web:public.footerLabel")}>
+          <Link to={publicPath("support", language)}>{t("web:public.footerHelp")}</Link>
+          <Link to={publicPath("privacy", language)}>{t("web:public.footerPrivacy")}</Link>
+          {getPublicPage("terms").listed ? (
+            <Link to={publicPath("terms", language)}>{t("web:public.footerTerms")}</Link>
+          ) : null}
+        </nav>
+      </div>
     </header>
   );
 }

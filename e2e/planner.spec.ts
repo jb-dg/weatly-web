@@ -14,6 +14,10 @@ const require = createRequire(import.meta.url);
 const HOUSEHOLD = "h-1";
 const ME = "00000000-0000-4000-8000-000000000001";
 const OTHER = "00000000-0000-4000-8000-000000000002";
+// Sous 1024 px, le Planning garde la vue Jour / Semaine de l'app (un viewport de
+// tablette) ; à partir de 1024 px : la grille de la semaine (tests « ordinateur »).
+const TABLET = { width: 900, height: 900 };
+const DESKTOP = { width: 1280, height: 800 };
 // « Aujourd'hui » : mercredi 28 octobre 2026 (semaine ISO 44, du 26/10 au 01/11).
 const NOW = new Date("2026-10-28T10:00:00");
 
@@ -60,7 +64,7 @@ const newBackend = () => {
 };
 
 const open = async (backend: FakeBackend, browser: import("@playwright/test").Browser, userId = ME) => {
-  const context = await browser.newContext({ locale: "fr-FR" });
+  const context = await browser.newContext({ locale: "fr-FR", viewport: TABLET });
   await context.clock.setFixedTime(NOW);
   await backend.install(context, userId);
   const page = await context.newPage();
@@ -109,7 +113,7 @@ test.describe("semaines", () => {
 
   test("un lien depuis l'accueil (?date=) ouvre le jour voulu", async ({ browser }) => {
     const backend = newBackend();
-    const context = await browser.newContext({ locale: "fr-FR" });
+    const context = await browser.newContext({ locale: "fr-FR", viewport: TABLET });
     await context.clock.setFixedTime(NOW);
     await backend.install(context, ME);
     const page = await context.newPage();
@@ -285,7 +289,7 @@ test.describe("enregistrement automatique", () => {
   test("semaine non chargée : message d'erreur, aucune saisie possible, aucune écriture", async ({ browser }) => {
     const backend = newBackend();
     backend.failWeekReads = true;
-    const context = await browser.newContext({ locale: "fr-FR" });
+    const context = await browser.newContext({ locale: "fr-FR", viewport: TABLET });
     await context.clock.setFixedTime(NOW);
     await backend.install(context, ME);
     const page = await context.newPage();
@@ -449,6 +453,142 @@ test.describe("accessibilité (axe-core)", () => {
 
     await page.getByRole("button", { name: /Semaine 44/ }).click();
     expect(await scan(page)).toEqual([]);
+    await context.close();
+  });
+});
+
+
+test.describe("ordinateur (≥ 1024 px)", () => {
+  const openDesktop = async (backend: FakeBackend, browser: import("@playwright/test").Browser, viewport = DESKTOP) => {
+    const context = await browser.newContext({ locale: "fr-FR", viewport });
+    await context.clock.setFixedTime(NOW);
+    await backend.install(context, ME);
+    const page = await context.newPage();
+    await page.goto("/planner");
+    await expect(page.getByRole("heading", { level: 1, name: "Planning" })).toBeVisible();
+    return { context, page };
+  };
+
+  test("la semaine en sept colonnes, sans bascule Jour / Semaine, sans défilement à 1024 × 768", async ({ browser }) => {
+    const backend = newBackend();
+    backend.seedWeek(HOUSEHOLD, 2026, 44, weekWith((d) => {
+      d[0].lunch.recipe = "Quiche";
+      d[3].dinner = { recipe: "Gratin dauphinois", recipeId: "r-1" };
+    }));
+    const { page, context } = await openDesktop(backend, browser, { width: 1024, height: 768 });
+    await expect(page.getByRole("radio", { name: "Semaine" })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "Jour" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Ajouter un dîner le LUN 26" })).toBeVisible();
+    await expect(page.getByText("Quiche")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ouvrir la recette Gratin dauphinois" })).toHaveAttribute("href", "/recipes/r-1");
+    // 14 cases : 2 rangées de 7 colonnes.
+    await expect(page.locator(".pl-grid__row > li")).toHaveCount(14);
+    const overflow = await page.evaluate(() => ({
+      x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    }));
+    expect(overflow).toEqual({ x: 0, y: 0 });
+    await context.close();
+  });
+
+  test("cliquer une case puis une recette l'ajoute ; Échap libère la case", async ({ browser }) => {
+    const backend = newBackend();
+    const { page, context } = await openDesktop(backend, browser);
+    // À 1280 px, le panneau n'est ouvert qu'avec une case choisie.
+    await expect(page.getByRole("complementary")).toHaveCount(0);
+    await page.getByRole("button", { name: "Ajouter un dîner le LUN 26" }).click();
+    const panel = page.getByRole("complementary");
+    await expect(panel).toContainText("Dîner · Lundi 26 oct.");
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Ajouter un dîner le LUN 26" }).click();
+    await panel.getByRole("button", { name: "Choisir Gratin dauphinois" }).click();
+    await expect.poll(() => week44(backend)[0].dinner).toMatchObject({ recipe: "Gratin dauphinois", recipeId: "r-1" });
+    await expect(page.getByRole("link", { name: "Ouvrir la recette Gratin dauphinois" })).toBeVisible();
+
+    // Note libre dans le même panneau.
+    await page.getByRole("button", { name: "Ajouter un déjeuner le MAR 27" }).click();
+    await panel.getByRole("searchbox").fill("Restes");
+    await panel.getByRole("button", { name: /Ajouter « Restes » comme note/ }).click();
+    await expect.poll(() => week44(backend)[1].lunch.recipe).toBe("Restes");
+    await context.close();
+  });
+
+  test("glisser une recette du panneau sur une case, puis déplacer un repas (les cases s'échangent)", async ({ browser }) => {
+    const backend = newBackend();
+    backend.seedWeek(HOUSEHOLD, 2026, 44, weekWith((d) => {
+      d[0].lunch.recipe = "Quiche";
+    }));
+    const { page, context } = await openDesktop(backend, browser, { width: 1440, height: 900 });
+    const panel = page.getByRole("complementary");
+    await panel.locator("li", { hasText: "Gratin dauphinois" }).dragTo(page.locator(".pl-grid__row > li").nth(7 + 2));
+    await expect.poll(() => week44(backend)[2].dinner).toMatchObject({ recipe: "Gratin dauphinois", recipeId: "r-1" });
+
+    // Déplacer « Quiche » (lun. déjeuner) vers le mardi déjeuner (vide) : l'échange vide la première case.
+    await page.locator(".pl-grid__row > li").nth(0).dragTo(page.locator(".pl-grid__row > li").nth(1));
+    await expect.poll(() => week44(backend)[1].lunch.recipe).toBe("Quiche");
+    await expect.poll(() => week44(backend)[0].lunch.recipe).toBe("");
+    await context.close();
+  });
+
+  test("« Ajouter les ingrédients aux courses » : prévient s'il n'y a aucun repas lié", async ({ browser }) => {
+    const backend = newBackend();
+    backend.seedWeek(HOUSEHOLD, 2026, 44, weekWith((d) => {
+      d[0].lunch.recipe = "Quiche";
+    }));
+    const { page, context } = await openDesktop(backend, browser);
+    await page.getByRole("button", { name: "Ajouter les ingrédients aux courses" }).click();
+    await expect(page.getByRole("status").filter({ hasText: /\S/ })).toBeVisible();
+    await context.close();
+  });
+
+  test("à partir de 1440 px, le panneau de recettes est à droite en permanence", async ({ browser }) => {
+    const backend = newBackend();
+    const { page, context } = await openDesktop(backend, browser, { width: 1440, height: 900 });
+    const panel = page.getByRole("complementary");
+    await expect(panel).toBeVisible();
+    // Aucune case choisie : les recettes se choisissent après la case.
+    await expect(panel.getByRole("button", { name: "Choisir Gratin dauphinois" })).toBeDisabled();
+    await page.getByRole("button", { name: "Ajouter un déjeuner le JEU 29" }).click();
+    await expect(panel.getByRole("button", { name: "Choisir Gratin dauphinois" })).toBeEnabled();
+    await context.close();
+  });
+
+  test("← et → changent de semaine", async ({ browser }) => {
+    const backend = newBackend();
+    const { page, context } = await openDesktop(backend, browser);
+    await expect(page.getByRole("button", { name: /Semaine 44/ })).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("button", { name: /Semaine 45/ })).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("button", { name: /Semaine 43/ })).toBeVisible();
+    await context.close();
+  });
+
+  test("menu ⋯ : retirer un repas ; accessibilité de la grille et du panneau", async ({ browser }) => {
+    const backend = newBackend();
+    backend.seedWeek(HOUSEHOLD, 2026, 44, weekWith((d) => {
+      d[2].lunch = { recipe: "Gratin dauphinois", recipeId: "r-1", status: "tentative" };
+      d[2].dinner = { recipe: "Restes" };
+    }));
+    const { page, context } = await openDesktop(backend, browser, { width: 1440, height: 900 });
+    const scan = async () => {
+      await page.waitForTimeout(600);
+      await page.addScriptTag({ path: require.resolve("axe-core") });
+      return page.evaluate(async () => {
+        // @ts-expect-error injecté par addScriptTag
+        const result = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag22aa"] });
+        return result.violations.map(
+          (v: { id: string; nodes: { target: unknown[] }[] }) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+        );
+      });
+    };
+    expect(await scan()).toEqual([]);
+    await page.getByRole("button", { name: "Actions du dîner · MER 28" }).click();
+    await page.getByRole("button", { name: /Retirer du planning/ }).click();
+    await expect.poll(() => week44(backend)[2].dinner.recipe).toBe("");
     await context.close();
   });
 });

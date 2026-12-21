@@ -460,3 +460,15 @@ Page ouverte par les e-mails demandés depuis l'app (FR et EN sur la même page)
 ## Aide : réglage « Apparence » de l'app (18/12/2026)
 
 L'app a un nouveau réglage **Profil → Paramètres → Apparence** (Clair / Sombre / Système). La page Aide ne le mentionne pas encore : une question « Comment passer en thème sombre ? » (FR/EN) est à rédiger. La question sur la langue dit maintenant « Système » à la place de « Téléphone » (modification faite le 18/12/2026, page datée du même jour).
+
+## Planning web sur ordinateur (21/12/2026) — textes provisoires à valider
+
+Demande n°3 « Version web sur ordinateur ». Aucun texte des maquettes n'a été repris tel quel : les clés existantes de l'app sont réutilisées. Deux textes sont provisoires (écrits par le développement, marqués `TODO(contenu)` dans `src/locales/web/{fr,en}.ts`) :
+- `web:planner.panelHint` — indication du panneau de recettes quand aucune case n'est choisie. FR : « Choisis une case du planning pour y ajouter une recette ou une note. » ; EN : « Pick a slot in the planner to add a recipe or a note. »
+- `web:planner.addToShopping` — bouton du Planning. FR : « Ajouter les ingrédients aux courses » ; EN : « Add the ingredients to the shopping list ». Les messages qui suivent réutilisent `shopping:toasts.*` et `shopping:errors.generateFailed`.
+
+Manques par rapport aux maquettes (rien d'inventé, à décider) :
+- Menu de gauche : la carte profil n'affiche que le pseudo ; la maquette ajoute un sous-titre « Maison · 2 membres » (aucune clé existante).
+- Planning : la maquette montre une barre « 9 / 14 repas » et un pied « 5 repas à prévoir. » ; le web garde l'anneau de progression de l'app et n'ajoute pas ce pied.
+- Placeholders des maquettes (« Rechercher une recette… », « Une note (restes, resto…) ») non repris : les clés de l'app sont utilisées.
+- Déplacer un repas : le glisser-déposer est fait ; l'action « Déplacer » du menu ⋯ (alternative sans glisser, WCAG 2.5.7) n'est pas faite faute de libellé : « Déplacer » est à valider.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FiArrowLeft, FiCalendar, FiHeart } from "react-icons/fi";
+import { FiArrowLeft, FiCalendar, FiChevronRight, FiEdit2, FiHeart } from "react-icons/fi";
 import { Link, useBlocker, useLocation, useNavigate } from "react-router";
 
 import { Button, EmptyState, ErrorBanner, IconButton, SegmentedControl, Spinner } from "@/components/ui";
@@ -220,9 +220,30 @@ export function RecipeScreen({
     />
   );
 
+  const currentBook = data.books.find((book) => book.id === (recipe.bookId ?? SYSTEM_BOOK_ID));
+
   return (
-    <section className="rb-screen">
+    <section className="rb-screen rb-screen--crumbs">
       {backButton}
+
+      {/* Ordinateur : fil d'Ariane Recettes › livre › recette (remplace « Retour »). */}
+      <nav className="rb-crumbs" aria-label={t("common:tabs.recipes")}>
+        <ol>
+          <li>
+            <Link to="/recipes">{t("common:tabs.recipes")}</Link>
+          </li>
+          {currentBook ? (
+            <li>
+              <FiChevronRight aria-hidden="true" />
+              <Link to={bookPath(currentBook.id)}>{currentBook.name}</Link>
+            </li>
+          ) : null}
+          <li>
+            <FiChevronRight aria-hidden="true" />
+            <span aria-current="page">{recipe.title}</span>
+          </li>
+        </ol>
+      </nav>
 
       <header className="rb-screen__head">
         <div>
@@ -238,6 +259,13 @@ export function RecipeScreen({
               icon={<FiHeart />}
               onClick={() => void data.toggleFavorite(recipe.id)}
             />
+            <Button
+              className="rb-screen__edit"
+              variant="secondary"
+              onClick={() => switchMode("edit")}
+            >
+              <FiEdit2 aria-hidden="true" /> {t("recipes:detail.modeEdit")}
+            </Button>
             <Button onClick={() => setPlanning(true)}>
               <FiCalendar aria-hidden="true" /> {t("recipes:view.addToPlanner")}
             </Button>
@@ -246,7 +274,7 @@ export function RecipeScreen({
       </header>
 
       <SegmentedControl
-        className="rb-screen__mode"
+        className={cx("rb-screen__mode", mode === "view" && "is-view")}
         ariaLabel={t("recipes:view.kicker")}
         value={mode}
         onChange={switchMode}
@@ -260,13 +288,17 @@ export function RecipeScreen({
 
       {mode === "view" ? (
         <>
-          <RecipeDisplay recipe={recipe} />
-          <section className="rb-screen__book" aria-labelledby="rb-book-label">
-            <h2 id="rb-book-label" className="rb-display__label">
-              {t("recipes:detail.book")}
-            </h2>
-            {bookField}
-          </section>
+          <RecipeDisplay
+            recipe={recipe}
+            bookSlot={
+              <section className="rb-screen__book" aria-labelledby="rb-book-label">
+                <h2 id="rb-book-label" className="rb-display__label">
+                  {t("recipes:detail.book")}
+                </h2>
+                {bookField}
+              </section>
+            }
+          />
         </>
       ) : (
         <>

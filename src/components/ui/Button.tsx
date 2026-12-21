@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "./cx";
 import { Spinner } from "./Spinner";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "text";
+export type ButtonVariant = "primary" | "secondary" | "danger" | "danger-outline" | "text";
 export type ButtonSize = "md" | "sm";
 
 /** Classes d'un bouton, pour habiller un lien (`<Link>`) comme un bouton. */

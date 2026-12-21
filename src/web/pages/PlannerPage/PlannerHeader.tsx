@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FiCalendar, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 import { IconButton, ProgressRing, SaveStatusIndicator, SegmentedControl, type SaveStatus } from "@/components/ui";
@@ -18,6 +19,8 @@ export function PlannerHeader({
   isCurrentWeek,
   onSetViewMode,
   onRetrySave,
+  desktop,
+  members,
 }: {
   weekNumber: number;
   weekRangeLabel: string;
@@ -30,26 +33,32 @@ export function PlannerHeader({
   isCurrentWeek: boolean;
   onSetViewMode: (mode: ViewMode) => void;
   onRetrySave: () => void;
+  /** Ordinateur (≥ 1024 px) : plus de bascule Jour / Semaine, titre et commandes sur une ligne. */
+  desktop: boolean;
+  members?: ReactNode;
 }) {
   const { t } = useT();
   const weekLabel = t("planner:header.weekNumber", { number: weekNumber });
   return (
-    <header className="pl-header">
+    <header className={desktop ? "pl-header pl-header--desktop" : "pl-header"}>
       <div className="pl-header__title-row">
         <h1>{t("common:tabs.planner")}</h1>
-        <SegmentedControl<ViewMode>
-          ariaLabel={t("web:planner.viewAria")}
-          value={viewMode}
-          onChange={onSetViewMode}
-          options={[
-            { value: "focus", label: t("planner:header.dayView") },
-            { value: "list", label: t("planner:header.weekView") },
-          ]}
-        />
+        {desktop ? null : (
+          <SegmentedControl<ViewMode>
+            ariaLabel={t("web:planner.viewAria")}
+            value={viewMode}
+            onChange={onSetViewMode}
+            options={[
+              { value: "focus", label: t("planner:header.dayView") },
+              { value: "list", label: t("planner:header.weekView") },
+            ]}
+          />
+        )}
       </div>
 
       <div className="pl-header__nav">
         <IconButton
+          className="pl-arrow"
           label={t("planner:header.previousWeek")}
           icon={<FiChevronLeft />}
           onClick={() => onNavigateWeek("prev")}
@@ -63,6 +72,7 @@ export function PlannerHeader({
           <span className="sr-only">{t("planner:header.changeWeek")}</span>
         </button>
         <IconButton
+          className="pl-arrow"
           label={t("planner:header.nextWeek")}
           icon={<FiChevronRight />}
           onClick={() => onNavigateWeek("next")}
@@ -87,6 +97,7 @@ export function PlannerHeader({
             {progress.filled}/{progress.total}
           </span>
         </ProgressRing>
+        {members}
         <SaveStatusIndicator status={saveStatus} onRetry={onRetrySave} />
       </div>
     </header>

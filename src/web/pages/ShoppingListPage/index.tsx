@@ -46,7 +46,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
             </div>
             {total > 0 ? (
               <ProgressRing
-                size={52}
+                size={56}
                 strokeWidth={6}
                 value={list.checkedCount}
                 max={total}
@@ -115,7 +115,7 @@ export function ShoppingListPage({ session }: { session: Session }) {
 
         {list.checkedCount > 0 ? (
           <div className="sl-clear">
-            <Button variant="secondary" onClick={() => setConfirmClearOpen(true)}>
+            <Button variant="danger-outline" onClick={() => setConfirmClearOpen(true)}>
               {t("shopping:clearChecked")}
             </Button>
           </div>

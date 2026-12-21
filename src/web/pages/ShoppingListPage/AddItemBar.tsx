@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { FiPlus } from "react-icons/fi";
 
-import { Button, Chip } from "@/components/ui";
+import { Chip } from "@/components/ui";
 import { CATEGORY_ORDER, categorizeItem, categoryLabel } from "@/features/shoppingList/categorizeItem";
 import { useT } from "@/lib/i18n/useT";
 
@@ -49,25 +49,32 @@ export function AddItemBar({
           aria-label={t("shopping:addBar.namePlaceholder")}
           autoComplete="off"
         />
+        <span className="sl-add__sep" aria-hidden="true" />
         <input
-          className="sl-add__input"
+          className="sl-add__input sl-add__input--qty"
           value={quantity}
           onChange={(event) => setQuantity(event.target.value)}
           placeholder={t("shopping:addBar.quantityPlaceholder")}
           aria-label={t("recipes:editor.quantity")}
           autoComplete="off"
         />
+        <span className="sl-add__sep" aria-hidden="true" />
         <input
-          className="sl-add__input"
+          className="sl-add__input sl-add__input--unit"
           value={unit}
           onChange={(event) => setUnit(event.target.value)}
           placeholder={t("shopping:addBar.unitPlaceholder")}
           aria-label={t("shopping:addBar.unitPlaceholder")}
           autoComplete="off"
         />
-        <Button type="submit" size="sm" disabled={!name.trim()} className="sl-add__submit">
-          <FiPlus aria-hidden="true" /> {t("shopping:addBar.add")}
-        </Button>
+        <button
+          type="submit"
+          className="sl-add__submit"
+          disabled={!name.trim()}
+          aria-label={t("shopping:addBar.add")}
+        >
+          <FiPlus aria-hidden="true" />
+        </button>
       </div>
 
       {name.trim() ? (
@@ -75,6 +82,7 @@ export function AddItemBar({
           {CATEGORY_ORDER.map((option) => (
             <Chip
               key={option}
+              className="sl-cchip"
               tone="accent"
               selected={option === category}
               onClick={() => setManualCategory(option)}

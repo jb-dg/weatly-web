@@ -185,6 +185,13 @@ for (const size of SIZES) {
             expect(box.height).toBeGreaterThanOrEqual(44);
             expect(box.width).toBeGreaterThanOrEqual(44);
           }
+        } else if (size.width >= 1024) {
+          // Ordinateur : menu à gauche (marque, navigation, puis profil et liens légaux en pied).
+          const header = (await page.locator(".app-header").boundingBox())!;
+          expect(navBox.x).toBeGreaterThanOrEqual(header.x);
+          expect(navBox.x + navBox.width).toBeLessThanOrEqual(header.x + header.width + 1);
+          expect(brand.y + brand.height).toBeLessThanOrEqual(navBox.y);
+          expect(navBox.y + navBox.height).toBeLessThanOrEqual(chip.y);
         } else {
           const header = (await page.locator(".app-header").boundingBox())!;
           expect(navBox.y).toBeGreaterThanOrEqual(header.y);
@@ -199,9 +206,12 @@ for (const size of SIZES) {
         // Le pied de page reste lisible : jamais sous la barre d'onglets.
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.waitForTimeout(150);
-        const footer = (await page.locator(".footer").boundingBox())!;
-        const tabsTop = size.width < 768 ? navBox.y : size.height;
-        expect(footer.y + footer.height).toBeLessThanOrEqual(tabsTop + 1);
+        // (Ordinateur : les liens légaux sont dans le menu, pas de pied de page.)
+        if (size.width < 1024) {
+          const footer = (await page.locator(".footer").boundingBox())!;
+          const tabsTop = size.width < 768 ? navBox.y : size.height;
+          expect(footer.y + footer.height).toBeLessThanOrEqual(tabsTop + 1);
+        }
 
         expect(await scan(page)).toEqual([]);
         await context.close();
