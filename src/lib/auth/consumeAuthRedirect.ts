@@ -2,6 +2,10 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
 
+import { classifyUrlError, scrub, type AuthLinkFailure } from "./authRedirectError";
+
+export type { AuthLinkFailure };
+
 const EMAIL_OTP_TYPES: EmailOtpType[] = [
   "signup",
   "invite",
@@ -35,9 +39,11 @@ export type AuthRedirectOutcome = {
   recovery: boolean;
   /** Lien refusé : expiré, déjà utilisé, ou erreur renvoyée par Supabase dans l'URL. */
   failed: boolean;
+  /** Cause du refus quand `failed`. */
+  failure: AuthLinkFailure | null;
 };
 
-const NOTHING: AuthRedirectOutcome = { found: false, recovery: false, failed: false };
+const NOTHING: AuthRedirectOutcome = { found: false, recovery: false, failed: false, failure: null };
 
 export const consumeAuthRedirect = async (): Promise<AuthRedirectOutcome> => {
   if (typeof window === "undefined") return NOTHING;
@@ -56,28 +62,38 @@ export const consumeAuthRedirect = async (): Promise<AuthRedirectOutcome> => {
   if (!code && !canVerifyOtp && !(accessToken && refreshToken) && !urlError) return NOTHING;
 
   let failed = Boolean(urlError);
+  let failure: AuthLinkFailure | null = null;
   try {
     if (urlError) {
-      // rien à échanger
+      failure = classifyUrlError(params.get("error_code"), params.get("error"));
+      console.warn("auth redirect error", {
+        error: params.get("error"),
+        code: params.get("error_code"),
+        description: scrub(params.get("error_description")),
+      });
     } else if (accessToken && refreshToken) {
       const { error } = await supabase.auth.setSession({
         access_token: accessToken,
         refresh_token: refreshToken,
       });
       failed = Boolean(error);
+      if (error) failure = "expired";
     } else if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       failed = Boolean(error);
+      if (error) failure = "expired";
     } else if (tokenHash && type && isEmailOtpType(type)) {
       const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
       failed = Boolean(error);
+      if (error) failure = "expired";
     }
   } catch (error) {
-    console.error("auth redirect error", error);
+    console.error("auth redirect error", error instanceof Error ? error.name : "unknown");
     failed = true;
+    failure = "expired";
   } finally {
     // Garde l'état d'historique de React Router (clé, index).
     window.history.replaceState(window.history.state, "", window.location.pathname);
   }
-  return { found: true, recovery: !failed && type === "recovery", failed };
+  return { found: true, recovery: !failed && type === "recovery", failed, failure };
 };

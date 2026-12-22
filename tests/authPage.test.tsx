@@ -161,7 +161,18 @@ describe("écran d'authentification", () => {
   });
 
   it("lien expiré : message sur l'écran de connexion", () => {
-    renderPage({ linkExpired: true });
+    renderPage({ linkFailure: "expired" });
     expect(screen.getByRole("alert")).toHaveTextContent(/expiré/);
+  });
+
+  it("échec Google/Apple : message distinct du lien expiré", () => {
+    renderPage({ linkFailure: "signin" });
+    expect(screen.getByRole("alert")).toHaveTextContent("Google ou Apple n'a pas abouti");
+    expect(screen.getByRole("alert")).not.toHaveTextContent(/expiré/);
+  });
+
+  it("annulation : aucun message", () => {
+    renderPage({ linkFailure: "cancelled" });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

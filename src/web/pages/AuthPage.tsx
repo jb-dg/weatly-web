@@ -8,6 +8,7 @@ import { Button, ErrorBanner, TextField } from "@/components/ui";
 import { APP_NAME } from "@/lib/appConfig";
 import { createAuthActions, type OAuthProvider } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import type { AuthLinkFailure } from "@/lib/auth/authRedirectError";
 import { rememberRedirect } from "@/lib/auth/redirect";
 import { LANGUAGE_PREFIX } from "@/seo/publicPages";
 import i18n from "@/lib/i18n";
@@ -28,7 +29,7 @@ import "./auth/auth.css";
 
 export type AuthView = "signin" | "signup" | "signupSent" | "forgot" | "forgotSent" | "newPassword";
 
-type Notice = { message: string; key: AuthErrorKey | "linkExpired" | null };
+type Notice = { message: string; key: AuthErrorKey | "linkExpired" | "signinFailed" | null };
 
 // Connexion, inscription et mot de passe oublié en écrans distincts, comme
 // dans l'app (AuthScreen) : un seul but par écran, erreurs de champ après une
@@ -37,13 +38,13 @@ type Notice = { message: string; key: AuthErrorKey | "linkExpired" | null };
 export function AuthPage({
   initialView = "signin",
   redirectTo = null,
-  linkExpired = false,
+  linkFailure = null,
 }: {
   initialView?: "signin" | "signup" | "forgot" | "newPassword";
   /** Page à rouvrir après la connexion (déjà validée par safeRedirectPath). */
   redirectTo?: string | null;
-  /** Le lien reçu par e-mail n'est plus valide. */
-  linkExpired?: boolean;
+  /** Pourquoi le retour d'URL (e-mail, Google, Apple) a échoué ; l'annulation n'affiche rien. */
+  linkFailure?: AuthLinkFailure | null;
 }) {
   const { t } = useT();
   const auth = useAuth();
@@ -57,7 +58,11 @@ export function AuthPage({
   const [submitting, setSubmitting] = useState(false);
   const [socialBusy, setSocialBusy] = useState<OAuthProvider | null>(null);
   const [notice, setNotice] = useState<Notice | null>(
-    linkExpired ? { message: t("web:auth.linkExpired"), key: "linkExpired" } : null,
+    linkFailure === "expired"
+      ? { message: t("web:auth.linkExpired"), key: "linkExpired" }
+      : linkFailure === "signin"
+        ? { message: t("web:auth.socialFailed"), key: "signinFailed" }
+        : null,
   );
   const rulesId = useId();
   const cardRef = useRef<HTMLElement>(null);

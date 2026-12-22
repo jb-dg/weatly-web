@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session } from "@supabase/supabase-js";
 import { useLocation } from "react-router";
 
+import type { AuthLinkFailure } from "@/lib/auth/authRedirectError";
+
 import { publicPageFromPath } from "@/seo/publicPages";
 
 export type AuthState = (
@@ -14,15 +16,15 @@ export type AuthState = (
    * d'abord choisir un nouveau mot de passe (needsPasswordReset de l'app).
    */
   passwordRecovery: boolean;
-  /** Le lien d'un e-mail (confirmation, réinitialisation) était expiré ou déjà utilisé. */
-  linkFailed: boolean;
+  /** Retour d'URL refusé : lien d'e-mail expiré, annulation ou échec Google/Apple. */
+  linkFailed: AuthLinkFailure | null;
 };
 
 const INITIAL: AuthState = {
   status: "unknown",
   session: null,
   passwordRecovery: false,
-  linkFailed: false,
+  linkFailed: null,
 };
 
 const AuthContext = createContext<AuthState>(INITIAL);
@@ -64,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let unsubscribe = () => {};
     let ready = false;
     let recovery = false;
-    let linkFailed = false;
+    let linkFailed: AuthLinkFailure | null = null;
 
     const apply = (session: Session | null) => {
       if (cancelled) return;
@@ -94,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // jetons) avant de lire la session.
       const outcome = await consumeAuthRedirect();
       if (outcome.recovery) recovery = true;
-      linkFailed = outcome.failed;
+      linkFailed = outcome.failure;
       const { data: sessionData } = await supabase.auth.getSession();
       ready = true;
       apply(sessionData.session);

@@ -19,7 +19,7 @@ vi.mock("@/lib/supabase", () => ({
   },
 }));
 vi.mock("@/lib/auth/consumeAuthRedirect", () => ({
-  consumeAuthRedirect: async () => ({ recovery: false, failed: false }),
+  consumeAuthRedirect: async () => ({ recovery: false, failed: false, failure: null }),
 }));
 
 const renderAt = async (path: string) => {

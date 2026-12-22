@@ -137,7 +137,7 @@ const supportEn: SupportDoc = {
       id: "social-login",
       q: `Can I log in with Apple or Google?`,
       a: [
-        { p: `Yes: "Continue with Apple" or "Continue with Google", in addition to email and password.` },
+        { p: `Yes: "Continue with Apple" (on iPhone, iPad, and the website) or "Continue with Google", in addition to email and password.` },
       ],
     },
   ],

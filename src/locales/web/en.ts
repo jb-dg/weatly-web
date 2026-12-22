@@ -74,6 +74,7 @@ const en: typeof fr = {
     signUpSentNote: "Click the link in the email to confirm your account. It expires after 1 hour.",
     forgotSentNote: "The link lets you choose a new password. It expires after 1 hour.",
     linkExpired: "This link has expired or was already used. Log in, or ask for a new link.",
+    socialFailed: "Logging in with Google or Apple didn't work. Try again, or log in with your email.",
   },
 
   // TODO(contenu)

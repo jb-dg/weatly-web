@@ -396,6 +396,35 @@ test.describe("mot de passe oublié", () => {
     await expect(page.getByRole("heading", { name: /Bon retour/ })).toBeVisible();
     await expect(page.getByRole("alert")).toContainText("expiré");
   });
+
+  test("échec Google/Apple (server_error) : message distinct, pas « lien expiré », détail en console sans secret", async ({ page }) => {
+    const logs: string[] = [];
+    page.on("console", (m) => logs.push(m.text() + " " + JSON.stringify(m.args().length)));
+    page.on("console", async (m) => {
+      for (const arg of m.args()) logs.push(JSON.stringify(await arg.jsonValue().catch(() => null)));
+    });
+    await install(page, newBackend());
+    await page.goto(
+      "/auth/callback?error=server_error&error_code=unexpected_failure&error_description=Unable+to+exchange+external+code+jean%40example.com",
+    );
+    await expect(page.getByRole("heading", { name: /Bon retour/ })).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText("Google ou Apple n'a pas abouti");
+    await expect(page.getByRole("alert")).not.toContainText("expiré");
+    await expect.poll(() => logs.join("\n")).toContain("unexpected_failure");
+    const all = logs.join("\n");
+    expect(all).toContain("Unable to exchange external code");
+    expect(all).not.toContain("jean@example.com");
+  });
+
+  test("annulation chez Google/Apple (access_denied sans otp_expired) : aucun message de lien expiré", async ({ page }) => {
+    await install(page, newBackend());
+    await page.goto(
+      "/auth/callback?error=access_denied&error_description=User+cancelled+authorization",
+    );
+    await expect(page.getByRole("heading", { name: /Bon retour/ })).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByText(/expiré/)).toHaveCount(0);
+  });
 });
 
 test.describe("lien de confirmation et Google", () => {

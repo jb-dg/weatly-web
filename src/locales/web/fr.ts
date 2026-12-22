@@ -90,6 +90,7 @@ const fr = {
     signUpSentNote: "Clique sur le lien dans l'email pour confirmer ton compte. Il expire au bout d'1 heure.",
     forgotSentNote: "Le lien te permet de choisir un nouveau mot de passe. Il expire au bout d'1 heure.",
     linkExpired: "Ce lien a expiré ou a déjà été utilisé. Connecte-toi, ou demande un nouveau lien.",
+    socialFailed: "La connexion avec Google ou Apple n'a pas abouti. Réessaie, ou connecte-toi avec ton email.",
   },
 
   // TODO(contenu) : textes du socle web (navigation, 404, confirmation).

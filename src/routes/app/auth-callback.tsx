@@ -32,6 +32,6 @@ export default function AuthCallbackRoute() {
   if (auth.status === "signedIn") {
     return <Navigate to={remembered ?? "/home"} replace />;
   }
-  if (auth.linkFailed) return <AuthPage initialView="signin" linkExpired />;
+  if (auth.linkFailed) return <AuthPage initialView="signin" linkFailure={auth.linkFailed} />;
   return <Navigate to={loginPath(remembered)} replace />;
 }
