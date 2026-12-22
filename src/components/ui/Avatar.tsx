@@ -22,19 +22,37 @@ export function Avatar({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+    setLoaded(false);
+  }, [src]);
   if (loading) return <Skeleton className={cx("ui-avatar", `ui-avatar--${size}`, className)} />;
   const initial = (Array.from(name.trim())[0] ?? "").toUpperCase();
   const showImage = Boolean(src) && !failed;
+  // L'initiale reste dessous tant que la photo n'est pas chargée (ou si elle ne
+  // s'affiche pas) : jamais de disque vide.
   return (
     <span className={cx("ui-avatar", `ui-avatar--${size}`, className)}>
+      <span
+        aria-hidden={alt === "" || showImage ? "true" : undefined}
+        aria-label={!showImage && alt ? alt : undefined}
+        role={!showImage && alt ? "img" : undefined}
+      >
+        {initial}
+      </span>
       {showImage ? (
-        <img src={src ?? undefined} alt={alt} onError={() => setFailed(true)} />
-      ) : (
-        <span aria-hidden={alt === "" ? "true" : undefined} aria-label={alt || undefined} role={alt ? "img" : undefined}>
-          {initial}
-        </span>
-      )}
+        <img
+          src={src ?? undefined}
+          alt={alt}
+          data-loaded={loaded ? "true" : undefined}
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+          }}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      ) : null}
     </span>
   );
 }

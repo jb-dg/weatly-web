@@ -85,13 +85,14 @@ type OpenOptions = {
   viewport?: { width: number; height: number };
   path?: string;
   share?: boolean;
+  email?: string;
 };
 
 const open = async (backend: FakeBackend, browser: Browser, options: OpenOptions = {}) => {
-  const { userId = ME, locale = "fr-FR", viewport = { width: 1280, height: 900 }, path = "/profile", share = false } = options;
+  const { userId = ME, locale = "fr-FR", viewport = { width: 1280, height: 900 }, path = "/profile", share = false, email } = options;
   const context = await browser.newContext({ locale, viewport });
   await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
-  await backend.install(context, userId, userId === ME ? ME_EMAIL : `${userId}@example.test`);
+  await backend.install(context, userId, email ?? (userId === ME ? ME_EMAIL : `${userId}@example.test`));
   if (share) {
     await context.addInitScript(() => {
       (navigator as any).share = async (data: unknown) => {
@@ -1174,6 +1175,51 @@ test.describe("accessibilité (axe-core)", () => {
     expect(await scan(page)).toEqual([]);
     await householdRow(page).click();
     expect(await scan(page)).toEqual([]);
+    await context.close();
+  });
+});
+
+// ------------------------------------------------------------------ adresse et pseudo longs, avatar
+
+test.describe("adresse et pseudo longs", () => {
+  const LONG_EMAIL = "abcdefghij1234567890klmnopqrstuvwxyz@privaterelay.appleid.com";
+  const LONG_PSEUDO = "UnPseudoVraimentTresLongSansEspaceAucun";
+
+  for (const width of [375, 768, 1024, 1280, 1920]) {
+    test(`${width} px : la carte d'identité garde l'adresse et le pseudo entiers, à la ligne`, async ({ browser }) => {
+      const backend = aloneBackend();
+      profileOf(backend, ME).pseudo = LONG_PSEUDO;
+      const { page, context } = await open(backend, browser, { email: LONG_EMAIL, viewport: { width, height: 900 } });
+      const card = page.locator(".pf-hero").locator("xpath=..");
+      const email = page.locator(".pf-hero__email");
+      const name = page.locator(".pf-hero__name");
+      await expect(email).toHaveText(LONG_EMAIL);
+      await expect(name).toHaveText(LONG_PSEUDO);
+      const box = (await card.boundingBox())!;
+      for (const el of [email, name]) {
+        const b = (await el.boundingBox())!;
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+        // rien n'est coupé : le contenu tient dans la boîte
+        expect(await el.evaluate((n) => n.scrollWidth <= n.clientWidth)).toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await context.close();
+    });
+  }
+
+  test("avatar : l'initiale reste visible tant que la photo ne s'est pas chargée", async ({ browser }) => {
+    const backend = aloneBackend();
+    profileOf(backend, ME).pseudo = "jibustest";
+    profileOf(backend, ME).avatar_url = `${SUPABASE_ORIGIN}/storage/v1/object/public/media/profiles/me/avatar.jpg`;
+    const context = await browser.newContext({ locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+    await backend.install(context, ME, ME_EMAIL);
+    // la photo ne répond jamais
+    await context.route("**/storage/v1/object/public/**", () => undefined);
+    const page = await context.newPage();
+    await page.goto("/profile");
+    const avatar = page.locator(".pf-hero__photo .ui-avatar");
+    await expect(avatar).toContainText("J");
+    await expect(avatar.locator("span")).toBeVisible();
     await context.close();
   });
 });

@@ -116,6 +116,7 @@
 }
 
 .pf-hero__text {
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -128,16 +129,14 @@
 
 .pf-hero__name {
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: var(--text-h2);
   font-weight: var(--weight-extrabold);
 }
 
+/* Adresse longue (relais Apple…) : à la ligne plutôt que coupée ou débordante. */
 .pf-hero__email {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .pf-row {
@@ -364,9 +363,8 @@ button.pf-person:hover {
 }
 
 .pf-person__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: var(--weight-bold);
 }
 
