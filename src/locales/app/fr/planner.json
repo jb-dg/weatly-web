@@ -32,6 +32,7 @@
     "confirmLabel_lunch": "Confirmer le déjeuner du {{day}}",
     "confirmLabel_dinner": "Confirmer le dîner du {{day}}"
   },
+  "addToShopping": "Ajouter les ingrédients aux courses",
   "mealCard": {
     "addLabel_lunch": "Ajouter un déjeuner",
     "addLabel_dinner": "Ajouter un dîner",
@@ -48,6 +49,10 @@
     "removeLabel_dinner": "Retirer le dîner",
     "actionsLabel_lunch": "Actions du déjeuner",
     "actionsLabel_dinner": "Actions du dîner",
+    "view": "Voir",
+    "viewLabel": "Voir la recette {{title}}",
+    "change": "Changer",
+    "changeNoteLabel": "Changer : choisir une recette",
     "actions": {
       "viewRecipe": "Voir la recette",
       "viewRecipeHelper": "Ingrédients et étapes",

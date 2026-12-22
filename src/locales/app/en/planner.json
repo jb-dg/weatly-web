@@ -32,6 +32,7 @@
     "confirmLabel_lunch": "Confirm lunch on {{day}}",
     "confirmLabel_dinner": "Confirm dinner on {{day}}"
   },
+  "addToShopping": "Add ingredients to the shopping list",
   "mealCard": {
     "addLabel_lunch": "Add a lunch",
     "addLabel_dinner": "Add a dinner",
@@ -48,6 +49,10 @@
     "removeLabel_dinner": "Remove dinner",
     "actionsLabel_lunch": "Lunch actions",
     "actionsLabel_dinner": "Dinner actions",
+    "view": "View",
+    "viewLabel": "View recipe {{title}}",
+    "change": "Change",
+    "changeNoteLabel": "Change: choose a recipe",
     "actions": {
       "viewRecipe": "View recipe",
       "viewRecipeHelper": "Ingredients and steps",
