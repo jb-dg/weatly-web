@@ -20,7 +20,7 @@ const termsSentence = TERMS_PUBLISHED
 const privacyFr: LegalDoc = {
   title: "Politique de confidentialité",
   note: `Cette politique existe en français et en anglais. En cas de différence, la version française fait foi.`,
-  updated: "16/12/2026",
+  updated: "22/12/2026",
   numbered: true,
   sections: [
     {
@@ -58,7 +58,7 @@ const privacyFr: LegalDoc = {
             `**Connexion avec Google ou Apple** : si tu choisis cette méthode, le service d'authentification (Supabase Auth) conserve ce que le fournisseur transmet. Pour Google : ton adresse email, ton nom, ta photo de profil (un lien fourni par Google), l'identifiant de ton compte chez Google et des indicateurs de vérification de l'adresse email. Pour Apple : selon ce qu'Apple transmet (par exemple une adresse email, qu'Apple peut masquer par un relais privé, et un nom). Nous ne recevons ni ne stockons ton mot de passe Google ou Apple.`,
             `**Ce que tu crées** : tes recettes (titre, ingrédients, étapes, durée, difficulté, nombre de personnes, note, lien source, photos), tes livres de recettes, tes favoris, ton planning (déjeuners, dîners, notes libres) et ta liste de courses.`,
             `**Foyer** : le nom du foyer, son code d'invitation, la liste de ses membres et de leurs rôles, et les adresses email des personnes que tu invites. Une invitation est conservée avec son statut, la date de ta réponse et l'adresse email de la personne invitée, y compris une fois traitée, tant que le foyer existe et que la personne qui l'a envoyée a un compte ; elle est supprimée avec le foyer ou avec le compte de cette personne. Nous ne les purgeons pas automatiquement. Quand tu saisis un code d'invitation, nous enregistrons l'identifiant de ton compte, le nombre de codes refusés et l'heure à laquelle ce décompte a commencé, pour limiter les essais abusifs. Ces informations sont conservées jusqu'à la suppression de ton compte.`,
-            `**Import d'une recette par lien** : l'adresse que tu colles est envoyée à une fonction hébergée chez Supabase, qui télécharge la page et la renvoie à ton téléphone. C'est ton téléphone qui lit la page et en tire le texte de la recette. Nous ne gardons que la recette que tu enregistres, avec son adresse d'origine (le lien source). La fonction ne journalise rien et ne stocke ni l'adresse ni la page. Les journaux de la plateforme Supabase gardent en revanche des métadonnées techniques de la requête (heure, statut, en-têtes dont probablement ton adresse IP), sans l'adresse importée ni le contenu de la page, pendant une durée qui dépend de l'offre Supabase, de l'ordre de quelques jours au plus. Le site que tu indiques voit les serveurs de Supabase, pas ton adresse IP. Si la fonction échoue, l'app (le site web n'a pas ce repli) télécharge la page directement depuis ton téléphone : le site voit alors ton adresse IP. Les photos que la page propose ne sont pas copiées chez nous : elles restent des liens vers ce site.`,
+            `**Import d'une recette par lien** : l'adresse que tu colles est envoyée à une fonction hébergée chez Supabase, qui télécharge la page et la renvoie à ton téléphone. C'est ton téléphone qui lit la page et en tire le texte de la recette. Nous ne gardons que la recette que tu enregistres, avec son adresse d'origine (le lien source). La fonction ne journalise rien et ne stocke ni l'adresse ni la page. Les journaux de la plateforme Supabase gardent en revanche des métadonnées techniques de la requête (heure, statut, en-têtes dont probablement ton adresse IP), sans l'adresse importée ni le contenu de la page, pendant une durée qui dépend de l'offre Supabase, de l'ordre de quelques jours au plus. Le site que tu indiques voit les serveurs de Supabase, pas ton adresse IP. Si la fonction échoue, l'app (le site web n'a pas ce repli) télécharge la page directement depuis ton téléphone : le site voit alors ton adresse IP. Les photos de la page ne sont pas importées.`,
             `**Import d'une recette par texte collé** : le texte est lu sur ton téléphone. Il n'est envoyé à nos serveurs que si tu enregistres la recette.`,
             `**Photos** : celles que tu choisis dans ta photothèque (l'app n'utilise ni la caméra ni le micro) : ta photo de profil et les photos de tes recettes. Elles sont stockées chez Supabase (service de stockage de fichiers, séparé de la base de données) et chacune a une adresse web non listée : toute personne qui connaît cette adresse exacte peut l'ouvrir. Les photos de recettes sont supprimées du stockage avec leur recette (voir les sections 7 et 8).`,
             `**Sur ton appareil** : ta langue, le brouillon d'une recette en cours et ta session de connexion.`,
@@ -169,6 +169,9 @@ const privacyFr: LegalDoc = {
         },
         {
           p: `Tu peux aussi demander la suppression de ton compte par email à ${SUPPORT_EMAIL}, sans installer l'app.`,
+        },
+        {
+          p: `Si ton compte est lié à Apple, l'app iPhone et iPad te demande de t'identifier auprès d'Apple au moment de la suppression : nous transmettons à Apple le code à usage unique qu'il nous remet, pour retirer l'accès de Weatly à ton compte Apple. Nous ne conservons ni ce code ni les jetons d'Apple. Depuis le site ou l'app Android, tu peux retirer cet accès dans les réglages de ton compte Apple.`,
         },
       ],
     },

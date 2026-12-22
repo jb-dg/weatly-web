@@ -51,6 +51,21 @@ describe("écran d'authentification", () => {
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: "toi@exemple.fr", password: "abc12345" });
   });
 
+  it("après la suppression d'un compte lié à Apple : explique, avec le lien, une seule fois", () => {
+    sessionStorage.setItem("weatly:apple-revoke-help", "1");
+    const { unmount } = renderPage();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "La connexion avec Apple n’a pas pu être retirée automatiquement. Tu peux la retirer depuis les réglages de ton compte Apple.",
+    );
+    expect(screen.getByRole("link", { name: "Voir comment faire" })).toHaveAttribute(
+      "href",
+      "https://support.apple.com/102571",
+    );
+    unmount();
+    renderPage();
+    expect(screen.queryByText("Compte supprimé")).toBeNull();
+  });
+
   it("identifiants refusés : message de l'app et accès à la réinitialisation", async () => {
     auth.signInWithPassword.mockResolvedValue({ data: {}, error: new Error("Invalid login credentials") });
     const user = userEvent.setup({ delay: null });

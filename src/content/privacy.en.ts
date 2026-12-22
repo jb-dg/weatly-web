@@ -20,7 +20,7 @@ const termsSentence = TERMS_PUBLISHED
 const privacyEn: LegalDoc = {
   title: "Privacy Policy",
   note: `This policy is available in French and English. If they differ, the French version prevails.`,
-  updated: "16/12/2026",
+  updated: "22/12/2026",
   numbered: true,
   sections: [
     {
@@ -56,7 +56,7 @@ const privacyEn: LegalDoc = {
             `**Logging in with Google or Apple**: if you choose this method, the authentication service (Supabase Auth) keeps what the provider shares. For Google: your email address, your name, your profile photo (a link provided by Google), your account ID at Google, and email address verification flags. For Apple: depending on what Apple shares (for example an email address, which Apple may hide behind a private relay, and a name). We never receive or store your Google or Apple password.`,
             `**What you create**: your recipes (title, ingredients, steps, time, difficulty, number of servings, note, source link, photos), your cookbooks, your favorites, your meal plan (lunches, dinners, free notes), and your shopping list.`,
             `**Household**: the household's name, its invite code, the list of its members and their roles, and the email addresses of the people you invite. An invite is kept with its status, the date of your reply, and the invited person's email address, including once it has been handled, as long as the household exists and the person who sent it has an account; it is deleted with the household or with that person's account. We don't purge them automatically. When you enter an invite code, we record your account ID, the number of rejected codes and the time this count started, to limit abusive attempts. This information is kept until your account is deleted.`,
-            `**Importing a recipe from a link**: the address you paste is sent to a function hosted at Supabase, which downloads the page and sends it back to your phone. Your phone reads the page and pulls the recipe text from it. We only keep the recipe you save, with its original address (the source link). The function logs nothing and stores neither the address nor the page. The Supabase platform's own logs do, however, keep technical metadata about the request (time, status, headers, probably including your IP address), without the imported address or the page content, for a period that depends on the Supabase plan, on the order of a few days at most. The site you point to sees Supabase's servers, not your IP address. If the function fails, the app (the website has no such fallback) downloads the page directly from your phone: the site then sees your IP address. The photos the page offers are not copied to our storage: they stay links to that site.`,
+            `**Importing a recipe from a link**: the address you paste is sent to a function hosted at Supabase, which downloads the page and sends it back to your phone. Your phone reads the page and pulls the recipe text from it. We only keep the recipe you save, with its original address (the source link). The function logs nothing and stores neither the address nor the page. The Supabase platform's own logs do, however, keep technical metadata about the request (time, status, headers, probably including your IP address), without the imported address or the page content, for a period that depends on the Supabase plan, on the order of a few days at most. The site you point to sees Supabase's servers, not your IP address. If the function fails, the app (the website has no such fallback) downloads the page directly from your phone: the site then sees your IP address. Photos from the page aren't imported.`,
             `**Importing a recipe from pasted text**: the text is read on your phone. It only reaches our servers if you save the recipe.`,
             `**Photos**: the ones you pick from your photo library (the app uses neither the camera nor the microphone): your profile photo and your recipe photos. They're stored at Supabase (a file storage service, separate from the database), and each one has an unlisted web address: anyone who knows that exact address can open it. Recipe photos are deleted from storage along with their recipe (see sections 7 and 8).`,
             `**On your device**: your language, the draft of a recipe in progress, and your login session.`,
@@ -167,6 +167,9 @@ const privacyEn: LegalDoc = {
         },
         {
           p: `You can also ask us to delete your account by email at ${SUPPORT_EMAIL}, without installing the app.`,
+        },
+        {
+          p: `If your account is linked to Apple, the iPhone and iPad app asks you to sign in with Apple when you delete it: we send Apple the single-use code it gives us, to remove Weatly’s access to your Apple Account. We don't keep that code or any Apple token. From the website or the Android app, you can remove this access in your Apple Account settings.`,
         },
       ],
     },

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { isAppleLinked, rememberAppleRevocation } from "./appleRevocation";
 import i18n from "./i18n";
 import { supabase } from "./supabase";
 
@@ -21,7 +22,7 @@ export async function deleteMyAccount(
   client: AccountClient = supabase,
 ): Promise<DeleteAccountResult> {
   try {
-    const { error: refreshError } = await client.auth.refreshSession();
+    const { data: refreshed, error: refreshError } = await client.auth.refreshSession();
     if (refreshError) {
       console.warn("delete account: session refresh failed", refreshError);
       return {
@@ -33,13 +34,17 @@ export async function deleteMyAccount(
       };
     }
 
-    const { error } = await client.functions.invoke("delete-account", { method: "POST" });
+    const { data, error } = await client.functions.invoke("delete-account", { method: "POST" });
     if (error) {
       console.error("delete account", error);
       return { ok: false, message: i18n.t("auth:errors.deleteFailed") };
     }
 
     // Le compte n'existe plus côté serveur : on abandonne la session locale.
+    // Avant la déconnexion, qui change de page.
+    if (isAppleLinked(refreshed?.session?.user) && data?.appleRevoked !== true) {
+      rememberAppleRevocation();
+    }
     await client.auth.signOut();
     return { ok: true };
   } catch (error) {

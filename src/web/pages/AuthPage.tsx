@@ -6,6 +6,11 @@ import { FiArrowLeft, FiKey, FiLock } from "react-icons/fi";
 import brandMark from "@/assets/images/brand-mark.png";
 import { Button, ErrorBanner, TextField } from "@/components/ui";
 import { APP_NAME } from "@/lib/appConfig";
+import {
+  APPLE_REVOKE_HELP_URL,
+  clearAppleRevocation,
+  hasAppleRevocationPending,
+} from "@/lib/appleRevocation";
 import { createAuthActions, type OAuthProvider } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import type { AuthLinkFailure } from "@/lib/auth/authRedirectError";
@@ -64,6 +69,9 @@ export function AuthPage({
         ? { message: t("web:auth.socialFailed"), key: "signinFailed" }
         : null,
   );
+  // Compte lié à Apple qui vient d'être supprimé : affiché une seule fois.
+  const [appleHelp] = useState(hasAppleRevocationPending);
+  useEffect(() => clearAppleRevocation(), []);
   const rulesId = useId();
   const cardRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
@@ -332,6 +340,15 @@ export function AuthPage({
           title={t("auth:signIn.title")}
           text={t("auth:signIn.text")}
         />
+        {appleHelp ? (
+          <div className="auth-notice" role="status">
+            <strong>{t("profile:account.appleRevoke.title")}</strong>
+            <p>{t("profile:account.appleRevoke.message")}</p>
+            <a href={APPLE_REVOKE_HELP_URL} target="_blank" rel="noopener noreferrer">
+              {t("profile:account.appleRevoke.open")}
+            </a>
+          </div>
+        ) : null}
         <SocialButtons mode="signIn" busyProvider={socialBusy} disabled={busy} onPress={social} />
         {banner}
         {emailField()}

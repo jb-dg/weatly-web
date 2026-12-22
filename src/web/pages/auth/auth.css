@@ -262,3 +262,22 @@
     display: none;
   }
 }
+
+.auth-notice {
+  display: grid;
+  gap: var(--space-xxs);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--tint-border-dashed);
+  border-radius: var(--radius-medium);
+  background: var(--tint-surface-cream);
+  font-size: var(--text-body-sm);
+}
+
+.auth-notice p {
+  margin: 0;
+}
+
+.auth-notice a {
+  color: inherit;
+  font-weight: var(--weight-extrabold);
+}

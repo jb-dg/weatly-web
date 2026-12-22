@@ -126,9 +126,15 @@
       "message": "Cette action est définitive. Tes recettes, ton planning et ta liste de courses seront supprimés. Si tu es dans un foyer avec d'autres membres, ce que tu y as ajouté reste disponible pour eux.",
       "finalTitle": "Confirmer la suppression",
       "finalMessage": "Dernière étape\u00a0: ton compte et tes données personnelles seront effacés immédiatement.",
-      "finalConfirm": "Supprimer définitivement"
+      "finalConfirm": "Supprimer définitivement",
+      "appleNotice": "Apple te demandera ensuite de t’identifier, pour retirer l’accès de Weatly à ton compte Apple."
     },
-    "eraseAllFailed": "Impossible d'effacer toutes les données pour le moment. Réessaie plus tard."
+    "eraseAllFailed": "Impossible d'effacer toutes les données pour le moment. Réessaie plus tard.",
+    "appleRevoke": {
+      "title": "Compte supprimé",
+      "message": "La connexion avec Apple n’a pas pu être retirée automatiquement. Tu peux la retirer depuis les réglages de ton compte Apple.",
+      "open": "Voir comment faire"
+    }
   },
   "householdScreen": {
     "intro": "Un foyer partage le planning, les recettes et la liste de courses. Le planning et les courses se mettent à jour en direct.",

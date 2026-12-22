@@ -40,6 +40,31 @@ describe("supprimer mon compte", () => {
     expect(order).toEqual(["refreshSession", 'invoke:delete-account:{"method":"POST"}', "signOut"]);
   });
 
+  it("retient qu'il faut retirer l'accès Apple à la main, sauf si la fonction l'a fait", async () => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      setItem: (key: string, value: string) => stored.set(key, value),
+      getItem: (key: string) => stored.get(key) ?? null,
+      removeItem: (key: string) => stored.delete(key),
+    });
+    const run = async (providers: string[], data: unknown) => {
+      stored.clear();
+      const { client } = makeClient();
+      client.auth.refreshSession.mockResolvedValueOnce({
+        data: { session: { user: { app_metadata: { providers } } } },
+        error: null,
+      } as never);
+      client.functions.invoke.mockResolvedValueOnce({ data, error: null } as never);
+      await deleteMyAccount(client as never);
+      return stored.size > 0;
+    };
+    expect(await run(["apple"], { success: true })).toBe(true);
+    expect(await run(["apple"], { success: true, appleRevoked: false })).toBe(true);
+    expect(await run(["apple"], { success: true, appleRevoked: true })).toBe(false);
+    expect(await run(["email"], { success: true })).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
   it("n'appelle pas la fonction si la session ne peut pas être renouvelée (session expirée)", async () => {
     await i18n.changeLanguage("fr");
     const { client, order } = makeClient({ refreshError: { name: "AuthApiError" } });

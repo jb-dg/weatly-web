@@ -126,9 +126,15 @@
       "message": "This is permanent. Your recipes, meal plan, and shopping list will be deleted. If you're in a household with other members, what you added to it stays available to them.",
       "finalTitle": "Confirm deletion",
       "finalMessage": "Last step: your account and your personal data will be erased right away.",
-      "finalConfirm": "Delete permanently"
+      "finalConfirm": "Delete permanently",
+      "appleNotice": "Apple will then ask you to sign in, so Weatly’s access to your Apple Account can be removed."
     },
-    "eraseAllFailed": "Couldn't erase all your data right now. Try again later."
+    "eraseAllFailed": "Couldn't erase all your data right now. Try again later.",
+    "appleRevoke": {
+      "title": "Account deleted",
+      "message": "Sign in with Apple couldn’t be removed automatically. You can remove it in your Apple Account settings.",
+      "open": "Show me how"
+    }
   },
   "householdScreen": {
     "intro": "A household shares the planner, recipes, and shopping list. The planner and shopping list update live.",
