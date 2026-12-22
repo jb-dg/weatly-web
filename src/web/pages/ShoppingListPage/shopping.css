@@ -363,6 +363,7 @@
 
 .sl-toast--error {
   background: var(--color-danger-fill);
+  color: var(--color-on-accent);
 }
 
 .sl-toast:not(:empty) {

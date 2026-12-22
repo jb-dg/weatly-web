@@ -30,7 +30,7 @@ const termsEn: LegalDoc = {
       blocks: [
         {
           ul: [
-            `You can log in with Apple (on iPhone and iPad), Google, or your email. The information you give must be accurate, and you keep your login details to yourself.`,
+            `You can log in with Apple, Google, or your email. The information you give must be accurate, and you keep your login details to yourself.`,
             `The app isn't meant for children under 15 (see the [Privacy Policy](/en/privacy)).`,
             `You're responsible for what happens with your account. If you think it was used without your permission, change your password and write to us (see "Publisher and contact").`,
             `A **household** brings together the people who share a meal plan, recipes, and a shopping list. You can create one or join one with an invite code, or with an invite saved for your email address. An account belongs to one household at a time.`,

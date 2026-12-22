@@ -30,7 +30,7 @@ const termsFr: LegalDoc = {
       blocks: [
         {
           ul: [
-            `Tu peux te connecter avec Apple (sur iPhone et iPad), Google ou ton email. Les informations que tu donnes doivent être exactes, et tu gardes tes identifiants pour toi.`,
+            `Tu peux te connecter avec Apple, Google ou ton email. Les informations que tu donnes doivent être exactes, et tu gardes tes identifiants pour toi.`,
             `L'app n'est pas destinée aux enfants de moins de 15 ans (voir la [politique de confidentialité](/privacy)).`,
             `Tu es responsable de ce qui se passe avec ton compte. Si tu penses qu'il a été utilisé sans ton accord, change ton mot de passe et écris-nous (voir « Éditeur et contact »).`,
             `Un **foyer** regroupe les personnes qui partagent un planning, des recettes et une liste de courses. Tu peux le créer ou le rejoindre avec un code d'invitation, ou avec une invitation enregistrée pour ton adresse email. Un compte appartient à un seul foyer à la fois.`,

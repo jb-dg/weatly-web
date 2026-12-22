@@ -6,7 +6,17 @@ import type { HouseholdScope } from "@/lib/households";
 import i18n from "@/lib/i18n";
 
 import * as api from "../api";
-import { createEchoes, expectToggle, forgetToggle, markDeleted, unmarkDeleted } from "../echo";
+import {
+  beginToggleWrite,
+  createEchoes,
+  endToggleWrite,
+  expectToggle,
+  forgetToggle,
+  keepLocalChecked,
+  markDeleted,
+  reloadMark,
+  unmarkDeleted,
+} from "../echo";
 import { planIngredientMerge } from "../mergeIngredients";
 import { ingredientsFromRecipe, type ShoppingListItem } from "../types";
 import { useShoppingListRealtime } from "./useShoppingListRealtime";
@@ -60,6 +70,7 @@ export const useShoppingList = (session: Session) => {
 
   const fetchItems = useCallback(async () => {
     setError(null);
+    const mark = reloadMark(echoesRef.current);
     try {
       const next = await api.fetchShoppingList(userId);
       // Même objet tant que rien ne change : le canal temps réel n'est pas recréé à chaque rechargement.
@@ -71,7 +82,15 @@ export const useShoppingList = (session: Session) => {
           ? prev
           : next.scope,
       );
-      setItems(next.items);
+      // La réponse a pu être lue avant une bascule rapide : la case locale d'une ligne
+      // dont l'écriture est en cours (ou récente) l'emporte sur celle du rechargement.
+      setItems((prev) =>
+        next.items.map((item) => {
+          if (!keepLocalChecked(echoesRef.current, item.id, mark)) return item;
+          const local = prev.find((candidate) => candidate.id === item.id);
+          return local ? { ...item, isChecked: local.isChecked } : item;
+        }),
+      );
     } catch (err) {
       console.error("fetch shopping list items", err);
       setError(i18n.t("shopping:errors.loadFailed"));
@@ -148,6 +167,7 @@ export const useShoppingList = (session: Session) => {
       const nextChecked = !target.isChecked;
       setItems((prev) => prev.map((item) => (item.id === id ? { ...item, isChecked: nextChecked } : item)));
       expectToggle(echoesRef.current, id, nextChecked);
+      beginToggleWrite(echoesRef.current, id);
       try {
         await api.updateChecked(id, nextChecked);
       } catch (err) {
@@ -155,6 +175,8 @@ export const useShoppingList = (session: Session) => {
         forgetToggle(echoesRef.current, id, nextChecked);
         setItems((prev) => prev.map((item) => (item.id === id ? { ...item, isChecked: target.isChecked } : item)));
         showToast(i18n.t("shopping:errors.updateFailed"), "error");
+      } finally {
+        endToggleWrite(echoesRef.current, id);
       }
     },
     [showToast],

@@ -572,6 +572,32 @@ test.describe("temps réel", () => {
     await context.close();
   });
 
+  test("cocher puis décocher pendant qu'un rechargement est en vol : sa réponse périmée n'écrase pas la case", async ({ browser }) => {
+    const backend = newBackend();
+    backend.tables.shopping_list_items.push(item("s-1", "Lait", { category: "Frais" }));
+    const { page, context } = await open(backend, browser);
+    const lait = page.getByRole("checkbox", { name: "Cocher Lait" });
+    await expect(lait).toHaveAttribute("aria-checked", "false");
+    // La prochaine lecture est lue avant les deux clics (Lait coché dans cette photo) mais n'arrive qu'après.
+    backend.shoppingReadSnapshot = backend.tables.shopping_list_items.map((row) => ({ ...row, is_checked: true }));
+    backend.shoppingReadDelayMs = 1500;
+    await page.evaluate(() => window.dispatchEvent(new Event("focus"))); // rechargement dans 400 ms
+    await page.waitForTimeout(600); // le rechargement est parti
+    await lait.click();
+    await expect(lait).toHaveAttribute("aria-checked", "true");
+    await lait.click();
+    await expect(lait).toHaveAttribute("aria-checked", "false");
+    await expect.poll(() => rowOf(backend, "Lait")?.is_checked).toBe(false);
+    await page.waitForTimeout(1800); // la réponse périmée arrive
+    await expect(lait).toHaveAttribute("aria-checked", "false");
+    // La synchro en direct continue : un autre membre coche, la case suit.
+    backend.shoppingReadDelayMs = 0;
+    backend.shoppingReadSnapshot = null;
+    backend.externalShoppingUpdate("s-1", { is_checked: true });
+    await expect(lait).toHaveAttribute("aria-checked", "true");
+    await context.close();
+  });
+
   test("événements manqués : rattrapage au retour sur l'onglet", async ({ browser }) => {
     const backend = newBackend();
     backend.tables.shopping_list_items.push(item("s-1", "Lait", { category: "Frais" }));

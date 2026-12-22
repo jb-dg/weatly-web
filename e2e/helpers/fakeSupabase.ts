@@ -116,6 +116,9 @@ export class FakeBackend {
   failShoppingWrites = 0;
   /** Les prochaines lectures de `shopping_list_items` échouent (500), `n` fois. */
   failShoppingReads = 0;
+  /** Lectures de `shopping_list_items` : réponse retardée de `n` ms et, si défini, calquée sur cette photo (lecture « périmée »). */
+  shoppingReadDelayMs = 0;
+  shoppingReadSnapshot: Row[] | null = null;
   private holds: InternalGate[] = [];
 
   /** Colonnes « absentes » de la base (migration pas encore passée) : 42703 si une requête les cite. */
@@ -507,6 +510,13 @@ export class FakeBackend {
       if (this.failShoppingReads > 0) {
         this.failShoppingReads -= 1;
         return route.fulfill({ status: 500, json: { code: "XX000", message: "boom" } });
+      }
+      if (this.shoppingReadDelayMs > 0) {
+        // Lecture « en vol » : la base est lue maintenant, la réponse arrive plus tard.
+        const delay = this.shoppingReadDelayMs;
+        const stale = this.shoppingReadSnapshot ? this.shoppingReadSnapshot.map((row) => ({ ...row })) : null;
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        if (stale) return respond(stale, 200);
       }
       const rows = [...this.filterRows("shopping_list_items", url.searchParams)];
       // Plusieurs `order=` successifs (is_checked.asc, created_at.asc) : tri stable par colonne, dans l'ordre inverse.

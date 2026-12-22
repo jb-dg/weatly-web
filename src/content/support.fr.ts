@@ -10,7 +10,7 @@ const contact = `[${SUPPORT_EMAIL}](${SUPPORT_MAILTO})`;
 
 const supportFr: SupportDoc = {
   title: "Aide et contact",
-  updated: "18/12/2026",
+  updated: "22/12/2026",
   numbered: false,
   contact: {
     id: "contact",
@@ -137,7 +137,7 @@ const supportFr: SupportDoc = {
       id: "social-login",
       q: `Puis-je me connecter avec Apple ou Google ?`,
       a: [
-        { p: `Oui : « Continuer avec Apple » (sur iPhone et iPad uniquement) ou « Continuer avec Google », en plus de l'email et du mot de passe.` },
+        { p: `Oui : « Continuer avec Apple » ou « Continuer avec Google », en plus de l'email et du mot de passe.` },
       ],
     },
   ],
