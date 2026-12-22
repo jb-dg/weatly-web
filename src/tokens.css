@@ -29,6 +29,13 @@
   --color-control-border: #8c8c6f; /* controlBorder : cases, pointillés des créneaux vides */
   --color-on-soft: #2d2d2a; /* onSoft : texte sur accentSoft / clayFill */
 
+  --color-segment-active: #ffffff; /* segmentActive : segment choisi, sur une piste surfaceAlt */
+  --color-on-accent: #ffffff; /* onAccent / onDanger / onSage : texte sur les fonds pleins (blanc dans les deux thèmes) */
+  --color-scrim: rgba(45, 45, 42, 0.36); /* fond derrière une feuille ou une fenêtre */
+  --color-photo-badge: rgba(45, 45, 42, 0.7); /* pastille sombre sur une photo (texte on-accent) */
+  --color-footer-bg: #2d2d2a; /* pied de page des pages publiques */
+  --color-footer-text: #fdf8f1;
+
   /* ---- Tints (design.ts : tints) ---- */
   --tint-surface-cream: #fcfaf7;
   --tint-border-dashed: #e6d3b8;
@@ -47,7 +54,7 @@
 
   /* ---- Alias historiques utilisés par styles.css (valeurs inchangées) ---- */
   --hearth-border: color-mix(in srgb, var(--color-clay-fill) 24%, transparent);
-  --hearth-paper: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  --hearth-paper: var(--color-surface); /* opaque, comme les cartes de l'app */
 
   /* ---- Fond « mesh » (body) ---- */
   --mesh-1: hsla(38, 59%, 92%, 1);
@@ -141,21 +148,160 @@
   --shadow-card: 0 8px 28px rgba(45, 45, 42, 0.15);
   --shadow-hero: 0 14px 44px rgba(45, 45, 42, 0.16);
   /* « Tranche » des boutons physiques (PhysicalButtonAnimated : profondeur 5, enfoncé 2) */
-  --shadow-press-accent: 0 5px 0 var(--color-accent-depth);
-  --shadow-press-accent-active: 0 2px 0 var(--color-accent-depth);
-  --shadow-press-danger: 0 5px 0 var(--color-danger-depth);
-  --shadow-press-danger-active: 0 2px 0 var(--color-danger-depth);
-  --shadow-press-neutral: 0 5px 0 color-mix(in srgb, var(--color-clay-fill) 38%, transparent);
-  --shadow-press-neutral-active: 0 2px 0 color-mix(in srgb, var(--color-clay-fill) 38%, transparent);
-  --shadow-press-danger-outline: 0 5px 0 rgba(199, 82, 82, 0.35);
+  --shadow-press-accent: 0 var(--press) 0 var(--color-accent-depth);
+  --shadow-press-accent-active: 0 var(--press-active) 0 var(--color-accent-depth);
+  --shadow-press-danger: 0 var(--press) 0 var(--color-danger-depth);
+  --shadow-press-danger-active: 0 var(--press-active) 0 var(--color-danger-depth);
+  --shadow-press-neutral: 0 var(--press) 0 color-mix(in srgb, var(--color-clay-fill) 38%, transparent);
+  --shadow-press-neutral-active: 0 var(--press-active) 0 color-mix(in srgb, var(--color-clay-fill) 38%, transparent);
+  --shadow-press-danger-outline: 0 var(--press) 0 rgba(199, 82, 82, 0.35);
   --shadow-focus: 0 0 0 4px color-mix(in srgb, var(--hearth-accent) 10%, transparent);
   --hearth-shadow: var(--shadow-xl); /* alias historique */
 
   /* ---- Contrôles ---- */
-  --control-height: 48px;
+  --control-height: 48px; /* champs, recherche, sélecteurs */
+
+  /* ---- Boutons : échelle de l'app (tactile) ; l'échelle compacte de l'ordinateur est plus bas ---- */
+  --btn-h: 48px;
+  --btn-h-sm: 42px;
+  --btn-h-lg: 48px; /* bouton principal des pages publiques */
+  --btn-pad-x: 16px;
+  --btn-pad-x-sm: 16px;
+  --btn-pad-x-lg: 16px;
+  --btn-radius: 18px;
+  --btn-radius-sm: 12px;
+  --btn-radius-lg: 18px;
+  --btn-font: 14px;
+  --btn-font-sm: 14px;
+  --btn-border: 2px;
+  --btn-gap: 8px;
+  --btn-icon-size: 18px;
+  --press: 5px; /* tranche */
+  --press-down: 3px; /* enfoncement */
+  --press-active: 2px; /* tranche restante une fois enfoncé */
+  --press-sm: 5px;
+  --press-sm-down: 3px;
+  --press-sm-active: 2px;
+  --btn-square: 44px; /* bouton icône */
+  --btn-square-sm: 36px;
+  --btn-square-radius: 14px;
+  --btn-round-radius: 22px; /* flèches de semaine */
+  --seg-h: 38px;
+  --seg-font: 13px;
+  --chip-filter-pad-y: 7px;
+  --add-go: 34px; /* bouton rond « + » du champ d'ajout (Courses) */
+  --week-h: 58px;
+  --week-radius: 20px;
+  --nav-h: 44px;
+  --nav-h-rail: 52px;
 
   /* ---- Mise en page de l'app connectée (extension web) ---- */
   --header-height: 98px; /* en-tête flottant ≥ 768 px : 2 × 28 + logo 42 */
   --header-height-compact: 63px; /* bandeau mobile : 2 × 12 + logo 38 + bordure */
   --tabbar-height: 66px; /* barre d'onglets mobile : bordure 1 + 2 × 8 + onglet 49 (icône 22 + libellé 16 + écart 4 + marges) */
+}
+
+/*
+ * Thème sombre : palette « Charbon » de l'app (theme/palettes.ts : darkColors,
+ * darkTints, darkShadows). Même noms de variables : aucune page n'a de règle propre
+ * au thème. `data-theme` est posé sur <html> avant le premier rendu (lib/theme.ts :
+ * THEME_INIT_SCRIPT), d'après la préférence mémorisée ou le réglage du navigateur.
+ */
+:root[data-theme="dark"] {
+  --hearth-cream: #191918; /* background */
+  --hearth-warm-black: #f4f1ea; /* text */
+  --hearth-accent: #e79a55;
+  --hearth-soft: #dda15e;
+  --hearth-sage: #b9b7ae; /* muted */
+  --hearth-clay: #a3a294; /* accentTertiary */
+
+  --color-surface: #242422;
+  --color-surface-alt: #30302d;
+  --color-surface-warm: #2b2a27;
+  --color-border: #42413c;
+  --color-danger: #f0938b;
+  --color-accent-fill: #a9591a;
+  --color-danger-fill: #b24242;
+  --color-sage-fill: #6b705c;
+  --color-clay-fill: #a3a294;
+  --color-control-border: #a3a294;
+  --color-on-soft: #191918;
+  --color-segment-active: #4a4944;
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-photo-badge: rgba(25, 25, 24, 0.75);
+  --color-footer-bg: #0f0f0e;
+  --color-footer-text: #f4f1ea;
+
+  --tint-surface-cream: #242422;
+  --tint-border-dashed: #5a5850;
+  --tint-divider-on-warm: #42413c;
+  --tint-text-faint: #a3a294;
+  --tint-badge-cream: #30302d;
+
+  --color-accent-strong: #e79a55;
+  --color-danger-strong: #f0938b;
+  --color-accent-depth: #743a0d;
+  --color-danger-depth: #7a2727;
+  --color-note: #33291f;
+
+  --mesh-1: hsla(60, 3%, 10%, 1);
+  --mesh-2: hsla(30, 10%, 12%, 1);
+  --mesh-3: hsla(70, 6%, 14%, 1);
+
+  --shadow-sm: 0 5px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 22px 44px -18px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 30px 70px -24px rgba(0, 0, 0, 0.7);
+  --shadow-accent: 0 10px 22px rgba(0, 0, 0, 0.35);
+  --shadow-subtle: 0 2px 16px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.3);
+  --shadow-hero: 0 14px 44px rgba(0, 0, 0, 0.4);
+  --shadow-press-neutral: 0 var(--press) 0 #0f0f0e;
+  --shadow-press-neutral-active: 0 var(--press-active) 0 #0f0f0e;
+  --shadow-press-danger-outline: 0 var(--press) 0 #3b211f;
+}
+
+/*
+ * Échelle compacte de l'ordinateur (demande n°4, design/web/boutons.html) : même relief, mêmes
+ * couleurs et mêmes rayons proportionnels que les boutons de l'app, moins hauts pour une souris.
+ * Tactile (< 1024 px ou pointeur grossier) : valeurs de l'app ci-dessus, inchangées.
+ * Cibles d'au moins 30 × 30 px (WCAG 2.2, 2.5.8 : 24 × 24 px minimum).
+ */
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --control-height: 40px;
+    --btn-h: 36px;
+    --btn-h-sm: 30px;
+    --btn-h-lg: 44px;
+    --btn-pad-x: 14px;
+    --btn-pad-x-sm: 12px;
+    --btn-pad-x-lg: 20px;
+    --btn-radius: 12px;
+    --btn-radius-sm: 10px;
+    --btn-radius-lg: 14px;
+    --btn-font: 13px;
+    --btn-font-sm: 12px;
+    --btn-border: 1.5px;
+    --btn-gap: 6px;
+    --btn-icon-size: 16px;
+    --press: 3px;
+    --press-down: 2px;
+    --press-active: 1px;
+    --press-sm: 2px;
+    --press-sm-down: 1px;
+    --press-sm-active: 1px;
+    --btn-square: 36px;
+    --btn-square-sm: 30px;
+    --btn-square-radius: 11px;
+    --btn-round-radius: 18px;
+    --seg-h: 30px;
+    --seg-font: 12px;
+    --chip-filter-pad-y: 5px;
+    --add-go: 30px;
+    --week-h: 44px;
+    --week-radius: 16px;
+    --nav-h: 40px;
+    --nav-h-rail: 52px;
+  }
 }

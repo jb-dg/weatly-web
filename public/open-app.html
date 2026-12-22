@@ -14,13 +14,28 @@
   <style>
     body { margin: 0; background: #FDF8F1; color: #2D2D2A; font: 16px/24px system-ui, -apple-system, Arial, sans-serif; }
     main { max-width: 420px; margin: 0 auto; padding: 48px 24px; text-align: center; }
-    .brand { color: #BC6C25; font-size: 24px; font-weight: 700; }
+    .brand { color: #98571E; font-size: 24px; font-weight: 700; }
     h1 { font-size: 22px; line-height: 30px; }
-    a { color: #6B705C; }
-    .button { display: block; margin: 28px 0 20px; padding: 16px; border-radius: 10px; background: #BC6C25; color: #FFFFFF; font-size: 18px; font-weight: 700; text-decoration: none; }
+    a { color: #646856; }
+    .button { display: block; margin: 28px 0 20px; padding: 16px; border-radius: 10px; background: #AB6221; color: #FFFFFF; font-size: 18px; font-weight: 700; text-decoration: none; }
     a:focus-visible { outline: 3px solid #2D2D2A; outline-offset: 3px; }
     [hidden] { display: none; }
+    /* Thème sombre de l'app (Charbon) : réglage mémorisé (weatly.themePreference) ou celui du système. */
+    html[data-theme="dark"] body { background: #191918; color: #F4F1EA; }
+    html[data-theme="dark"] .brand { color: #E79A55; }
+    html[data-theme="dark"] a { color: #B9B7AE; }
+    html[data-theme="dark"] .button { background: #A9591A; }
+    html[data-theme="dark"] a:focus-visible { outline-color: #F4F1EA; }
   </style>
+  <script>
+    try {
+      var p = localStorage.getItem("weatly.themePreference");
+      if (p === "dark" || (p !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.style.colorScheme = "dark";
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <main>

@@ -15,7 +15,16 @@ import { getPublicPage, publicPath } from "@/seo/publicPages";
 // le bas du menu porte aussi l'aide et la confidentialité (le pied de page de
 // vitrine n'apparaît plus dans l'app connectée). La déconnexion se trouve dans
 // Profil > Paramètres, comme dans l'app.
-export function AppHeader({ pseudo, avatarUrl }: { pseudo: string; avatarUrl: string }) {
+export function AppHeader({
+  pseudo,
+  avatarUrl,
+  household = null,
+}: {
+  pseudo: string;
+  avatarUrl: string;
+  /** Foyer (nom et nombre de membres) : sous le pseudo dans le menu de gauche ; rien sans foyer. */
+  household?: { name: string; count: number } | null;
+}) {
   const { t, i18n } = useT();
   const language: AppLanguage = isAppLanguage(i18n.language) ? i18n.language : "fr";
   const name = pseudo || t("home:header.defaultName");
@@ -39,8 +48,13 @@ export function AppHeader({ pseudo, avatarUrl }: { pseudo: string; avatarUrl: st
       <div className="app-header__foot">
         <Link className="kitchen-chip" to="/profile" aria-label={t("home:header.openProfile")}>
           <span className="avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials}</span>
-          <span className="kitchen-chip__name">
-            {t("web:nav.kitchen", { name })}
+          <span className="kitchen-chip__text">
+            <span className="kitchen-chip__name">{t("web:nav.kitchen", { name })}</span>
+            {household ? (
+              <span className="kitchen-chip__household">
+                {household.name} · {t("profile:householdScreen.membersCount", { count: household.count })}
+              </span>
+            ) : null}
           </span>
         </Link>
         <nav className="app-header__legal" aria-label={t("web:public.footerLabel")}>

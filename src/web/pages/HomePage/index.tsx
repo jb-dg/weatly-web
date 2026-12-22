@@ -6,6 +6,7 @@ import { FiBookOpen } from "react-icons/fi";
 import { difficultyLabel } from "@/lib/i18n/labels";
 import { useT } from "@/lib/i18n/useT";
 import { LoadingCard } from "@/web/components/LoadingCard";
+import { DESKTOP_QUERY, useMediaQuery } from "@/web/hooks/useMediaQuery";
 import { usePseudo } from "@/web/hooks/usePseudo";
 import { ShoppingSummaryCard } from "./ShoppingSummaryCard";
 import { useHomeData } from "./useHomeData";
@@ -16,6 +17,9 @@ import "./home.css";
 export function HomePage({ session }: { session: Session }) {
   const { t } = useT();
   const home = useHomeData(session);
+  // Ordinateur : 3 colonnes × 3 lignes, sans défilement ; en dessous, le carrousel de l'app (10 recettes).
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const recipes = desktop ? home.recentRecipes.slice(0, 9) : home.recentRecipes;
 
   // Le prénom est le pseudo du profil (comme l'app), « Chef » à défaut : jamais le début de l'e-mail.
   const { pseudo, loaded } = usePseudo(session.user.id);
@@ -65,7 +69,7 @@ export function HomePage({ session }: { session: Session }) {
         ) : null}
         {home.recentRecipes.length ? (
           <div className="recipe-slider">
-            {home.recentRecipes.map((recipe) => (
+            {recipes.map((recipe) => (
               <Link
                 key={recipe.id}
                 to={`/recipes/${recipe.id}`}

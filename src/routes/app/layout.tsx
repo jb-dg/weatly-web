@@ -10,6 +10,8 @@ import { LoadingScreen } from "@/web/components/LoadingScreen";
 import { AppHeader } from "@/web/components/AppHeader";
 import { AVATAR_CHANGED_EVENT, PSEUDO_CHANGED_EVENT } from "@/lib/profileActions";
 import { fetchHeaderProfile } from "@/web/utils/profile";
+import { fetchMyHousehold } from "@/lib/householdActions";
+import { fetchHouseholdMembers } from "@/lib/householdMembers";
 
 // Garde des pages privées : pendant la lecture de la session, écran
 // d'attente ; sans session, page de connexion avec retour à l'URL demandée ;
@@ -21,6 +23,9 @@ export default function PrivateLayout() {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [pseudo, setPseudo] = useState("");
   const userId = auth.session?.user.id ?? null;
+  const [household, setHousehold] = useState<{ name: string; count: number } | null>(null);
+  // Relu en entrant et en sortant du profil, où le foyer se renomme et se compose.
+  const onProfile = location.pathname.startsWith("/profile");
   const gate = useOnboardingGate(userId);
 
   useEffect(() => {
@@ -39,6 +44,27 @@ export default function PrivateLayout() {
       cancelled = true;
     };
   }, [userId]);
+
+  useEffect(() => {
+    if (!userId) {
+      setHousehold(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const mine = await fetchMyHousehold(userId);
+        const members = mine ? await fetchHouseholdMembers(mine.id, userId) : [];
+        if (!cancelled) setHousehold(mine ? { name: mine.name, count: members.length } : null);
+      } catch (error) {
+        console.error("load household for header", error);
+        if (!cancelled) setHousehold(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, onProfile]);
 
   // Photo changée depuis le profil : la pastille de la barre suit sans recharger.
   useEffect(() => {
@@ -78,8 +104,7 @@ export default function PrivateLayout() {
 
   return (
     <div className="app-shell app-shell--tabs">
-      <div className="grain-overlay" />
-      <AppHeader pseudo={pseudo} avatarUrl={avatarUrl} />
+      <AppHeader pseudo={pseudo} avatarUrl={avatarUrl} household={household} />
       <main className="app-main">
         <Outlet />
       </main>

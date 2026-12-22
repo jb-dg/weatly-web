@@ -8,6 +8,7 @@ import {
   FiFileText,
   FiLink,
   FiMoreHorizontal,
+  FiMove,
   FiPlus,
   FiRepeat,
   FiTrash2,
@@ -17,12 +18,20 @@ import {
 import { Button, Chip, Modal } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { Recipe } from "@/features/recipes/types";
-import { isFilled, isTentative } from "@/features/planner/meals";
+import { isFilled, isTentative, MEAL_KEYS } from "@/features/planner/meals";
 import { useT } from "@/lib/i18n/useT";
 import { difficultyLabel } from "@/lib/i18n/labels";
 import type { Meal, MealKey } from "@/web/types";
 
+/** Déplacer le repas vers une autre case (alternative au glisser-déposer, WCAG 2.5.7). */
+export type MoveConfig = {
+  from: { dayIndex: number; meal: MealKey };
+  days: { dayIndex: number; label: string }[];
+  onMove: (to: { dayIndex: number; meal: MealKey }) => void;
+};
+
 type Props = {
+  move?: MoveConfig;
   mealKey: MealKey;
   meal: Meal;
   /** Recette liée (`meal.recipeId`), si elle existe encore. */
@@ -67,6 +76,7 @@ const useRecipeMeta = () => {
  * retirer) est derrière « ⋯ ».
  */
 export function MealCard({
+  move,
   mealKey,
   meal,
   recipe,
@@ -89,6 +99,7 @@ export function MealCard({
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
 
   const filled = isFilled(meal);
   const tentative = isTentative(meal);
@@ -345,6 +356,17 @@ export function MealCard({
               />
             </>
           )}
+          {move ? (
+            <ActionRow
+              icon={<FiMove />}
+              title={t("web:planner.move")}
+              helper={t("web:planner.moveHelper")}
+              onPress={() => {
+                setActionsOpen(false);
+                setMoveOpen(true);
+              }}
+            />
+          ) : null}
           <ActionRow
             icon={<FiTrash2 />}
             title={t("planner:mealCard.actions.remove")}
@@ -357,6 +379,44 @@ export function MealCard({
           />
         </ul>
       </Modal>
+
+      {move ? (
+        <Modal
+          open={moveOpen}
+          onClose={() => setMoveOpen(false)}
+          title={t("web:planner.moveTitle", { title: meal.recipe })}
+          variant="sheet"
+        >
+          <p className="pl-sheet__subtitle">{t("web:planner.moveHint")}</p>
+          <ul className="pl-move">
+            {move.days.map((day) => (
+              <li key={day.dayIndex} className="pl-move__day">
+                <span className="pl-move__label">{day.label}</span>
+                <span className="pl-move__slots">
+                  {MEAL_KEYS.map((key) => {
+                    const here = day.dayIndex === move.from.dayIndex && key === move.from.meal;
+                    return (
+                      <Button
+                        key={key}
+                        variant="secondary"
+                        size="sm"
+                        disabled={here}
+                        aria-label={`${t(`common:meals.${key}`)} ${day.label}`}
+                        onClick={() => {
+                          setMoveOpen(false);
+                          move.onMove({ dayIndex: day.dayIndex, meal: key });
+                        }}
+                      >
+                        {t(`common:meals.${key}`)}
+                      </Button>
+                    );
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Modal>
+      ) : null}
     </div>
   );
 }

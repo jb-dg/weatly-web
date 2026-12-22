@@ -5,6 +5,7 @@ import { Button, buttonClassName } from "@/components/ui";
 import { isAppLanguage, type AppLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
 import { publicPath } from "@/seo/publicPages";
+import { AppearanceSettings } from "./AppearanceSettings";
 import { LanguageSettings } from "./LanguageSettings";
 import { Card } from "./parts";
 import type { ProfileState } from "./useProfile";
@@ -26,6 +27,7 @@ export function SettingsPanel({
   return (
     <>
       <Card>
+        <AppearanceSettings />
         <LanguageSettings />
         <div className="pf-links">
           <Button variant="secondary" onClick={() => void state.signOut()}>

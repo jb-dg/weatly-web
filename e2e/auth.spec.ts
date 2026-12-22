@@ -242,11 +242,11 @@ test.describe("connexion", () => {
     await expect(page).toHaveURL(/\/shopping-list$/);
   });
 
-  test("Apple est masqué par défaut, Google est proposé", async ({ page }) => {
+  test("Google et Apple sont proposés (VITE_AUTH_APPLE_ENABLED=true dans .env.production)", async ({ page }) => {
     await install(page, newBackend());
     await page.goto("/login");
     await expect(page.getByRole("button", { name: /Continuer avec Google/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Apple/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Continuer avec Apple" })).toBeVisible();
   });
 
   test("afficher / masquer le mot de passe", async ({ page }) => {

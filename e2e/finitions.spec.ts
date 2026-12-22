@@ -90,6 +90,14 @@ const SIZES = [
   { name: "tablette-768", width: 768, height: 1024 },
   { name: "tablette-1023", width: 1023, height: 768 },
   { name: "bureau", width: 1440, height: 900 },
+  { name: "grand-1920", width: 1920, height: 1080 },
+  // Captures seulement (SHOTS) : largeurs de la demande n°3.
+  ...(SHOTS
+    ? [
+        { name: "pc-1280", width: 1280, height: 800 },
+        { name: "pc-1024", width: 1024, height: 768 },
+      ]
+    : []),
 ];
 
 const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<void> }> = [
@@ -101,11 +109,22 @@ const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<
   { name: "recette-modification", path: "/recipes/r-1?mode=edit", ready: (page) => expect(page.getByRole("heading", { name: /Modifier/ }).first()).toBeVisible() },
   { name: "nouvelle-recette", path: "/recipes/new", ready: (page) => expect(page.getByRole("heading").first()).toBeVisible() },
   { name: "courses", path: "/shopping-list", ready: (page) => expect(page.getByText("Pommes de terre").first()).toBeVisible() },
-  { name: "profil", path: "/profile", ready: (page) => expect(page.getByText("Maison des Lilas").first()).toBeVisible() },
+  { name: "profil", path: "/profile", ready: (page) => expect(page.locator("main").getByText("Maison des Lilas").first()).toBeVisible() },
 ];
 
-const open = async (browser: Browser, size: { width: number; height: number }, path: string, locale = "fr-FR") => {
-  const context = await browser.newContext({ locale, viewport: { width: size.width, height: size.height } });
+const open = async (
+  browser: Browser,
+  size: { width: number; height: number },
+  path: string,
+  locale = "fr-FR",
+  colorScheme: "light" | "dark" = "light",
+) => {
+  // Le réglage « Système » du thème suit le navigateur : colorScheme choisit clair ou sombre.
+  const context = await browser.newContext({
+    locale,
+    colorScheme,
+    viewport: { width: size.width, height: size.height },
+  });
   await context.clock.setFixedTime(NOW);
   await backend().install(context, ME);
   const page = await context.newPage();
@@ -140,7 +159,6 @@ const overflowing = (page: Page) =>
     const out: string[] = [];
     for (const el of Array.from(document.body.querySelectorAll("*"))) {
       const style = getComputedStyle(el);
-      if (style.position === "fixed" && el.classList.contains("grain-overlay")) continue;
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height || style.visibility === "hidden" || style.display === "none") continue;
       if (rect.right > width + 1 || rect.left < -1) {
@@ -153,17 +171,18 @@ const overflowing = (page: Page) =>
     return { page: document.documentElement.scrollWidth - width, out: out.slice(0, 8) };
   });
 
+for (const scheme of ["light", "dark"] as const)
 for (const size of SIZES) {
-  test.describe(`${size.name} (${size.width} px)`, () => {
+  test.describe(`${size.name} (${size.width} px)${scheme === "dark" ? " · thème sombre" : ""}`, () => {
     for (const entry of PAGES) {
       test(`${entry.name} : pas de débordement, en-tête cohérent, axe-core sans violation`, async ({ browser }) => {
-        const { context, page } = await open(browser, size, entry.path);
+        const { context, page } = await open(browser, size, entry.path, "fr-FR", scheme);
+        if (scheme === "dark") await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
         await entry.ready(page);
         await page.waitForTimeout(300);
         if (SHOTS) {
           fs.mkdirSync(SHOTS, { recursive: true });
-          await page.screenshot({ path: `${SHOTS}/${entry.name}-${size.name}.png`, fullPage: false });
-          await page.screenshot({ path: `${SHOTS}/${entry.name}-${size.name}-full.png`, fullPage: true });
+          await page.screenshot({ path: `${SHOTS}/${entry.name}-${size.name}${scheme === "dark" ? "-dark" : ""}.png`, fullPage: false });
         }
 
         const overflow = await overflowing(page);

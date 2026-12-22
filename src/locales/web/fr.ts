@@ -118,10 +118,13 @@ const fr = {
     // VALIDÉ (reponses-demandes-contenu.md, demande 4 bis, clé proposée
     // planner:web.membersAria).
     membersAria: "Membres du foyer",
-    // TODO(contenu) : indication du panneau de recettes (ordinateur), docs/demandes-contenu.md §Planning web.
-    panelHint: "Choisis une case du planning pour y ajouter une recette ou une note.",
-    // TODO(contenu) : bouton « Ajouter les ingrédients aux courses » (maquette Planning), docs/demandes-contenu.md §Planning web.
+    // VALIDÉ (marketing, 21/12/2026).
+    panelHint: "Choisis un créneau, ou glisse une recette sur le planning.",
     addToShopping: "Ajouter les ingrédients aux courses",
+    move: "Déplacer",
+    moveHelper: "Vers un autre jour ou un autre repas",
+    moveTitle: "Déplacer « {{title}} »",
+    moveHint: "Si le créneau est pris, les deux repas sont échangés.",
   },
 
   // TODO(contenu) : sélecteur de langue du web. L'app dit « Téléphone » /

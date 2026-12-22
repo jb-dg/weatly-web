@@ -107,7 +107,7 @@
 
 .sl-add__input {
   min-width: 0;
-  height: 34px;
+  height: var(--add-go);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -160,13 +160,13 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: var(--add-go);
+  height: var(--add-go);
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   font-size: var(--text-body);
   cursor: pointer;
 }
@@ -193,7 +193,7 @@
 .sl-add__categories .sl-cchip.is-selected {
   border-color: var(--color-accent-fill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 /* ---------- Liste ---------- */
@@ -249,7 +249,7 @@
   border: 1.6px solid var(--color-control-border);
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   cursor: pointer;
 }
 
@@ -382,5 +382,23 @@
       "side"
       "main"
       "clear";
+  }
+}
+
+/* Demande n°4 : liste à 1 040 px au plus (panneau d'actions de 340 px), lignes de 44 px, colonnes de 310 px au moins. */
+@media (min-width: 1024px) {
+  .sl-layout {
+    max-width: 1404px;
+    margin-inline: auto;
+    grid-template-columns: minmax(300px, 340px) minmax(0, 1040px);
+  }
+
+  .sl-group__list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  }
+
+  .sl-row {
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-base);
   }
 }

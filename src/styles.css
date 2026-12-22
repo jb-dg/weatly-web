@@ -111,7 +111,7 @@ h2 {
 
 ::selection {
   background: var(--hearth-soft);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 ::-webkit-scrollbar {
@@ -141,15 +141,6 @@ h2 {
 
 .handwritten {
   font-family: var(--font-handwritten);
-}
-
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
 .app-shell,
@@ -225,7 +216,7 @@ h2 {
   place-items: center;
   border-radius: var(--radius-medium);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   box-shadow: var(--shadow-accent);
   transform: rotate(3deg);
   transition: transform 0.25s ease;
@@ -266,6 +257,16 @@ h2 {
   white-space: nowrap;
 }
 
+.kitchen-chip__text {
+  display: grid;
+  min-width: 0;
+}
+
+/* Foyer sous le pseudo : seulement dans le menu large de l'ordinateur. */
+.kitchen-chip__household {
+  display: none;
+}
+
 @media (min-width: 768px) {
   /* Bandeau presque opaque : la page qui défile dessous ne doit pas traverser
      la marque, les onglets ni le profil (lisibilité et contraste en défilement). */
@@ -299,8 +300,8 @@ h2 {
   display: grid;
   place-items: center;
   border-radius: var(--radius-pill);
-  background: var(--hearth-sage);
-  color: var(--color-surface);
+  background: var(--color-sage-fill);
+  color: var(--color-on-accent);
   font-weight: var(--weight-extrabold);
 }
 
@@ -431,7 +432,7 @@ h2 {
   overflow: hidden;
   border: 4px solid var(--hearth-cream);
   border-radius: var(--radius-pill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   font-weight: var(--weight-extrabold);
 }
 
@@ -447,7 +448,7 @@ h2 {
 
 /* Pastilles décoratives (initiales) de la landing et de la connexion. */
 .avatar-stack--decor .member-avatar:nth-child(1) {
-  background: var(--hearth-sage);
+  background: var(--color-sage-fill);
 }
 
 .avatar-stack--decor .member-avatar:nth-child(2) {
@@ -467,10 +468,9 @@ h2 {
 .auth-card,
 .soft-panel,
 .recipe-card {
-  border: 1px solid color-mix(in srgb, var(--color-surface) 86%, transparent);
-  background: var(--hearth-paper);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   box-shadow: var(--shadow-xl);
-  backdrop-filter: blur(16px);
 }
 
 .auth-card {
@@ -577,7 +577,7 @@ h2 {
 .auth-divider span {
   position: relative;
   padding: 0 var(--space-md);
-  background: color-mix(in srgb, var(--color-surface) 34%, transparent);
+  background: var(--color-surface);
 }
 
 .auth-switch {
@@ -612,11 +612,11 @@ h2 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-xs);
-  min-height: var(--control-height);
+  gap: var(--btn-gap);
+  min-height: var(--btn-h-lg);
   padding-block: var(--space-sm);
-  border-radius: var(--radius-button);
-  font-size: var(--text-body-sm);
+  border-radius: var(--btn-radius-lg);
+  font-size: var(--btn-font);
   font-weight: var(--weight-extrabold);
   text-align: center;
   text-decoration: none;
@@ -625,10 +625,10 @@ h2 {
 
 /* Boutons physiques de l'app (PhysicalButtonAnimated) : tranche de 5 px, enfoncement de 3 px. */
 .primary-button {
-  border: 2px solid transparent;
+  border: var(--btn-border) solid transparent;
   background: var(--color-accent-fill);
-  color: var(--color-surface);
-  padding-inline: var(--space-md);
+  color: var(--color-on-accent);
+  padding-inline: var(--btn-pad-x-lg);
   box-shadow: var(--shadow-press-accent);
   transform: translateY(0);
   transition:
@@ -637,7 +637,7 @@ h2 {
 }
 
 .primary-button:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(var(--press-down));
   box-shadow: var(--shadow-press-accent-active);
 }
 
@@ -650,12 +650,12 @@ h2 {
 .primary-button.compact,
 .secondary-button,
 .text-button {
-  min-height: var(--control-height);
-  padding-inline: var(--space-md);
+  min-height: var(--btn-h-lg);
+  padding-inline: var(--btn-pad-x-lg);
 }
 
 .secondary-button {
-  border: 2px solid color-mix(in srgb, var(--color-clay-fill) 20%, transparent);
+  border: var(--btn-border) solid color-mix(in srgb, var(--color-clay-fill) 20%, transparent);
   background: var(--color-surface);
   color: var(--hearth-sage);
   box-shadow: var(--shadow-press-neutral);
@@ -665,7 +665,7 @@ h2 {
 }
 
 .secondary-button:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(var(--press-down));
   box-shadow: var(--shadow-press-neutral-active);
 }
 
@@ -844,8 +844,8 @@ h2 {
   gap: var(--space-card);
   margin-top: auto;
   padding: var(--space-xxl) max(20px, calc((100vw - 1180px) / 2));
-  background: var(--hearth-warm-black);
-  color: color-mix(in srgb, var(--hearth-cream) 68%, transparent);
+  background: var(--color-footer-bg);
+  color: color-mix(in srgb, var(--color-footer-text) 68%, transparent);
   font-size: var(--text-caption);
   font-weight: var(--weight-extrabold);
   letter-spacing: 1.1px;
@@ -853,7 +853,7 @@ h2 {
 }
 
 .footer strong {
-  color: var(--hearth-cream);
+  color: var(--color-footer-text);
   font-size: var(--text-h2);
   letter-spacing: 0;
   text-transform: none;
@@ -999,8 +999,15 @@ h2 {
     letter-spacing: -0.5px;
   }
 
+  /* Rail étroit : le nom reste lu par les lecteurs d'écran (nom du lien). */
   .app-header .brand-name {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
   .app-header .brand-mark {
@@ -1103,14 +1110,19 @@ h2 {
   }
 
   .app-header .brand-name {
-    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
   }
 
   .app-header__tabs .ui-tabbar__link {
     flex-direction: row;
     justify-content: flex-start;
     gap: var(--space-sm);
-    min-height: 44px;
+    min-height: var(--nav-h);
     padding: 0 14px;
     font-size: var(--text-body-sm);
   }
@@ -1125,6 +1137,14 @@ h2 {
     color: var(--hearth-warm-black);
     font-size: var(--text-body-sm);
     font-weight: var(--weight-bold);
+  }
+
+  .app-header .kitchen-chip__household {
+    display: block;
+    color: var(--hearth-sage);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
   }
 
   .app-header__legal a {
@@ -1247,7 +1267,7 @@ h2 {
 }
 
 .footer nav a:hover {
-  color: var(--hearth-cream);
+  color: var(--color-footer-text);
 }
 
 .privacy-page {
@@ -1360,5 +1380,12 @@ a.recipe-card {
   .primary-button,
   .secondary-button {
     transition: none;
+  }
+}
+
+/* Demande n°4 : marges de 32 px à 1920 px. */
+@media (min-width: 1920px) {
+  .app-shell--tabs .app-main {
+    padding-inline: var(--space-3xl);
   }
 }

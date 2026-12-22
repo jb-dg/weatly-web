@@ -77,7 +77,6 @@ export function OnboardingPage({ session }: { session: Session }) {
 
   return (
     <main className="onb-shell">
-      <div className="grain-overlay" />
       <div className="onb-card">
         <StepHeader step={step} onBack={canGoBack(step) ? () => goToStep((step - 1) as Step, true) : undefined} />
         {step === 1 ? (

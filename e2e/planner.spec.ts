@@ -469,7 +469,7 @@ test.describe("ordinateur (≥ 1024 px)", () => {
     return { context, page };
   };
 
-  test("la semaine en sept colonnes, sans bascule Jour / Semaine, sans défilement à 1024 × 768", async ({ browser }) => {
+  test("la semaine en sept colonnes, sans bascule Jour / Semaine, sans défilement horizontal à 1024 × 768", async ({ browser }) => {
     const backend = newBackend();
     backend.seedWeek(HOUSEHOLD, 2026, 44, weekWith((d) => {
       d[0].lunch.recipe = "Quiche";
@@ -487,7 +487,8 @@ test.describe("ordinateur (≥ 1024 px)", () => {
       x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
     }));
-    expect(overflow).toEqual({ x: 0, y: 0 });
+    // Cases de 196 px au moins (demande n°4) : la page défile à 768 px de haut, jamais en largeur.
+    expect(overflow.x).toBe(0);
     await context.close();
   });
 
@@ -529,6 +530,30 @@ test.describe("ordinateur (≥ 1024 px)", () => {
     await page.locator(".pl-grid__row > li").nth(0).dragTo(page.locator(".pl-grid__row > li").nth(1));
     await expect.poll(() => week44(backend)[1].lunch.recipe).toBe("Quiche");
     await expect.poll(() => week44(backend)[0].lunch.recipe).toBe("");
+    await context.close();
+  });
+
+  test("⋯ › Déplacer : alternative au glisser, les deux cases s'échangent", async ({ browser }) => {
+    const backend = newBackend();
+    backend.seedWeek(HOUSEHOLD, 2026, 44, weekWith((d) => {
+      d[0].lunch.recipe = "Quiche";
+      d[1].dinner.recipe = "Soupe";
+    }));
+    const { page, context } = await openDesktop(backend, browser);
+    await page.getByRole("button", { name: "Actions du déjeuner · LUN 26" }).click();
+    await page.getByRole("button", { name: /Déplacer/ }).click();
+    await expect(page.getByText("Si le créneau est pris, les deux repas sont échangés.")).toBeVisible();
+    await page.getByRole("button", { name: "Dîner mardi 27 oct." }).click();
+    await expect.poll(() => week44(backend)[1].dinner.recipe).toBe("Quiche");
+    await expect.poll(() => week44(backend)[0].lunch.recipe).toBe("Soupe");
+    await context.close();
+  });
+
+  test("menu de gauche : foyer et nombre de membres sous le pseudo", async ({ browser }) => {
+    const backend = newBackend();
+    backend.seedHousehold(HOUSEHOLD, "Maison", ME);
+    const { page, context } = await openDesktop(backend, browser);
+    await expect(page.locator(".kitchen-chip__household")).toHaveText("Maison · 2 membres");
     await context.close();
   });
 

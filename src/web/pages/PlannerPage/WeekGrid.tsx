@@ -42,6 +42,10 @@ export function WeekGrid({
 }) {
   const { t } = useT();
   const locale = useDateLocale();
+  const moveDays = days.map((_, dayIndex) => {
+    const date = addDays(referenceDate, dayIndex);
+    return { dayIndex, label: format(date, "EEEE d MMM", { locale }) };
+  });
   const [over, setOver] = useState<string | null>(null);
   return (
     <section className={cx("pl-grid", compact && "pl-grid--compact")}>
@@ -129,6 +133,15 @@ export function WeekGrid({
                     onDragEnd={() => setOver(null)}
                   >
                     <MealCard
+                      move={
+                        handlers.onMove
+                          ? {
+                              from: { dayIndex, meal: key },
+                              days: moveDays,
+                              onMove: (to) => handlers.onMove?.({ dayIndex, meal: key }, to),
+                            }
+                          : undefined
+                      }
                       layout="cell"
                       dayName={dayName}
                       today={isToday(date)}

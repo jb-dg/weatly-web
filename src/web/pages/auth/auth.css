@@ -59,7 +59,8 @@
 
 .auth-social__buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  /* Une colonne : côte à côte, « Continuer avec Google » passait sur deux lignes et l'icône se décollait du texte. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
 }
 
@@ -103,7 +104,7 @@
 .auth-rule[data-met] .auth-rule__mark {
   border-color: var(--color-accent-fill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   font-size: var(--text-caption);
 }
 
@@ -197,7 +198,7 @@
   border: 2px solid var(--hearth-paper);
   border-radius: var(--radius-pill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   font-size: var(--text-body-sm);
 }
 

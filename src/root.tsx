@@ -45,6 +45,8 @@ export const meta: MetaFunction = () => privatePageMeta(APP_NAME);
 // Sur « / », un visiteur déjà connecté est renvoyé vers /home après
 // l'hydratation : on masque la page publique d'ici là si une session Supabase
 // est en mémoire (évite d'afficher la landing une fraction de seconde).
+import { THEME_INIT_SCRIPT, useKeepSchemeApplied } from "@/lib/theme";
+
 const HIDE_LANDING_WHEN_SIGNED_IN = `try{if(location.pathname==="/"){for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i)||"")){var s=document.createElement("style");s.id="weatly-signed-in";s.textContent=".landing-root{visibility:hidden}";document.head.appendChild(s);break}}}}catch(e){}`;
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -55,11 +57,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const lang = publicPageFromPath(pathname) ? languageFromPath(pathname) : privateLanguage;
 
   return (
-    <html lang={lang}>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#FDF8F1" />
+        <meta name="theme-color" content="#FDF8F1" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: HIDE_LANDING_WHEN_SIGNED_IN }} />
         <Meta />
         <Links />
@@ -75,6 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App() {
   useApplyLanguagePreference();
+  useKeepSchemeApplied();
   return (
     <I18nextProvider i18n={i18n}>
       <AuthProvider>

@@ -40,7 +40,6 @@ export default function LandingRoute() {
 
   return (
     <div className="auth-shell landing-root">
-      <div className="grain-overlay" />
       <header className="auth-topbar">
         <div className="brand large">
           <span className="brand-mark">

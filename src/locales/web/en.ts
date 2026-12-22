@@ -100,9 +100,13 @@ const en: typeof fr = {
     viewAria: "Planner view",
     // VALIDÉ
     membersAria: "Household members",
-    // TODO(contenu)
-    panelHint: "Pick a slot in the planner to add a recipe or a note.",
-    addToShopping: "Add the ingredients to the shopping list",
+    // VALIDÉ (marketing, 21/12/2026).
+    panelHint: "Pick a slot, or drag a recipe onto the planner.",
+    addToShopping: "Add ingredients to the shopping list",
+    move: "Move",
+    moveHelper: "To another day or meal",
+    moveTitle: "Move “{{title}}”",
+    moveHint: "If the slot is taken, the two meals swap places.",
   },
 
   // TODO(contenu)

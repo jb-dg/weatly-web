@@ -9,7 +9,12 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   reporter: "list",
-  use: { baseURL, trace: "retain-on-failure" },
+  // PW_COLOR_SCHEME=dark : toute la suite avec le navigateur en thème sombre (réglage « Système »).
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+    colorScheme: process.env.PW_COLOR_SCHEME === "dark" ? "dark" : undefined,
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined

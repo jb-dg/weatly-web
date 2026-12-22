@@ -461,14 +461,20 @@ Page ouverte par les e-mails demandés depuis l'app (FR et EN sur la même page)
 
 L'app a un nouveau réglage **Profil → Paramètres → Apparence** (Clair / Sombre / Système). La page Aide ne le mentionne pas encore : une question « Comment passer en thème sombre ? » (FR/EN) est à rédiger. La question sur la langue dit maintenant « Système » à la place de « Téléphone » (modification faite le 18/12/2026, page datée du même jour).
 
-## Planning web sur ordinateur (21/12/2026) — textes provisoires à valider
+## Planning web sur ordinateur (21/12/2026) — textes validés par le marketing
 
-Demande n°3 « Version web sur ordinateur ». Aucun texte des maquettes n'a été repris tel quel : les clés existantes de l'app sont réutilisées. Deux textes sont provisoires (écrits par le développement, marqués `TODO(contenu)` dans `src/locales/web/{fr,en}.ts`) :
-- `web:planner.panelHint` — indication du panneau de recettes quand aucune case n'est choisie. FR : « Choisis une case du planning pour y ajouter une recette ou une note. » ; EN : « Pick a slot in the planner to add a recipe or a note. »
-- `web:planner.addToShopping` — bouton du Planning. FR : « Ajouter les ingrédients aux courses » ; EN : « Add the ingredients to the shopping list ». Les messages qui suivent réutilisent `shopping:toasts.*` et `shopping:errors.generateFailed`.
+Demande n°3 « Version web sur ordinateur ». Textes validés et appliqués (`src/locales/web/{fr,en}.ts`, plus de `TODO(contenu)` pour ces clés) :
+- `web:planner.panelHint` — FR « Choisis un créneau, ou glisse une recette sur le planning. » ; EN « Pick a slot, or drag a recipe onto the planner. »
+- `web:planner.addToShopping` — FR « Ajouter les ingrédients aux courses » ; EN « Add ingredients to the shopping list ». Les messages qui suivent réutilisent `shopping:toasts.*` et `shopping:errors.generateFailed`.
+- Action « Déplacer » du menu ⋯ d'un repas (alternative au glisser-déposer, WCAG 2.5.7) : `web:planner.move` (« Déplacer » / « Move »), `web:planner.moveHelper` (« Vers un autre jour ou un autre repas » / « To another day or meal »), `web:planner.moveTitle` (« Déplacer « {{title}} » » / « Move “{{title}}” »), `web:planner.moveHint` (« Si le créneau est pris, les deux repas sont échangés. » / « If the slot is taken, the two meals swap places. »). Même comportement que le glisser : échange.
+- Carte profil du menu de gauche : « {nom du foyer} · » + `profile:householdScreen.membersCount` ; rien sans foyer.
 
-Manques par rapport aux maquettes (rien d'inventé, à décider) :
-- Menu de gauche : la carte profil n'affiche que le pseudo ; la maquette ajoute un sous-titre « Maison · 2 membres » (aucune clé existante).
-- Planning : la maquette montre une barre « 9 / 14 repas » et un pied « 5 repas à prévoir. » ; le web garde l'anneau de progression de l'app et n'ajoute pas ce pied.
-- Placeholders des maquettes (« Rechercher une recette… », « Une note (restes, resto…) ») non repris : les clés de l'app sont utilisées.
-- Déplacer un repas : le glisser-déposer est fait ; l'action « Déplacer » du menu ⋯ (alternative sans glisser, WCAG 2.5.7) n'est pas faite faute de libellé : « Déplacer » est à valider.
+Décision : ni « 9 / 14 repas » ni « 5 repas à prévoir » (l'anneau de progression de l'app est gardé). Les placeholders des maquettes (« Rechercher une recette… », « Une note (restes, resto…) ») ne sont pas repris : les clés de l'app sont utilisées.
+
+## Thème sombre (22/12/2026) — aucun texte manquant
+
+Réglage « Apparence » du profil (Paramètres) : libellés et phrase de l'app, clés `profile:settings.appearance.{label,light,dark,system,systemCaption}` (déjà synchronisées depuis l'app, FR et EN). Rien à rédiger.
+
+## Demande n°4 : espace, boutons, fiche recette (22/12/2026)
+
+Aucun texte nouveau. Manque : la ligne « Ajouter une photo de ce plat » que la maquette `recette-a.html` montre quand la recette n'a pas de photo n'est pas reprise (aucune clé existante ; l'app n'a que « + Ajouter » dans l'éditeur). Sans photo, le bandeau disparaît et les étapes remontent ; à valider : texte et action (ouvrir « Modifier »).

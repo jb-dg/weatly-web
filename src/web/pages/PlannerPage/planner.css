@@ -51,10 +51,10 @@
   display: grid;
   gap: var(--space-xxs);
   min-width: 190px;
-  min-height: 44px;
+  min-height: var(--week-h);
   padding: 7px var(--space-md);
-  border: 2px solid color-mix(in srgb, var(--color-clay-fill) 20%, transparent);
-  border-radius: var(--radius-button-label);
+  border: var(--btn-border) solid color-mix(in srgb, var(--color-clay-fill) 20%, transparent);
+  border-radius: var(--week-radius);
   background: var(--color-surface);
   color: var(--hearth-warm-black);
   font: inherit;
@@ -67,13 +67,13 @@
 }
 
 .pl-weeklabel:active {
-  transform: translateY(3px);
+  transform: translateY(var(--press-down));
   box-shadow: var(--shadow-press-neutral-active);
 }
 
 /* Flèches de semaine : disque de 44 (app). */
 .pl-arrow {
-  border-radius: var(--radius-circle-44);
+  border-radius: var(--btn-round-radius);
 }
 
 .pl-weeklabel:focus-visible,
@@ -120,7 +120,7 @@
 }
 
 .pl-today {
-  min-height: 38px;
+  min-height: var(--seg-h);
   padding: 0 var(--space-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
@@ -172,7 +172,7 @@
 .pl-strip__day.is-active {
   border-color: var(--color-accent-fill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .pl-strip__abbrev {
@@ -480,7 +480,7 @@
 .pl-round--confirm {
   border-color: var(--color-accent-fill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 /* ---------- Feuilles (actions, sélecteur) ---------- */
@@ -899,7 +899,7 @@
 
 .pl-calendar__day.is-selected {
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .pl-calendar__dot {
@@ -1166,7 +1166,7 @@
 
 .pl-meal--cell .pl-round--confirm {
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .pl-meal--cell.pl-meal--empty {
@@ -1399,4 +1399,68 @@
   display: flex;
   justify-content: flex-end;
   margin-top: var(--space-lg);
+}
+
+/* « Déplacer » : un jour par ligne, deux boutons (déjeuner, dîner). */
+.pl-move {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.pl-move__day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.pl-move__label {
+  color: var(--hearth-warm-black);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  text-transform: capitalize;
+}
+
+.pl-move__slots {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+/* Demande n°4 : la hauteur des cases suit la largeur (196 → 206 → 262 px), la photo aussi (72 → 80 → 122 px). */
+@media (min-width: 1024px) {
+  .pl-page--panel-side {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .pl-meal--cell {
+    min-height: 196px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .pl-meal--cell {
+    min-height: 206px;
+  }
+
+  .pl-meal--cell .pl-meal__tile {
+    height: 80px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .pl-page--panel-side {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .pl-meal--cell {
+    min-height: 262px;
+  }
+
+  .pl-meal--cell .pl-meal__tile {
+    height: 122px;
+  }
+
+  .pl-meal--cell .pl-meal__title {
+    font-size: var(--text-field);
+  }
 }

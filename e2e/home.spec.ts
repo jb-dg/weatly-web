@@ -87,3 +87,64 @@ test("échec de chargement de la semaine : message de l'app et réessai", async 
   await expect(page.getByRole("heading", { name: "14 repas manquants" })).toBeVisible();
   await context.close();
 });
+
+// Demande de l'utilisateur : sur ordinateur l'Accueil tient dans la fenêtre (pas de défilement vertical)
+// et « Recettes récentes » montre 9 recettes en 3 colonnes × 3 lignes ; sous 1024 px rien ne change.
+for (const size of [
+  { width: 1280, height: 720 },
+  { width: 1440, height: 800 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`ordinateur ${size.width} × ${size.height} : pas de défilement, recettes récentes en 3 × 3`, async ({ browser }) => {
+    const backend = new FakeBackend();
+    backend.addMember(ME, HOUSEHOLD, "moi");
+    const days = emptyWeek();
+    days[2].lunch = { recipe: "Gratin dauphinois" };
+    days[2].dinner = { recipe: "Restes de la veille avec une salade verte et des herbes" };
+    backend.seedWeek(HOUSEHOLD, 2026, 44, days);
+    for (let n = 1; n <= 10; n += 1) {
+      backend.tables.recipes.push({
+        id: `r-${n}`,
+        household_id: HOUSEHOLD,
+        user_id: ME,
+        title: n === 2 ? "Soupe à l'oignon gratinée de grand-mère au fromage" : `Recette ${n}`,
+        duration: "45 min",
+        difficulty: "Facile",
+        servings: 4,
+        description: "",
+        ingredients: [],
+        steps: [],
+        source_url: null,
+        image_urls: [],
+        cover_image_url: null,
+        book_id: null,
+        is_favorite: false,
+        created_at: `2026-10-${String(10 + n).padStart(2, "0")}T10:00:00Z`,
+      });
+    }
+    const context = await browser.newContext({ locale: "fr-FR", viewport: size });
+    await context.clock.setFixedTime(NOW);
+    await backend.install(context, ME);
+    const page = await context.newPage();
+    await page.goto("/home");
+    const cards = page.locator(".hm-page .recipe-slider-item");
+    await expect(cards).toHaveCount(9);
+    const boxes = await cards.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(3);
+    expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(3);
+    const scroll = await page.evaluate(() => ({
+      doc: document.documentElement.scrollHeight - window.innerHeight,
+      inner: document.querySelector(".hm-page")!.scrollHeight - document.querySelector(".hm-page")!.clientHeight,
+    }));
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/accueil-${size.width}x${size.height}.png` });
+    expect(scroll.doc).toBeLessThanOrEqual(0);
+    expect(scroll.inner).toBeLessThanOrEqual(0);
+    // Aucun texte coupé dans les cartes : le titre et les pastilles restent entièrement dans la carte.
+    const clipped = await cards.evaluateAll((els) =>
+      els.filter((el) => el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent),
+    );
+    expect(clipped).toEqual([]);
+    await context.close();
+  });
+}

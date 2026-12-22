@@ -90,13 +90,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-xs);
-  min-height: var(--control-height);
-  padding: var(--space-sm) var(--space-md);
-  border: 2px solid transparent;
-  border-radius: var(--radius-button);
+  gap: var(--btn-gap);
+  min-height: var(--btn-h);
+  padding: var(--space-sm) var(--btn-pad-x);
+  border: var(--btn-border) solid transparent;
+  border-radius: var(--btn-radius);
   font-family: inherit;
-  font-size: var(--text-body-sm);
+  font-size: var(--btn-font);
   font-weight: var(--weight-extrabold);
   line-height: 1.2;
   text-align: center;
@@ -111,21 +111,42 @@
 
 /* Variante compacte (« Enregistrer » dans une carte, actions de ligne). */
 .ui-button--sm {
-  min-height: 42px;
-  padding: 0 var(--space-card);
-  border-radius: var(--radius-button-compact);
-  font-size: var(--text-body-sm);
+  min-height: var(--btn-h-sm);
+  padding: 0 var(--btn-pad-x-sm);
+  border-radius: var(--btn-radius-sm);
+  font-size: var(--btn-font-sm);
+}
+
+.ui-button--sm.ui-button--primary {
+  box-shadow: 0 var(--press-sm) 0 var(--color-accent-depth);
+}
+
+.ui-button--sm.ui-button--danger {
+  box-shadow: 0 var(--press-sm) 0 var(--color-danger-depth);
+}
+
+.ui-button--sm.ui-button--secondary {
+  box-shadow: 0 var(--press-sm) 0 color-mix(in srgb, var(--color-clay-fill) 38%, transparent);
+}
+
+.ui-button--sm:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(var(--press-sm-down));
+}
+
+.ui-button svg {
+  width: var(--btn-icon-size);
+  height: var(--btn-icon-size);
 }
 
 .ui-button--primary {
   border-color: transparent;
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   box-shadow: var(--shadow-press-accent);
 }
 
 .ui-button--primary:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: translateY(3px);
+  transform: translateY(var(--press-down));
   box-shadow: var(--shadow-press-accent-active);
 }
 
@@ -137,19 +158,19 @@
 }
 
 .ui-button--secondary:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: translateY(3px);
+  transform: translateY(var(--press-down));
   box-shadow: var(--shadow-press-neutral-active);
 }
 
 .ui-button--danger {
   border-color: transparent;
   background: var(--color-danger-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   box-shadow: var(--shadow-press-danger);
 }
 
 .ui-button--danger:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: translateY(3px);
+  transform: translateY(var(--press-down));
   box-shadow: var(--shadow-press-danger-active);
 }
 
@@ -198,10 +219,10 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
-  border: 2px solid transparent;
-  border-radius: var(--radius-button-square);
+  width: var(--btn-square);
+  height: var(--btn-square);
+  border: var(--btn-border) solid transparent;
+  border-radius: var(--btn-square-radius);
   font-family: inherit;
   font-size: var(--text-h3);
   line-height: 1;
@@ -345,7 +366,7 @@ textarea.ui-field__control {
 /* Filtre de liste (`fchip` de l'app) : la puce devient un bouton à bascule,
    en casse normale, 12 / 700, fond blanc ; actif : accentFill. */
 button.ui-chip {
-  padding: 7px 14px;
+  padding: var(--chip-filter-pad-y) 14px;
   background: var(--color-surface);
   color: var(--hearth-warm-black);
   font-size: var(--text-caption);
@@ -366,7 +387,7 @@ button.ui-chip:hover:not(:disabled) {
 .ui-chip.is-selected {
   border-color: var(--color-accent-fill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .ui-chip--soft {
@@ -389,11 +410,11 @@ button.ui-chip:hover:not(:disabled) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
+  min-height: var(--seg-h);
   padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
   color: var(--hearth-sage);
-  font-size: var(--text-label);
+  font-size: var(--seg-font);
   font-weight: var(--weight-bold);
   cursor: pointer;
   transition:
@@ -414,7 +435,7 @@ button.ui-chip:hover:not(:disabled) {
 }
 
 .ui-segmented__option.is-selected {
-  background: var(--color-surface);
+  background: var(--color-segment-active);
   color: var(--hearth-warm-black);
   box-shadow: var(--shadow-subtle);
 }
@@ -433,7 +454,7 @@ button.ui-chip:hover:not(:disabled) {
   display: grid;
   place-items: center;
   padding: var(--space-2xl);
-  background: color-mix(in srgb, var(--hearth-warm-black) 36%, transparent);
+  background: var(--color-scrim);
   animation: ui-fade 0.2s ease;
 }
 
@@ -781,4 +802,12 @@ button.ui-chip:hover:not(:disabled) {
   .ui-button {
     transform: none !important;
   }
+}
+
+/* Libellé avec une icône : l'icône est centrée sur la ligne et séparée du texte (sinon elle se pose sur la ligne de base). */
+.ui-button__label:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap);
 }

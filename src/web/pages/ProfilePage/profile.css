@@ -162,9 +162,9 @@
 }
 
 .pf-row.is-active {
-  border-color: var(--hearth-accent);
-  background: var(--hearth-accent);
-  color: var(--hearth-cream);
+  border-color: var(--color-accent-fill);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
 }
 
 .pf-row__icon {
@@ -203,7 +203,7 @@
 }
 
 .pf-row.is-active .pf-row__helper {
-  color: var(--hearth-cream);
+  color: var(--color-on-accent);
 }
 
 .pf-row__bottom {
@@ -622,5 +622,17 @@ button.pf-person:hover {
   .pf-card > .ui-button,
   .pf-detail .pf-card > .ui-button {
     justify-self: start;
+  }
+}
+
+/* Demande n°4 : l'ensemble à 1 240 px au plus, panneau de gauche de 340 px, détail de 760 px au plus. */
+@media (min-width: 1024px) {
+  .pf-page {
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+
+  .pf-split {
+    grid-template-columns: minmax(300px, 340px) minmax(0, 760px);
   }
 }

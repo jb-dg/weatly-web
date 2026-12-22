@@ -26,7 +26,7 @@ Authentication > URL Configuration :
 - [ ] **Redirect URLs** : ajouter `https://weatly.net/auth/callback` (les liens d'e-mail et Google y reviennent). Garder `cookplanner://auth/callback`, `cookplanner://**` et `https://weatly.net/auth` pour l'app. Ajouter `http://localhost:5173/auth/callback` seulement pour le développement local ; retirer `http://192.168.1.19:8081/auth` avant le lancement public si elle ne sert plus.
 - [ ] **E-mails** : coller les modèles de `marketing/emails-auth.md` (« Confirm signup » et « Reset password »), **après** adaptation par marketing pour les comptes créés sur le web (le modèle actuel parle du téléphone où l'app est installée).
 - [ ] **SMTP** : `noreply@weatly.net` (O2switch, port 465) déjà configuré ; envoyer un e-mail de test. Vérifier SPF, DKIM et DMARC de `weatly.net`, et que la boîte `contact@weatly.net` reçoit.
-- [ ] **Apple** : reste masqué sur le web (`VITE_AUTH_APPLE_ENABLED` absent). Ne l'activer qu'une fois Apple configuré (Services ID, clé, domaine) dans Supabase.
+- [x] **Apple** : configuré (Services ID, clé, Supabase) ; le bouton « Se connecter avec Apple » est affiché par `VITE_AUTH_APPLE_ENABLED=true`, écrit dans `.env.production` (**versionné**, sans secret : il est donc pris par `npm run build` sans rien faire) et dans `.env.development` (local). Vérifier que le `.env` de la machine de build ne le contredit pas (`.env.production` prime sur `.env`) et que le bouton apparaît sur `/login` après la mise en ligne. Dans Supabase, Apple doit rester activé avec le Services ID `com.jbdg.weatly.web` et l'adresse de retour `https://<projet>.supabase.co/auth/v1/callback`.
 
 ## 2. Supabase : stockage (faille corrigée)
 
@@ -76,7 +76,7 @@ La migration `20261113110000_media_writes_own_folder_only.sql` limite l'écritur
 
 Machine de build : **Node ≥ 22.22**.
 
-- [ ] Variables du `.env` de production : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anciens noms `EXPO_PUBLIC_*` supprimés), `VITE_WEB_URL=https://weatly.net` **ou ligne supprimée** (valeur par défaut). **Ne pas laisser l'adresse locale** (`http://192.168.x.x:…`) : elle serait écrite dans le build.
+- [ ] Variables du `.env` de production : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anciens noms `EXPO_PUBLIC_*` supprimés), `VITE_WEB_URL=https://weatly.net` **ou ligne supprimée** (valeur par défaut). `VITE_AUTH_APPLE_ENABLED=true` vient de `.env.production` (versionné) : ne pas le retirer. **Ne pas laisser l'adresse locale** (`http://192.168.x.x:…`) : elle serait écrite dans le build.
 - [ ] Pages légales : renseigner les dates (politique, Aide) le jour de la mise en ligne ; **les Conditions restent non publiées** (`TERMS_PUBLISHED = false`, `terms` non servi) tant que le juriste ne les a pas relues et que le SIRET n'est pas renseigné.
 - [ ] Construire :
   ```bash

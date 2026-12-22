@@ -224,7 +224,7 @@ button.rb-row:focus-visible,
 .rb-search input {
   flex: 1;
   min-width: 0;
-  min-height: 42px;
+  min-height: calc(var(--control-height) - 6px);
   padding: 0;
   border: 0;
   font-size: var(--text-body-sm);
@@ -492,8 +492,8 @@ button.rb-row:focus-visible,
   gap: var(--space-xxs);
   padding: var(--space-xxs) var(--space-xs);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--hearth-warm-black) 70%, transparent);
-  color: var(--color-surface);
+  background: var(--color-photo-badge);
+  color: var(--color-on-accent);
   font-size: var(--text-caption);
 }
 
@@ -1108,11 +1108,11 @@ button.rb-row:focus-visible,
 .rb-source.is-selected {
   border-color: var(--color-accent-fill);
   background: var(--color-accent-fill);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .rb-source.is-selected span {
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .rb-inlinehint {
@@ -1298,41 +1298,14 @@ button.rb-row:focus-visible,
 }
 
 /* =====================================================================
-   Fiche recette sur ordinateur (maquette recette.html, validée) : photo, note,
-   livre et source à gauche ; ingrédients et étapes à droite.
+   Fiche recette sur ordinateur, variante A « Cuisine » (demande n°4, maquette
+   recette-a.html) : ingrédients, note, livre et source à gauche (340 px, fixes
+   pendant la lecture) ; photo en bandeau 3:1 puis étapes à droite (62 caractères
+   par ligne au plus). Sans photo, rien ne la remplace : les étapes remontent.
    ===================================================================== */
 .rb-crumbs,
 .rb-screen__edit {
   display: none;
-}
-
-@media (min-width: 901px) {
-  .rb-display {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-3xl);
-    align-items: start;
-  }
-
-  .rb-display__meta {
-    grid-column: 1 / -1;
-  }
-
-  .rb-display__side,
-  .rb-display__main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xl);
-    min-width: 0;
-  }
-
-  .rb-display__photos,
-  .rb-display__ingredients,
-  .rb-display__notebox,
-  .rb-display__stepsbox,
-  .rb-display__sourcebox,
-  .rb-display__bookbox {
-    order: 0;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -1410,5 +1383,128 @@ button.rb-row:focus-visible,
 
   .rb-display__cover {
     aspect-ratio: 4 / 3;
+  }
+}
+
+/* Demande n°4 : liste des recettes à 1 480 px au plus, recherche à 320 px, cartes de 210 px au moins. */
+@media (min-width: 1024px) {
+  .rb-layout {
+    max-width: 1480px;
+    margin-inline: auto;
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  }
+
+  .rb-search {
+    max-width: 320px;
+  }
+
+  .rb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .rb-screen--crumbs {
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+
+  .rb-display {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    column-gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .rb-display__meta {
+    grid-column: 1 / -1;
+  }
+
+  .rb-display__side,
+  .rb-display__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    min-width: 0;
+  }
+
+  .rb-display__main {
+    max-width: 760px;
+  }
+
+  .rb-display__side {
+    position: sticky;
+    top: var(--space-xl);
+    gap: var(--space-md);
+  }
+
+  .rb-display__photos,
+  .rb-display__ingredients,
+  .rb-display__notebox,
+  .rb-display__stepsbox,
+  .rb-display__sourcebox,
+  .rb-display__bookbox {
+    order: 0;
+  }
+
+  .rb-display__photos.is-empty {
+    display: none;
+  }
+
+  .rb-display__cover {
+    aspect-ratio: 3 / 1;
+    max-height: 250px;
+  }
+
+  .rb-display__ingredients {
+    padding: var(--space-md) var(--space-card) var(--space-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .rb-display__list li {
+    padding: var(--space-xs) 0;
+  }
+
+  .rb-display__list li:last-child {
+    border-bottom: 0;
+  }
+
+  .rb-display__notebox {
+    padding: var(--space-base) var(--space-md);
+    border-radius: var(--radius-large);
+    background: var(--color-surface-warm);
+  }
+
+  .rb-display__steps {
+    gap: var(--space-xs);
+  }
+
+  .rb-display__steps li {
+    max-width: 62ch;
+    padding: var(--space-sm) 0 var(--space-sm) 46px;
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  .rb-display__steps li::before {
+    top: var(--space-sm);
+    width: 32px;
+    height: 32px;
+    font-size: var(--text-body-sm);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .rb-display {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    column-gap: var(--space-2xl);
+  }
+}
+
+@media (min-width: 1920px) {
+  .rb-screen--crumbs {
+    max-width: 1240px;
   }
 }

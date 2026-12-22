@@ -360,7 +360,6 @@ export function AuthPage({
 
   return (
     <div className="auth-shell">
-      <div className="grain-overlay" />
       <header className="auth-topbar">
         <div className="brand large">
           <span className="brand-mark">

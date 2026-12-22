@@ -68,35 +68,29 @@ export function RecipeDisplay({
         ) : null}
       </div>
 
-      {/* Colonne de gauche sur ordinateur : photo, note, livre, source. Colonne de droite :
-          ingrédients, étapes. Sous 1024 px les deux colonnes se défont (voir recipes.css). */}
+      {/* Variante A « Cuisine » (ordinateur, ≥ 1024 px) : à gauche, fixes pendant la lecture, les
+          ingrédients, la note, le livre et la source ; à droite, la photo (bandeau, absente s'il n'y en
+          a pas) puis les étapes. Sous 1024 px les deux colonnes se défont (voir recipes.css). */}
       <div className="rb-display__side">
-        <div className="rb-display__photos">
-          {current ? (
-            <img className="rb-display__cover" src={current} alt={recipe.title} />
-          ) : (
-            <span className="rb-display__cover rb-thumb-empty" aria-hidden="true">
-              <FiImage />
-            </span>
-          )}
-          {images.length > 1 ? (
-            <ul className="rb-display__thumbs">
-              {images.map((url, index) => (
-                <li key={url}>
-                  <button
-                    type="button"
-                    className={cx("rb-display__thumb", index === active && "is-active")}
-                    aria-pressed={index === active}
-                    aria-label={`${t("recipes:editor.photos")} ${index + 1}`}
-                    onClick={() => setActive(index)}
-                  >
-                    <img src={url} alt="" loading="lazy" />
-                  </button>
+        <section className="rb-display__ingredients" aria-labelledby="rb-ingredients">
+          <h2 id="rb-ingredients" className="rb-display__label">
+            {t("recipes:display.ingredients")}
+          </h2>
+          {ingredients.length ? (
+            <ul className="rb-display__list">
+              {ingredients.map((ingredient) => (
+                <li key={ingredient.id}>
+                  <span>{ingredient.name}</span>
+                  <span className="rb-display__qty">
+                    {[ingredient.quantity, ingredient.unit && unitLabel(t, ingredient.unit)].filter(Boolean).join(" ")}
+                  </span>
                 </li>
               ))}
             </ul>
-          ) : null}
-        </div>
+          ) : (
+            <p className="rb-hint">{t("recipes:display.noIngredients")}</p>
+          )}
+        </section>
 
         {recipe.description.trim() ? (
           <section className="rb-display__notebox" aria-labelledby="rb-note">
@@ -125,27 +119,33 @@ export function RecipeDisplay({
           </section>
         ) : null}
       </div>
-
       <div className="rb-display__main">
-        <section className="rb-display__ingredients" aria-labelledby="rb-ingredients">
-          <h2 id="rb-ingredients" className="rb-display__label">
-            {t("recipes:display.ingredients")}
-          </h2>
-          {ingredients.length ? (
-            <ul className="rb-display__list">
-              {ingredients.map((ingredient) => (
-                <li key={ingredient.id}>
-                  <span>{ingredient.name}</span>
-                  <span className="rb-display__qty">
-                    {[ingredient.quantity, ingredient.unit && unitLabel(t, ingredient.unit)].filter(Boolean).join(" ")}
-                  </span>
+        <div className={cx("rb-display__photos", !current && "is-empty")}>
+          {current ? (
+            <img className="rb-display__cover" src={current} alt={recipe.title} />
+          ) : (
+            <span className="rb-display__cover rb-thumb-empty" aria-hidden="true">
+              <FiImage />
+            </span>
+          )}
+          {images.length > 1 ? (
+            <ul className="rb-display__thumbs">
+              {images.map((url, index) => (
+                <li key={url}>
+                  <button
+                    type="button"
+                    className={cx("rb-display__thumb", index === active && "is-active")}
+                    aria-pressed={index === active}
+                    aria-label={`${t("recipes:editor.photos")} ${index + 1}`}
+                    onClick={() => setActive(index)}
+                  >
+                    <img src={url} alt="" loading="lazy" />
+                  </button>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="rb-hint">{t("recipes:display.noIngredients")}</p>
-          )}
-        </section>
+          ) : null}
+        </div>
 
         <section className="rb-display__stepsbox" aria-labelledby="rb-steps">
           <h2 id="rb-steps" className="rb-display__label">
